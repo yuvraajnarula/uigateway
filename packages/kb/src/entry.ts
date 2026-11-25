@@ -3,6 +3,7 @@ import {
   IntentTypeSchema,
   SourceTierSchema,
   VerificationLevelSchema,
+  LayerConstraintsSchema,
   type IntentType,
 } from "@uigw/protocol";
 
@@ -41,6 +42,14 @@ export const EntryPartSchema = z.object({
   props: z.array(PropDefinitionSchema).default([]),
   slots: z.array(z.string()).default([]),
   description: z.string().optional(),
+  // Layer mapping for Figma-like component composition
+  layerMapping: z
+    .object({
+      targetKind: z.enum(["section", "region", "element"]),
+      slotName: z.string().optional(),
+      constraints: LayerConstraintsSchema.optional(),
+    })
+    .optional(),
 });
 export type EntryPart = z.infer<typeof EntryPartSchema>;
 

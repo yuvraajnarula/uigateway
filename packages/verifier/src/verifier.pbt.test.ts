@@ -5,6 +5,10 @@ import { buildScaffold, deriveProps } from "@uigw/matcher";
 import type { ComponentEntry } from "@uigw/kb";
 import type { Intent } from "@uigw/protocol";
 import type { CompiledDesign } from "@uigw/design-md";
+import type { Wireframe, WireframeNode, LayerTree, ComponentInstance, LayerOperation } from "@uigw/protocol";
+import { buildLayerTree, applyLayerOperations, resolveComponentRefs, selectLayers } from "@uigw/gateway";
+import { createSkillLayerContext } from "@uigw/profile";
+import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
 
 function makeEntry(overrides: Partial<ComponentEntry> = {}): ComponentEntry {
   return {
@@ -404,6 +408,224 @@ describe("Scaffolder - property-based tests", () => {
       const { code } = buildScaffold({ intent: multiIntent, entry, props: [], variants: {} });
       const parsed = parseScaffold(code);
       expect(parsed.data_elements.sort()).toEqual(multiIntent.elements.sort());
+    });
+  });
+
+  describe("Layer operations - property-based tests", () => {
+    function makeWireframe(nodeCount: number): Wireframe {
+      const children: WireframeNode[] = [];
+      for (let i = 0; i < nodeCount; i++) {
+        children.push({
+          id: `node-${i}`,
+          kind: "element",
+          label: `Element ${i}`,
+        });
+      }
+      return {
+        root: {
+          id: "page-root",
+          kind: "page",
+          label: "Page",
+          children,
+        },
+        notes: [],
+      };
+    }
+
+    it("buildLayerTree preserves all nodes and hierarchy", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 50 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          expect(layerTree.nodes.length).toBe(nodeCount + 1); // +1 for root
+          expect(layerTree.rootId).toBe("page-root");
+          for (const node of layerTree.nodes) {
+            expect(node.id).toBeDefined();
+            expect(node.depth).toBeGreaterThanOrEqual(0);
+            expect(node.order).toBeGreaterThanOrEqual(0);
+            expect(typeof node.locked).toBe("boolean");
+            expect(typeof node.visible).toBe("boolean");
+            expect(["page", "section", "region", "element", "component"]).toContain(node.kind);
+          }
+        }),
+        { numRuns: 100 },
+      );
+    });
+
+    it("applyLayerOperations - group/ungroup is idempotent", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 2, max: 20 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const nodeIds = layerTree.nodes.slice(1, 3).map((n) => n.id); // skip root
+          if (nodeIds.length < 2) return;
+
+          const ops = [
+            { type: "group" as const, nodeIds, groupId: "test-group", parentId: "page-root" },
+            { type: "ungroup" as const, groupId: "test-group" },
+          ];
+          const result = applyLayerOperations(layerTree, ops);
+          // After group then ungroup, nodes should have no groupId
+          for (const node of result.nodes) {
+            if (nodeIds.includes(node.id)) {
+              expect(node.groupId).toBeUndefined();
+            }
+          }
+        }),
+        { numRuns: 50 },
+      );
+    });
+
+    it("applyLayerOperations - lock/unlock toggles correctly", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 20 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const nodeId = layerTree.nodes[1]?.id;
+          if (!nodeId) return;
+
+          const lockOps = [{ type: "lock" as const, nodeIds: [nodeId], locked: true }];
+          const lockedTree = applyLayerOperations(layerTree, lockOps);
+          expect(lockedTree.nodes.find((n) => n.id === nodeId)?.locked).toBe(true);
+
+          const unlockOps = [{ type: "lock" as const, nodeIds: [nodeId], locked: false }];
+          const unlockedTree = applyLayerOperations(lockedTree, unlockOps);
+          expect(unlockedTree.nodes.find((n) => n.id === nodeId)?.locked).toBe(false);
+        }),
+        { numRuns: 50 },
+      );
+    });
+
+    it("applyLayerOperations - visibility toggles correctly", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 20 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const nodeId = layerTree.nodes[1]?.id;
+          if (!nodeId) return;
+
+          const hideOps = [{ type: "visibility" as const, nodeIds: [nodeId], visible: false }];
+          const hiddenTree = applyLayerOperations(layerTree, hideOps);
+          expect(hiddenTree.nodes.find((n) => n.id === nodeId)?.visible).toBe(false);
+
+          const showOps = [{ type: "visibility" as const, nodeIds: [nodeId], visible: true }];
+          const shownTree = applyLayerOperations(hiddenTree, showOps);
+          expect(shownTree.nodes.find((n) => n.id === nodeId)?.visible).toBe(true);
+        }),
+        { numRuns: 50 },
+      );
+    });
+
+    it("selectLayers - ID selector returns correct node", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 20 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const targetNode = layerTree.nodes[1];
+          if (!targetNode) return;
+
+          const selected = selectLayers(layerTree, `#${targetNode.id}`);
+          expect(selected.length).toBe(1);
+          expect(selected[0]?.id).toBe(targetNode.id);
+        }),
+        { numRuns: 50 },
+      );
+    });
+
+    it("selectLayers - kind selector returns matching nodes", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 20 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const selected = selectLayers(layerTree, "element");
+          // All non-root nodes should be "element" kind
+          expect(selected.length).toBe(nodeCount);
+          for (const node of selected) {
+            expect(node.kind).toBe("element");
+          }
+        }),
+        { numRuns: 50 },
+      );
+    });
+
+    it("selectLayers - component selector returns nodes with componentRef", () => {
+      const kb = buildKnowledgeBase({ adapters: createDefaultAdapters() });
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 10 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          // Add componentRef to first node
+          if (layerTree.nodes[1]) {
+            layerTree.nodes[1].componentRef = "shadcn/button";
+            layerTree.nodes[1].componentInstanceId = "inst-1";
+          }
+          const componentInstances = resolveComponentRefs(layerTree, kb);
+          const context = createSkillLayerContext(layerTree, componentInstances);
+          const selected = context.selectLayers(".component");
+          expect(selected.length).toBe(1);
+          expect(selected[0]?.componentRef).toBe("shadcn/button");
+        }),
+        { numRuns: 20 },
+      );
+    });
+
+    it("SkillLayerContext - isLocked returns true for locked nodes", () => {
+      const kb = buildKnowledgeBase({ adapters: createDefaultAdapters() });
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 10 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const nodeId = layerTree.nodes[1]?.id;
+          if (!nodeId) return;
+
+          const lockOps = [{ type: "lock" as const, nodeIds: [nodeId], locked: true }];
+          const lockedTree = applyLayerOperations(layerTree, lockOps);
+          const componentInstances = resolveComponentRefs(lockedTree, kb);
+          const context = createSkillLayerContext(lockedTree, componentInstances);
+          expect(context.isLocked(nodeId)).toBe(true);
+          expect(context.isLocked("non-existent")).toBe(false);
+        }),
+        { numRuns: 20 },
+      );
+    });
+
+    it("SkillLayerContext - isVisible returns false for hidden nodes", () => {
+      const kb = buildKnowledgeBase({ adapters: createDefaultAdapters() });
+      fc.assert(
+        fc.property(fc.integer({ min: 1, max: 10 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const nodeId = layerTree.nodes[1]?.id;
+          if (!nodeId) return;
+
+          const hideOps = [{ type: "visibility" as const, nodeIds: [nodeId], visible: false }];
+          const hiddenTree = applyLayerOperations(layerTree, hideOps);
+          const componentInstances = resolveComponentRefs(hiddenTree, kb);
+          const context = createSkillLayerContext(hiddenTree, componentInstances);
+          expect(context.isVisible(nodeId)).toBe(false);
+        }),
+        { numRuns: 20 },
+      );
+    });
+
+    it("SkillLayerContext - getNodePath returns correct ancestry", () => {
+      fc.assert(
+        fc.property(fc.integer({ min: 2, max: 10 }), (nodeCount) => {
+          const wireframe = makeWireframe(nodeCount);
+          const layerTree = buildLayerTree(wireframe);
+          const childNode = layerTree.nodes.find((n) => n.parentId === "page-root");
+          if (!childNode) return;
+
+          const kb = buildKnowledgeBase({ adapters: createDefaultAdapters() });
+          const componentInstances = resolveComponentRefs(layerTree, kb);
+          const context = createSkillLayerContext(layerTree, componentInstances);
+          const path = context.getNodePath(childNode.id);
+          expect(path.length).toBe(2); // root + child
+          expect(path[0].id).toBe("page-root");
+          expect(path[1].id).toBe(childNode.id);
+        }),
+        { numRuns: 50 },
+      );
     });
   });
 });

@@ -4,7 +4,8 @@ import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/
 import { matchIntent, toAlternatives, type MatchResult, type SelectionModel } from "@uigw/matcher";
 import { compileScaffolds, verifyScaffold, withCompilation, type RenderAxeOptions } from "@uigw/verifier";
 import { KnowledgeBase } from "@uigw/kb";
-import { processLayers, type LayerOperation, type LayerProcessingResult, type LayerTree, type ComponentInstance } from "./layers";
+import { processLayers, type LayerOperation, type LayerProcessingResult, type LayerTree, type ComponentInstance, resolveComponentRefs } from "./layers";
+import { createSkillLayerContext, executeSkillLayerOperations, type SkillLayerContext } from "@uigw/profile";
 import {
   GatewayError,
   HandoffSchema,
@@ -479,6 +480,24 @@ export class Gateway {
     let dependencies: DependencyChange[] = [];
     let attempts = 0;
 
+    // Execute skill layer operations if profile has layer-aware skills
+    let currentLayerTree = layerTree;
+    let currentComponentInstances = componentInstances;
+    if (profile && layerTree && componentInstances) {
+      const skillContext = createSkillLayerContext(layerTree, componentInstances);
+      const allLayerOps: LayerOperation[] = [];
+      for (const skill of profile.skills.value ?? []) {
+        if (skill.layerOperations && skill.layerOperations.length > 0) {
+          allLayerOps.push(...skill.layerOperations);
+        }
+      }
+      if (allLayerOps.length > 0) {
+        currentLayerTree = executeSkillLayerOperations(skillContext, allLayerOps);
+        // Re-resolve component instances after layer operations
+        currentComponentInstances = resolveComponentRefs(currentLayerTree, kb);
+      }
+    }
+
     while (attempts <= this.maxRetries) {
       attempts += 1;
       const match: MatchResult = await matchIntent({
@@ -493,8 +512,8 @@ export class Gateway {
         ...(excluded.length > 0 ? { exclude: excluded } : {}),
         ...(lastFailures.length > 0 ? { feedback: lastFailures } : {}),
         ...(this.bundleSizeScoring ? { bundleSizeScoring: this.bundleSizeScoring } : {}),
-        ...(layerTree ? { layerTree } : {}),
-        ...(componentInstances ? { componentInstances } : {}),
+        ...(currentLayerTree ? { layerTree: currentLayerTree } : {}),
+        ...(currentComponentInstances ? { componentInstances: currentComponentInstances } : {}),
       });
 
       dependencies = match.dependency_changes;
