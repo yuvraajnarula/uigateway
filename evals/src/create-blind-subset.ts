@@ -69,6 +69,7 @@ function main() {
     intent: item.intent,
     acceptable: [], // Hidden from blind labeler
     tags: item.tags,
+    blind: true,
   }));
   writeFileSync(blindLabelingPath, JSON.stringify(forBlindLabeling, null, 2));
 

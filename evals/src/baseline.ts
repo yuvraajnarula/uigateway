@@ -22,7 +22,7 @@ import {
   type MetricsReport,
   type Thresholds,
 } from "./metrics";
-import { createLocalLlmSelectionModel, createLocalLlmCall, createSimulatedModel, createSimulatedModelCall, type LocalLlmOptions, type SimulatedBehaviorName, simulatedBehaviors, renderPlainPrompt, parsePlainPrompt } from "./local-llm";
+import { createLocalLlmSelectionModel, createLocalLlmCall, createOpenAiCompatibleSelectionModel, createOpenAiCompatibleCall, createSimulatedModel, createSimulatedModelCall, type LocalLlmOptions, type OpenAiCompatibleOptions, type SimulatedBehaviorName, simulatedBehaviors, renderPlainPrompt, parsePlainPrompt } from "./local-llm";
 
 export interface ArmReport {
   name: string;
@@ -73,6 +73,8 @@ export interface BaselineOptions {
   plainCall?: ModelCall;
   /** Use a local LLM (e.g., Ollama) for model-backed arms. */
   localLlm?: LocalLlmOptions;
+  /** Use an OpenAI-compatible API (e.g., Groq) for model-backed arms. */
+  openAiCompatible?: OpenAiCompatibleOptions;
   /** Use a simulated model behavior for offline testing. */
   simulatedBehavior?: SimulatedBehaviorName;
   /** Which arm(s) to use the model/simulation for: "full", "no-retrieval", "plain", or "all". Default: "all" */
@@ -231,10 +233,12 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
   const coverage = coverageMatrix(items);
   const modelInfo =
     options.modelInfo ??
-    (options.model || options.noRetrievalModel
-      ? { provider: "injected", id: options.model?.id ?? options.noRetrievalModel!.id }
-      : null);
-  const modelBacked = Boolean(options.model || options.noRetrievalModel || options.plainCall);
+    (options.openAiCompatible
+      ? { provider: "openai-compatible", id: options.openAiCompatible.model }
+      : options.model || options.noRetrievalModel
+        ? { provider: "injected", id: options.model?.id ?? options.noRetrievalModel!.id }
+        : null);
+  const modelBacked = Boolean(options.openAiCompatible || options.model || options.noRetrievalModel || options.plainCall);
 
   return {
     generated_at: new Date().toISOString(),
@@ -293,6 +297,12 @@ async function runArm(
     plainCall = options.plainCall;
   } else if (arm === "no-retrieval" && options.noRetrievalModel) {
     model = options.noRetrievalModel;
+  } else if (options.openAiCompatible) {
+    if (arm === "plain") {
+      plainCall = createOpenAiCompatibleCall(options.openAiCompatible);
+    } else {
+      model = createOpenAiCompatibleSelectionModel(options.openAiCompatible);
+    }
   } else if (options.localLlm) {
     if (arm === "plain") {
       plainCall = createLocalLlmCall(options.localLlm);
@@ -487,7 +497,9 @@ async function runNSampleAgreement(
   }
 
   let model: SelectionModel | undefined;
-  if (options.localLlm) {
+  if (options.openAiCompatible) {
+    model = createOpenAiCompatibleSelectionModel(options.openAiCompatible);
+  } else if (options.localLlm) {
     model = createLocalLlmSelectionModel(options.localLlm);
   } else if (options.simulatedBehavior) {
     model = createSimulatedModel(options.simulatedBehavior);

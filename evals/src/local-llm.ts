@@ -12,6 +12,15 @@ export interface LocalLlmOptions {
   systemPrompt?: string;
 }
 
+export interface OpenAiCompatibleOptions {
+  apiKey: string;
+  baseUrl?: string;
+  model: string;
+  temperature?: number;
+  maxTokens?: number;
+  systemPrompt?: string;
+}
+
 export function createLocalLlmSelectionModel(options: LocalLlmOptions): SelectionModel {
   const callModel = createLocalLlmCall(options);
   return {
@@ -50,6 +59,66 @@ export function createLocalLlmCall(options: LocalLlmOptions): ModelCall {
 
     const data = await response.json() as { message?: { content?: string } };
     return data.message?.content ?? "";
+  };
+}
+
+export function createOpenAiCompatibleCall(options: OpenAiCompatibleOptions): ModelCall {
+  const maxRetries = 5;
+  const baseDelayMs = 1000;
+
+  return async (prompt: string) => {
+    let lastError: Error | null = null;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      const response = await fetch(`${options.baseUrl ?? "https://api.groq.com/openai"}/v1/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${options.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: options.model,
+          messages: [
+            ...(options.systemPrompt ? [{ role: "system", content: options.systemPrompt }] : []),
+            { role: "user", content: prompt },
+          ],
+          stream: false,
+          temperature: options.temperature ?? 0.1,
+          max_tokens: options.maxTokens ?? 200,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
+        return data.choices?.[0]?.message?.content ?? "";
+      }
+
+      const error = await response.text();
+      lastError = new Error(`OpenAI-compatible call failed: ${response.status} ${error}`);
+
+      // Check if it's a rate limit error (429)
+      if (response.status === 429 && attempt < maxRetries) {
+        const delay = baseDelayMs * Math.pow(2, attempt) + Math.random() * 500;
+        process.stderr.write(`Rate limited, waiting ${delay.toFixed(0)}ms before retry ${attempt + 1}/${maxRetries}...\n`);
+        await new Promise((r) => setTimeout(r, delay));
+        continue;
+      }
+
+      throw lastError;
+    }
+
+    throw lastError;
+  };
+}
+
+export function createOpenAiCompatibleSelectionModel(options: OpenAiCompatibleOptions): SelectionModel {
+  const callModel = createOpenAiCompatibleCall(options);
+  return {
+    id: `openai-compatible:${options.model}`,
+    async select(prompt: SelectionPrompt) {
+      const text = renderSelectionPrompt(prompt);
+      const response = await callModel(text);
+      return parseSelectionResponse(response);
+    },
   };
 }
 
