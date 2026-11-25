@@ -37,6 +37,24 @@ npm run cli -- label evals/fixtures/labels.jsonl
 
 `submit` prints the full `SubmitResponse` JSON. Exit code 1 means the gateway refused the handoff.
 
+### HTTP Transport
+
+The gateway can also run as an HTTP server exposing the same tools:
+
+```bash
+# Start HTTP server on port 3456
+npm run cli -- http --port 3456 --project .
+```
+
+Endpoints:
+- `GET /health` - Health check
+- `GET /tools` - List available tools
+- `POST /tools/call` - Call a tool (JSON-RPC compatible)
+- `POST /handoff` - Submit handoff directly
+- `POST /validate` - Validate handoff
+- `GET /project?path=.` - Detect project profile
+- `GET /kb?library=shadcn` - Describe knowledge base
+
 ### MCP
 
 The gateway exposes four tools over stdio (`submit_handoff`, `validate_handoff`, `detect_project`, `describe_kb`):
@@ -136,4 +154,4 @@ console.log(outcome.status, outcome.result?.intents.map((i) => i.mappings[0]?.co
 - The golden set meets the Phase 6 count gate (100 dev + 40 test) across greenfield, existing-shadcn and existing-MUI fixtures. Its labels are author-labeled against the KB, not blind human labels, and there has been no 15% relabel for self-agreement; calibration is therefore still open. **Blind label subset (21 items, 15%) and blind labeling pipeline implemented; self-agreement measurement available via `--blindOnly --nSamples`.**
 - The event log is single-process. Multi-orchestrator concurrency is post-v1.
 - The MCP server is exercised with a stdio handshake (`initialize`, `tools/list`); no live Claude client was available in this environment to run the Phase 7 exit demo end to end.
-- An idempotent resubmission with different content is reported as `INTEGRITY_MISMATCH` (the taxonomy has no separate `CONFLICT` code).
+- An idempotent resubmission with different content is now reported as `CONFLICT` (previously `INTEGRITY_MISMATCH`).
