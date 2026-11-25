@@ -88,6 +88,16 @@ export type ErrorPayload = z.infer<typeof ErrorPayloadSchema>;
 export const WireframeKindSchema = z.enum(["page", "section", "region", "element", "component"]);
 export type WireframeKind = z.infer<typeof WireframeKindSchema>;
 
+export const LayerConstraintsSchema = z.object({
+  horizontal: z.enum(["left", "center", "right", "scale", "left-right"]).optional(),
+  vertical: z.enum(["top", "center", "bottom", "scale", "top-bottom"]).optional(),
+  minWidth: z.number().positive().optional(),
+  minHeight: z.number().positive().optional(),
+  maxWidth: z.number().positive().optional(),
+  maxHeight: z.number().positive().optional(),
+});
+export type LayerConstraints = z.infer<typeof LayerConstraintsSchema>;
+
 export interface WireframeNode {
   id: string;
   kind: WireframeKind;
@@ -95,6 +105,15 @@ export interface WireframeNode {
   role?: string;
   text?: string;
   children?: WireframeNode[];
+  // Layer properties (Figma-like)
+  locked?: boolean;
+  visible?: boolean;
+  componentRef?: string;          // e.g., "shadcn/button"
+  componentInstanceId?: string;   // unique instance ID for duplicate components
+  groupId?: string;               // group membership for grouping/ungrouping
+  zIndex?: number;                // explicit z-order within parent
+  constraints?: LayerConstraints; // layout constraints
+  pluginData?: Record<string, unknown>; // extensible metadata for skills
 }
 
 export const WireframeNodeSchema: z.ZodType<WireframeNode, z.ZodTypeDef, unknown> = z.lazy(() =>
@@ -105,6 +124,15 @@ export const WireframeNodeSchema: z.ZodType<WireframeNode, z.ZodTypeDef, unknown
     role: z.string().max(100).optional(),
     text: z.string().max(2000).optional(),
     children: z.array(WireframeNodeSchema).max(200).optional(),
+    // Layer properties
+    locked: z.boolean().optional(),
+    visible: z.boolean().optional(),
+    componentRef: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/).optional(),
+    componentInstanceId: z.string().min(1).max(128).optional(),
+    groupId: z.string().min(1).max(128).optional(),
+    zIndex: z.number().int().optional(),
+    constraints: LayerConstraintsSchema.optional(),
+    pluginData: z.record(z.string(), z.unknown()).optional(),
   }),
 );
 
@@ -113,6 +141,66 @@ export const WireframeSchema = z.object({
   /** Free text. Untrusted data; must never sit in an instruction position. */
   notes: z.array(z.string().max(2000)).max(50).optional(),
 });
+export type Wireframe = z.infer<typeof WireframeSchema>;
+
+// ---------------------------------------------------------------------------
+// Layer operations (Figma-like)
+// ---------------------------------------------------------------------------
+
+export const LayerOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("group"), nodeIds: z.array(z.string()).min(2), groupId: z.string().min(1), parentId: z.string().optional() }),
+  z.object({ type: z.literal("ungroup"), groupId: z.string().min(1) }),
+  z.object({ type: z.literal("lock"), nodeIds: z.array(z.string()).min(1), locked: z.boolean() }),
+  z.object({ type: z.literal("visibility"), nodeIds: z.array(z.string()).min(1), visible: z.boolean() }),
+  z.object({ type: z.literal("reorder"), nodeId: z.string().min(1), newIndex: z.number().int().min(0), newParentId: z.string().optional() }),
+  z.object({ type: z.literal("setComponentRef"), nodeId: z.string().min(1), componentRef: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/), instanceId: z.string().min(1).max(128) }),
+  z.object({ type: z.literal("setConstraints"), nodeId: z.string().min(1), constraints: LayerConstraintsSchema }),
+]);
+export type LayerOperation = z.infer<typeof LayerOperationSchema>;
+
+export interface LayerNode {
+  id: string;
+  parentId: string | null;
+  depth: number;
+  order: number;
+  locked: boolean;
+  visible: boolean;
+  componentRef?: string;
+  componentInstanceId?: string;
+  groupId?: string;
+  constraints?: LayerConstraints;
+  kind: WireframeKind;
+  label?: string;
+}
+
+export interface LayerGroup {
+  id: string;
+  name: string;
+  memberIds: string[];
+  locked: boolean;
+  expanded: boolean;
+}
+
+export interface LayerTree {
+  nodes: LayerNode[];
+  groups: Map<string, LayerGroup>;
+  rootId: string;
+}
+
+export interface ComponentInstance {
+  instanceId: string;
+  nodeId: string;
+  componentRef: string;
+  kbEntry?: unknown; // ComponentEntry - imported separately to avoid circular deps
+  props: Record<string, unknown>;
+}
+
+export interface LayerProcessingResult {
+  wireframe: Wireframe;           // Enhanced wireframe with layer metadata
+  layerTree: LayerTree;           // Flattened layer list with hierarchy info
+  operations: LayerOperation[];   // Operations applied
+  componentInstances: ComponentInstance[]; // Resolved component references
+}
 
 // ---------------------------------------------------------------------------
 // Intents
@@ -180,6 +268,10 @@ export const SkillRefSchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   rules: z.array(z.string().max(500)).max(50).default([]),
+  // Layer awareness (for Figma-like layer operations)
+  layerSelectors: z.array(z.string()).optional(),      // CSS-like selectors for target layers
+  layerOperations: z.array(LayerOperationSchema).optional(), // Operations this skill applies
+  requiresComponents: z.array(z.string()).optional(),  // Component refs this skill needs
 });
 export type SkillRef = z.infer<typeof SkillRefSchema>;
 
