@@ -15,9 +15,12 @@
     "test:watch": "vitest",
     "cli": "tsx packages/transports/src/cli.ts",
     "mcp": "tsx packages/transports/src/cli.ts mcp",
+    "mcp:config": "tsx scripts/mcp-config.ts",
     "demo": "tsx scripts/e2e-demo.ts",
     "eval": "tsx evals/src/run-evals.ts",
+    "eval:agent": "tsx evals/src/run-agent-evals.ts",
     "eval:claude": "tsx evals/src/run-claude-evals.ts",
+    "eval:groq": "tsx evals/src/run-groq-evals.ts",
     "calibration": "tsx scripts/calibration.ts"
   },
   "dependencies": {

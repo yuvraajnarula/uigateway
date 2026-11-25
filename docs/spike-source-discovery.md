@@ -33,4 +33,4 @@ Recorded 24 November 2026. Purpose: assign every candidate library a source-qual
 
 ## Pre-decided fallback
 
-If MUI's typed surface had not covered composition props, the second adapter would have been Chakra (also tier A). MUI passed, so it remained the second adapter. Chakra was later added as the third adapter against its v2 flat exports; its v3 compound namespaces would require dotted-part support in the KB and scaffold contract, so they are explicitly out of scope. All three adapters now pass the same conformance suite.
+If MUI's typed surface had not covered composition props, the second adapter would have been Chakra (also tier A). MUI passed, so it remained the second adapter. Chakra was later added as the third adapter against its v2 flat exports; its v3 compound namespaces would require dotted-part support in the KB and scaffold contract, so they are explicitly out of scope. Mantine was added as the fourth adapter against its published types. All four adapters now pass the same conformance suite.

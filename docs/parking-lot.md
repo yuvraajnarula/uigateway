@@ -9,13 +9,14 @@ Reviewed only at phase boundaries. Nothing here is committed work.
 - `design_md_updates` feedback loop (explicitly post-v1).
 - Import/usage telemetry for drift detection across real projects - IMPLEMENTED (packages/kb/src/telemetry.ts)
 - A second transport (HTTP) if a hosted caller ever appears - IMPLEMENTED (packages/transports/src/http.ts)
+- Chakra v3 dotted namespaces (Table.Root, Dialog.Root) - parked; requires a KB/scaffold contract change, and the v2 adapter does not claim it.
 
 ## Completed (moved to NON-GOALS.md as done)
 
 - Cross-process SQLite lease concurrency (WAL + atomic ops + 10-process stress test) - IMPLEMENTED
 - Render + axe layer and bundle-size scoring (Phase 8) - IMPLEMENTED
 - Property-based tests for the scaffolder and the AST verifier - IMPLEMENTED (28 tests in verifier.pbt.test.ts)
-- Chakra v3 dotted namespaces support - IMPLEMENTED (updated manifest with v3 compound namespace notes)
 - Mantine as fourth adapter - IMPLEMENTED (packages/adapters/src/mantine/)
+- Agent skill references + MCP builder/validator/status tools and resource reads - IMPLEMENTED
 
 (End of file - total 20 lines)

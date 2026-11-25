@@ -5,12 +5,12 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 ## Not in v1
 
 - **Non-React frameworks.** Vue, Svelte, Angular and Solid need their own compilers (`vue-tsc`, `svelte-check`) and adapter verification. v1 returns `UNSUPPORTED` for them.
-- **More than three library adapters.** shadcn, MUI and Chakra v2 are the v1 set. A fourth adapter waits until the shared conformance suite and eval justify the maintenance.
+- **More than four library adapters.** shadcn, MUI, Chakra v2 and Mantine are the v1 set. A fifth adapter waits until the shared conformance suite and eval justify the maintenance.
 - **Chakra v3 compound namespaces.** The current KB models one named root plus named parts; Chakra v3's dotted families would require a contract change and are not claimed by the v2 adapter.
 - **`design_md_updates` feedback loop.** The gateway never edits the caller's Design MD; it reports conflicts and missing information instead.
-- **Multi-orchestrator concurrency.** One gateway process owns the event log. Cross-process takeover and contention are out of scope.
+- **Full multi-orchestrator concurrency.** SQLite leases coordinate cross-process contention on a handoff, but one gateway process still owns the event log and full distributed orchestration is out of scope.
 - **Applying changes to a user's repository.** The gateway returns scaffolds and dependency changes; it never writes files, installs packages or opens pull requests.
-- **A hosted service or database.** The transport surface is an in-process API, a CLI and MCP over stdio. Persistence is a local SQLite file.
+- **A hosted service or database.** The transport surface is an in-process API, a CLI, MCP over stdio and a local HTTP server. Persistence is a local SQLite file.
 - **A UI or chat surface.** This is a gateway, not an application.
 - **Model training or fine-tuning.** The selection stage is prompt-level only.
 

@@ -22,6 +22,7 @@
       "@uigw/verifier": ["packages/verifier/src/index.ts"],
       "@uigw/gateway": ["packages/gateway/src/index.ts"],
       "@uigw/orchestrator": ["packages/orchestrator/src/index.ts"],
+      "@uigw/transports": ["packages/transports/src/index.ts"],
       "@uigw/evals": ["evals/src/index.ts"]
     }
   },
