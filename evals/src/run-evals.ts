@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { runComparison } from "./baseline";
 import { fixturesDir } from "./golden";
-import { createLocalLlmSelectionModel, createSimulatedModel, type LocalLlmOptions, type SimulatedBehaviorName } from "./local-llm";
+import { createLocalLlmSelectionModel, createLocalLlmCall, createSimulatedModel, createSimulatedModelCall, type LocalLlmOptions, type SimulatedBehaviorName } from "./local-llm";
 
 function parseArgs(): {
   localLlm?: LocalLlmOptions;
@@ -10,6 +10,7 @@ function parseArgs(): {
   nSamples?: number;
   blindOnly?: boolean;
   limit?: number;
+  modelArms?: "all" | "no-retrieval" | "plain";
 } {
   const args = process.argv.slice(2);
   const result: {
@@ -18,6 +19,7 @@ function parseArgs(): {
     nSamples?: number;
     blindOnly?: boolean;
     limit?: number;
+    modelArms?: "all" | "no-retrieval" | "plain";
   } = {};
 
   for (let i = 0; i < args.length; i++) {
@@ -33,6 +35,8 @@ function parseArgs(): {
       result.blindOnly = true;
     } else if (arg === "--limit" && i + 1 < args.length) {
       result.limit = parseInt(args[++i], 10);
+    } else if (arg === "--modelArms" && i + 1 < args.length) {
+      result.modelArms = args[++i] as "all" | "no-retrieval" | "plain";
     }
   }
   return result;
@@ -41,23 +45,20 @@ function parseArgs(): {
 async function main(): Promise<number> {
   const options = parseArgs();
   let model: ReturnType<typeof createLocalLlmSelectionModel> | ReturnType<typeof createSimulatedModel> | undefined;
+  let plainCall: ReturnType<typeof createLocalLlmCall> | ReturnType<typeof createSimulatedModelCall> | undefined;
 
   if (options.localLlm) {
     model = createLocalLlmSelectionModel(options.localLlm);
+    plainCall = createLocalLlmCall(options.localLlm);
   } else if (options.simulatedBehavior) {
     model = createSimulatedModel(options.simulatedBehavior);
+    plainCall = createSimulatedModelCall(options.simulatedBehavior);
   }
 
   const report = await runComparison({
     ...options,
     noRetrievalModel: model,
-    plainCall: model
-      ? async (prompt: string) => {
-          const { parseSelectionResponse } = await import("@uigw/matcher");
-          // This is a simplified approach - in practice we'd parse the prompt back to SelectionPrompt
-          return '{"component_id": null, "notes": "plain call not fully implemented"}';
-        }
-      : undefined,
+    plainCall,
   });
 
   const out = join(fixturesDir(), "..", "out", "baseline-report.json");
