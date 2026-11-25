@@ -17,7 +17,7 @@
 | `PARTIAL` | At least one intent mapped, but the result is incomplete: an intent did not map or an acceptance check failed. | Write only mapped intents. Report unmapped intents and/or failed acceptance checks; ask the user before guessing. |
 | `NEEDS_INPUT` | The gateway is missing information (ambiguous intent, uncertain profile, missing design decision). | Do not write anything. Ask the user the specific questions in `missing_information` / `intents[].interpretation.missing_information`. |
 | `AMBIGUOUS` | A matcher result was ambiguous and the handoff was not strict. | Present `alternatives` to the user and ask which to use. Do not pick silently. |
-| `FAILED` | No intent mapped and no more specific outcome applies. | Report the errors and the intent interpretations. Do not write code. |
+| `FAILED` | No acceptable result: no intent mapped, or `strict` turned any unmapped intent into a whole-handoff failure. | Report the errors and the intent interpretations. Do not write code. |
 | `EXPIRED` | The handoff deadline passed before evaluation. | Rebuild with a fresh deadline only if the user still wants it. |
 
 `SubmitResponse.ok === false` can have `outcome: "REJECTED"`, `"FAILED"`, or

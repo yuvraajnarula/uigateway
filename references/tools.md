@@ -110,7 +110,10 @@ but `validate_handoff` reports `ok: false` so you fix or ask first.
 
 Returns `ok` plus `errors`, `design_errors`, `semantic_issues`,
 `expected_design_md_hash`, `profile_hash_matches`, `profile_needs_input`,
-`kb_fresh`, `satisfiable`, `contradictions`, `unsupported` and `checks`.
+`kb_fresh`, `satisfiable`, `contradictions`, `unsupported` and `checks`. Each
+semantic issue has `code`, `severity` (`error` or `warning`), `disposition`
+(`reject_handoff`, `quarantine_intent` or `needs_input`), `message` and optional
+`intent_id` / `node_id`.
 
 Submit only when `ok: true` and `profile_needs_input` is empty. If it is false,
 read `errors` and fix the cause.
