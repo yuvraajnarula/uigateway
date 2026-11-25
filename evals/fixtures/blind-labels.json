@@ -1,0 +1,149 @@
+[
+  {
+    "item_id": "dev-85",
+    "original_label": [
+      "shadcn/input"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-88",
+    "original_label": [
+      "shadcn/alert"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "test-39",
+    "original_label": [
+      "mui/badge"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-94",
+    "original_label": [
+      "mui/card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-04",
+    "original_label": [
+      "shadcn/table"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "test-36",
+    "original_label": [
+      "mui/chip"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-52",
+    "original_label": [
+      "shadcn/card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-58",
+    "original_label": [
+      "shadcn/badge"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "test-26",
+    "original_label": [
+      "local/button"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-84",
+    "original_label": [
+      "local/card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "test-20",
+    "original_label": [
+      "shadcn/label"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-49",
+    "original_label": [
+      "shadcn/card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-43",
+    "original_label": [
+      "shadcn/tabs"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-09",
+    "original_label": [
+      "shadcn/card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-50",
+    "original_label": [
+      "shadcn/card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-66",
+    "original_label": [
+      "shadcn/progress"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-38",
+    "original_label": [
+      "shadcn/alert"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-76",
+    "original_label": [
+      "shadcn/separator"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-100",
+    "original_label": [
+      "local/status-card"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-80",
+    "original_label": [
+      "shadcn/label"
+    ],
+    "labeler": "author"
+  },
+  {
+    "item_id": "dev-22",
+    "original_label": [
+      "shadcn/button"
+    ],
+    "labeler": "author"
+  }
+]

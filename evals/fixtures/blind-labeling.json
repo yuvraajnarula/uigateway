@@ -1,0 +1,434 @@
+[
+  {
+    "item_id": "dev-85",
+    "split": "dev",
+    "project": "existing-shadcn",
+    "intent": {
+      "id": "intent-dev-85",
+      "intent_type": "form",
+      "description": "Input for the project slug",
+      "elements": [
+        "slug-input"
+      ],
+      "attributes": {
+        "interaction": "input"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "input",
+      "form"
+    ]
+  },
+  {
+    "item_id": "dev-88",
+    "split": "dev",
+    "project": "existing-shadcn",
+    "intent": {
+      "id": "intent-dev-88",
+      "intent_type": "feedback",
+      "description": "Alert announcing the maintenance window",
+      "elements": [
+        "maintenance-alert"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "alert",
+      "feedback"
+    ]
+  },
+  {
+    "item_id": "test-39",
+    "split": "test",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-test-39",
+      "intent_type": "feedback",
+      "description": "Badge showing the incident severity",
+      "elements": [
+        "severity-badge"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "badge",
+      "feedback"
+    ]
+  },
+  {
+    "item_id": "dev-94",
+    "split": "dev",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-dev-94",
+      "intent_type": "content",
+      "description": "Card summary with the service owner",
+      "elements": [
+        "owner-card"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "card",
+      "content"
+    ]
+  },
+  {
+    "item_id": "dev-04",
+    "split": "dev",
+    "intent": {
+      "id": "orders-table",
+      "intent_type": "data_display",
+      "description": "Table of recent orders with columns for status and total",
+      "elements": [
+        "orders-table"
+      ],
+      "attributes": {
+        "content_size": "large"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "data",
+      "table"
+    ]
+  },
+  {
+    "item_id": "test-36",
+    "split": "test",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-test-36",
+      "intent_type": "feedback",
+      "description": "Filter chip showing the service status",
+      "elements": [
+        "service-chip"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "chip",
+      "feedback"
+    ]
+  },
+  {
+    "item_id": "dev-52",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-52",
+      "intent_type": "content",
+      "description": "Card presenting the usage summary",
+      "elements": [
+        "usage-card"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "card",
+      "content"
+    ]
+  },
+  {
+    "item_id": "dev-58",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-58",
+      "intent_type": "feedback",
+      "description": "Badge marking the order as paid",
+      "elements": [
+        "paid-badge"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "badge",
+      "feedback"
+    ]
+  },
+  {
+    "item_id": "test-26",
+    "split": "test",
+    "project": "existing-shadcn",
+    "intent": {
+      "id": "intent-test-26",
+      "intent_type": "action",
+      "description": "Button to approve the request",
+      "elements": [
+        "approve-button"
+      ],
+      "attributes": {
+        "interaction": "click"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "button",
+      "action"
+    ]
+  },
+  {
+    "item_id": "dev-84",
+    "split": "dev",
+    "project": "existing-shadcn",
+    "intent": {
+      "id": "intent-dev-84",
+      "intent_type": "content",
+      "description": "Card with the incident timeline",
+      "elements": [
+        "incident-card"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "card",
+      "content"
+    ]
+  },
+  {
+    "item_id": "test-20",
+    "split": "test",
+    "intent": {
+      "id": "intent-test-20",
+      "intent_type": "form",
+      "description": "Label for the webhook secret",
+      "elements": [
+        "webhook-label"
+      ],
+      "attributes": {
+        "interaction": "input"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "label",
+      "form"
+    ]
+  },
+  {
+    "item_id": "dev-49",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-49",
+      "intent_type": "content",
+      "description": "Card showing the current plan",
+      "elements": [
+        "plan-card"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "card",
+      "content"
+    ]
+  },
+  {
+    "item_id": "dev-43",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-43",
+      "intent_type": "navigation",
+      "description": "Tabs separating current and archived projects",
+      "elements": [
+        "project-tabs"
+      ],
+      "attributes": {
+        "interaction": "navigation"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "tabs",
+      "navigation"
+    ]
+  },
+  {
+    "item_id": "dev-09",
+    "split": "dev",
+    "intent": {
+      "id": "summary-card",
+      "intent_type": "content",
+      "description": "Summary card with a title and short description",
+      "elements": [
+        "summary-card"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "content",
+      "card"
+    ]
+  },
+  {
+    "item_id": "dev-50",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-50",
+      "intent_type": "content",
+      "description": "Card with the latest deployment details",
+      "elements": [
+        "deploy-card"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "card",
+      "content"
+    ]
+  },
+  {
+    "item_id": "dev-66",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-66",
+      "intent_type": "feedback",
+      "description": "Progress bar for the storage quota",
+      "elements": [
+        "quota-progress"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "progress",
+      "feedback"
+    ]
+  },
+  {
+    "item_id": "dev-38",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-38",
+      "intent_type": "feedback",
+      "description": "Alert announcing a successful import",
+      "elements": [
+        "import-alert"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "alert",
+      "feedback"
+    ]
+  },
+  {
+    "item_id": "dev-76",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-76",
+      "intent_type": "layout",
+      "description": "Separator between billing sections",
+      "elements": [
+        "billing-separator"
+      ],
+      "attributes": {
+        "content_size": "small"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "separator",
+      "layout"
+    ]
+  },
+  {
+    "item_id": "dev-100",
+    "split": "dev",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-dev-100",
+      "intent_type": "content",
+      "description": "StatusCard surface for the payment service",
+      "elements": [
+        "payment-status"
+      ],
+      "attributes": {
+        "content_size": "medium"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "status-card",
+      "content"
+    ]
+  },
+  {
+    "item_id": "dev-80",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-80",
+      "intent_type": "form",
+      "description": "Label for the API key",
+      "elements": [
+        "api-key-label"
+      ],
+      "attributes": {
+        "interaction": "input"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "label",
+      "form"
+    ]
+  },
+  {
+    "item_id": "dev-22",
+    "split": "dev",
+    "intent": {
+      "id": "intent-dev-22",
+      "intent_type": "action",
+      "description": "Icon Button for the row actions",
+      "elements": [
+        "row-actions-button"
+      ],
+      "attributes": {
+        "interaction": "click"
+      }
+    },
+    "acceptable": [],
+    "tags": [
+      "button",
+      "action"
+    ]
+  }
+]
