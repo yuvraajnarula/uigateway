@@ -11,14 +11,14 @@ describe("adapter conformance", () => {
   const greenfield = greenfieldProfile();
   const design = compileDesignMd(defaultDesign());
 
-  it("shadcn, MUI and Chakra pass the same suite", () => {
+  it("shadcn, MUI, Chakra and Mantine pass the same suite", () => {
     const kb = buildKnowledgeBase({ adapters, profile: greenfield });
     for (const adapter of adapters.filter((entry) => entry.capabilities.library !== "local")) {
       const report = runConformance(adapter, { kb, design, profile: greenfield });
       const failed = report.checks.filter((check) => !check.passed);
       expect(failed, `${adapter.capabilities.id}: ${JSON.stringify(failed)}`).toEqual([]);
     }
-    expect(supportedLibraries(adapters)).toEqual(["shadcn", "mui", "chakra"]);
+    expect(supportedLibraries(adapters)).toEqual(["shadcn", "mui", "chakra", "mantine"]);
   });
 
   it("detects an installed Chakra project and passes conformance there", () => {

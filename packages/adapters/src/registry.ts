@@ -3,6 +3,7 @@ import { KnowledgeBase } from "@uigw/kb";
 import type { ProjectProfile } from "@uigw/protocol";
 import { chakraAdapter } from "./chakra";
 import { createLocalComponentsAdapter } from "./local";
+import { mantineAdapter } from "./mantine";
 import { muiAdapter } from "./mui";
 import { createShadcnAdapter } from "./shadcn";
 import type { LibraryAdapter } from "./types";
@@ -10,7 +11,13 @@ import type { LibraryAdapter } from "./types";
 export const DEFAULT_KB_VERSION = "kb-2026.11.1";
 
 export function createDefaultAdapters(): LibraryAdapter[] {
-  return [createShadcnAdapter(), muiAdapter, chakraAdapter, createLocalComponentsAdapter()];
+  return [
+    createShadcnAdapter(),
+    muiAdapter,
+    chakraAdapter,
+    mantineAdapter,
+    createLocalComponentsAdapter(),
+  ];
 }
 
 export function adapterFor(adapters: LibraryAdapter[], library: string): LibraryAdapter | undefined {

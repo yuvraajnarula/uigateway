@@ -94,12 +94,11 @@ export const mantineManifest: AdapterManifest = {
       intent_types: ["layout", "content", "data_display"],
       roles: ["surface", "container", "summary"],
       imports: [{ module: MANTINE, names: ["Card", "CardSection"] }],
-      props: [],
+      props: [{ name: "withBorder", type: "boolean", default: false }],
       variants: [
         { name: "variant", values: ["default", "outline", "filled"], default: "default" },
         { name: "shadow", values: ["xs", "sm", "md", "lg", "xl"], default: "sm" },
         { name: "radius", values: ["xs", "sm", "md", "lg", "xl"], default: "md" },
-        { name: "withBorder", type: "boolean", default: false },
       ],
       parts: [
         { name: "CardSection", props: [{ name: "inheritPadding", type: "boolean", default: true }, { name: "py", type: "string" }, { name: "px", type: "string" }], slots: ["children"] },
@@ -187,11 +186,10 @@ export const mantineManifest: AdapterManifest = {
       intent_types: ["navigation", "layout"],
       roles: ["tabs", "switcher", "navigation"],
       imports: [{ module: MANTINE, names: ["Tabs", "TabsList", "Tab", "TabsPanel"] }],
-      props: [],
+      props: [{ name: "grow", type: "boolean", default: false }],
       variants: [
         { name: "variant", values: ["default", "outline", "pills"], default: "default" },
         { name: "orientation", values: ["horizontal", "vertical"], default: "horizontal" },
-        { name: "grow", type: "boolean", default: false },
         { name: "radius", values: ["xs", "sm", "md", "lg", "xl"], default: "md" },
       ],
       parts: [

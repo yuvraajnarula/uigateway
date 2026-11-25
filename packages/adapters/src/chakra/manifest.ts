@@ -4,8 +4,9 @@ const CHAKRA = "@chakra-ui/react";
 
 // Chakra UI v2 surface: every root component and part is a published named
 // export from the package root. v3 moved most families to dotted namespaces
-// within the same package root (e.g., Alert.Title, Modal.CloseButton).
-// This manifest covers both v2 flat exports and v3 compound namespaces.
+// within the same package root (e.g., Alert.Title, Modal.CloseButton). The
+// current KB/scaffold contract models named roots and named parts, not dotted
+// namespaces, so v3 support remains parked.
 export const chakraManifest: AdapterManifest = {
   library: "chakra",
   license: "MIT",
@@ -14,7 +15,7 @@ export const chakraManifest: AdapterManifest = {
   package_name: "@chakra-ui/react",
   source_url: "https://chakra-ui.com/docs/components",
   notes:
-    "Published Chakra UI v2/v3 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface. v3 compound namespaces (e.g., Alert.Title) are included as parts.",
+    "Published Chakra UI v2 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface. v3 dotted namespaces are not claimed by this adapter.",
   entries: [
     {
       component_id: "chakra/button",
