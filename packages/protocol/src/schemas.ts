@@ -158,42 +158,46 @@ export const LayerOperationSchema = z.discriminatedUnion("type", [
 ]);
 export type LayerOperation = z.infer<typeof LayerOperationSchema>;
 
-export interface LayerNode {
-  id: string;
-  parentId: string | null;
-  depth: number;
-  order: number;
-  locked: boolean;
-  visible: boolean;
-  componentRef?: string;
-  componentInstanceId?: string;
-  groupId?: string;
-  constraints?: LayerConstraints;
-  kind: WireframeKind;
-  label?: string;
-}
+export const LayerNodeSchema = z.object({
+  id: z.string().min(1).max(128),
+  parentId: z.string().nullable(),
+  depth: z.number().int().min(0),
+  order: z.number().int().min(0),
+  locked: z.boolean(),
+  visible: z.boolean(),
+  componentRef: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/).optional(),
+  componentInstanceId: z.string().min(1).max(128).optional(),
+  groupId: z.string().min(1).max(128).optional(),
+  constraints: LayerConstraintsSchema.optional(),
+  kind: WireframeKindSchema,
+  label: z.string().max(200).optional(),
+});
+export type LayerNode = z.infer<typeof LayerNodeSchema>;
 
-export interface LayerGroup {
-  id: string;
-  name: string;
-  memberIds: string[];
-  locked: boolean;
-  expanded: boolean;
-}
+export const LayerGroupSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().max(200),
+  memberIds: z.array(z.string()).max(500),
+  locked: z.boolean(),
+  expanded: z.boolean(),
+});
+export type LayerGroup = z.infer<typeof LayerGroupSchema>;
 
-export interface LayerTree {
-  nodes: LayerNode[];
-  groups: Map<string, LayerGroup>;
-  rootId: string;
-}
+export const LayerTreeSchema = z.object({
+  nodes: z.array(LayerNodeSchema).max(500),
+  groups: z.record(z.string(), LayerGroupSchema),
+  rootId: z.string().min(1).max(128),
+});
+export type LayerTree = z.infer<typeof LayerTreeSchema>;
 
-export interface ComponentInstance {
-  instanceId: string;
-  nodeId: string;
-  componentRef: string;
-  kbEntry?: unknown; // ComponentEntry - imported separately to avoid circular deps
-  props: Record<string, unknown>;
-}
+export const ComponentInstanceSchema = z.object({
+  instanceId: z.string().min(1).max(128),
+  nodeId: z.string().min(1).max(128),
+  componentRef: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/),
+  kbEntry: z.unknown().optional(),
+  props: z.record(z.string(), z.unknown()),
+});
+export type ComponentInstance = z.infer<typeof ComponentInstanceSchema>;
 
 export interface LayerProcessingResult {
   wireframe: Wireframe;           // Enhanced wireframe with layer metadata
@@ -492,6 +496,8 @@ export const GatewayResultSchema = z.object({
     high_confidence: z.number().int(),
     low_confidence: z.number().int(),
   }),
+  layerTree: LayerTreeSchema.optional(),
+  componentInstances: z.array(ComponentInstanceSchema).optional(),
   result_hash: HashSchema,
 });
 export type GatewayResult = z.infer<typeof GatewayResultSchema>;

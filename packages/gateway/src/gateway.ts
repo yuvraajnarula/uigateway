@@ -447,6 +447,7 @@ export class Gateway {
       errors,
       missing_information: missingInformation,
       summary,
+      ...(layerResult ? { layerTree: layerResult.layerTree, componentInstances: layerResult.componentInstances } : {}),
     });
 
     const acceptance = evaluateAcceptance(result, handoff.acceptance_criteria);

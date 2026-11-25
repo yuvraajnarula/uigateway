@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
 import { compileDesignMd } from "@uigw/design-md";
 import { createGateway } from "@uigw/gateway";
@@ -9,6 +9,9 @@ import {
   SqliteEventLog,
   hashDesignMd,
   validateSemantics,
+  type LayerTree,
+  type LayerOperation,
+  type ComponentInstance,
 } from "@uigw/protocol";
 import { detectProject } from "@uigw/profile";
 import { labelCommand } from "./label";
@@ -26,6 +29,9 @@ Commands:
   label <items.jsonl> [--out <labels.jsonl>]
   mcp [--project <dir>] [--sqlite <file>]
   http [--project <dir>] [--port <number>] [--host <string>]
+  layers list <handoff.json> [--project <dir>]
+  layers apply <handoff.json> <operations.json> [--project <dir>]
+  layers select <handoff.json> <selector> [--project <dir>]
 
 Every command writes JSON to stdout. Exit code 1 means the command refused
 the input; 2 means an internal error.
@@ -69,6 +75,20 @@ async function main(): Promise<number> {
       const host = flag(rest, "host") ?? "localhost";
       startHttpServer({ gateway, projectDir: flag(rest, "project"), port, host });
       return -1;
+    }
+    case "layers": {
+      const subcommand = rest[0];
+      switch (subcommand) {
+        case "list":
+          return layersListCommand(rest.slice(1));
+        case "apply":
+          return layersApplyCommand(rest.slice(1));
+        case "select":
+          return layersSelectCommand(rest.slice(1));
+        default:
+          process.stderr.write("layers subcommand required: list, apply, select\n");
+          return 1;
+      }
     }
     default:
       process.stdout.write(USAGE);
@@ -160,6 +180,95 @@ function kbCommand(args: string[]): number {
     )}\n`,
   );
   return kb.selfTest().ok ? 0 : 1;
+}
+
+async function layersListCommand(args: string[]): Promise<number> {
+  const file = args.find((arg) => !arg.startsWith("--"));
+  if (!file) {
+    process.stderr.write("layers list requires a handoff file\n");
+    return 1;
+  }
+  const handoff = JSON.parse(readFileSync(file, "utf8"));
+  const projectDir = flag(args, "project");
+  const profile = projectDir ? detectProject(projectDir) : undefined;
+  const gateway = createGateway({
+    eventLog: new InMemoryEventLog(),
+    ...(projectDir ? { projectDir } : {}),
+    ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
+  });
+  const response = await gateway.submit(handoff);
+  if (!response.ok || !response.result) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: "submission failed" }, null, 2)}\n`);
+    return 1;
+  }
+  const layerTree = (response.result as { layerTree?: LayerTree }).layerTree;
+  process.stdout.write(`${JSON.stringify({ ok: true, layerTree }, null, 2)}\n`);
+  return 0;
+}
+
+async function layersApplyCommand(args: string[]): Promise<number> {
+  const handoffFile = args.find((arg) => !arg.startsWith("--") && !arg.startsWith("--"));
+  const operationsFile = args.filter((arg) => !arg.startsWith("--"))[1];
+  if (!handoffFile || !operationsFile) {
+    process.stderr.write("layers apply requires <handoff.json> <operations.json>\n");
+    return 1;
+  }
+  const handoff = JSON.parse(readFileSync(handoffFile, "utf8"));
+  const operations = JSON.parse(readFileSync(operationsFile, "utf8")) as LayerOperation[];
+  const projectDir = flag(args, "project");
+  const profile = projectDir ? detectProject(projectDir) : undefined;
+  const gateway = createGateway({
+    eventLog: new InMemoryEventLog(),
+    ...(projectDir ? { projectDir } : {}),
+    ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
+  });
+  const response = await gateway.submit(handoff);
+  if (!response.ok || !response.result) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: "submission failed" }, null, 2)}\n`);
+    return 1;
+  }
+  const layerTree = (response.result as { layerTree?: LayerTree }).layerTree;
+  if (!layerTree) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: "no layer tree found" }, null, 2)}\n`);
+    return 1;
+  }
+  const { applyLayerOperations } = await import("@uigw/gateway");
+  const modifiedTree = applyLayerOperations(layerTree, operations);
+  process.stdout.write(`${JSON.stringify({ ok: true, layerTree: modifiedTree }, null, 2)}\n`);
+  return 0;
+}
+
+async function layersSelectCommand(args: string[]): Promise<number> {
+  const handoffFile = args.find((arg) => !arg.startsWith("--") && !arg.startsWith("--"));
+  const selector = args.filter((arg) => !arg.startsWith("--"))[1];
+  if (!handoffFile || !selector) {
+    process.stderr.write("layers select requires <handoff.json> <selector>\n");
+    return 1;
+  }
+  const handoff = JSON.parse(readFileSync(handoffFile, "utf8"));
+  const projectDir = flag(args, "project");
+  const profile = projectDir ? detectProject(projectDir) : undefined;
+  const gateway = createGateway({
+    eventLog: new InMemoryEventLog(),
+    ...(projectDir ? { projectDir } : {}),
+    ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
+  });
+  const response = await gateway.submit(handoff);
+  if (!response.ok || !response.result) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: "submission failed" }, null, 2)}\n`);
+    return 1;
+  }
+  const layerTree = (response.result as { layerTree?: LayerTree }).layerTree;
+  if (!layerTree) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: "no layer tree found" }, null, 2)}\n`);
+    return 1;
+  }
+  const { createSkillLayerContext } = await import("@uigw/profile");
+  const componentInstances = (response.result as { componentInstances?: ComponentInstance[] }).componentInstances ?? [];
+  const context = createSkillLayerContext(layerTree, componentInstances);
+  const selected = context.selectLayers(selector);
+  process.stdout.write(`${JSON.stringify({ ok: true, selected }, null, 2)}\n`);
+  return 0;
 }
 
 function flag(args: string[], name: string): string | undefined {

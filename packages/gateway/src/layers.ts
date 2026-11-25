@@ -20,7 +20,7 @@ export type {
  */
 export function buildLayerTree(wireframe: Wireframe): LayerTree {
   const nodes: LayerNode[] = [];
-  const groups = new Map<string, LayerGroup>();
+  const groups: Record<string, LayerGroup> = {};
   let rootId = wireframe.root.id;
 
   function traverse(node: WireframeNode, parentId: string | null, depth: number, order: number): void {
@@ -42,7 +42,7 @@ export function buildLayerTree(wireframe: Wireframe): LayerTree {
 
     // Track groups
     if (node.groupId) {
-      let group = groups.get(node.groupId);
+      let group = groups[node.groupId];
       if (!group) {
         group = {
           id: node.groupId,
@@ -51,7 +51,7 @@ export function buildLayerTree(wireframe: Wireframe): LayerTree {
           locked: node.locked ?? false,
           expanded: true,
         };
-        groups.set(node.groupId, group);
+        groups[node.groupId] = group;
       }
       group.memberIds.push(node.id);
     }
@@ -76,9 +76,9 @@ export function buildLayerTree(wireframe: Wireframe): LayerTree {
 export function applyLayerOperations(layerTree: LayerTree, operations: LayerOperation[]): LayerTree {
   // Deep clone the tree
   const nodes = layerTree.nodes.map((n) => ({ ...n }));
-  const groups = new Map<string, LayerGroup>();
-  for (const [key, group] of layerTree.groups) {
-    groups.set(key, { ...group, memberIds: [...group.memberIds] });
+  const groups: Record<string, LayerGroup> = {};
+  for (const [key, group] of Object.entries(layerTree.groups)) {
+    groups[key] = { ...group, memberIds: [...group.memberIds] };
   }
 
   for (const op of operations) {
@@ -94,7 +94,7 @@ export function applyLayerOperations(layerTree: LayerTree, operations: LayerOper
           locked: false,
           expanded: true,
         };
-        groups.set(newGroupId, group);
+        groups[newGroupId] = group;
         // Update member nodes
         for (const nodeId of op.nodeIds) {
           const node = nodes.find((n) => n.id === nodeId);
@@ -106,7 +106,7 @@ export function applyLayerOperations(layerTree: LayerTree, operations: LayerOper
         break;
       }
       case "ungroup": {
-        const group = groups.get(op.groupId);
+        const group = groups[op.groupId];
         if (group) {
           // Clear groupId from members
           for (const memberId of group.memberIds) {
@@ -116,7 +116,7 @@ export function applyLayerOperations(layerTree: LayerTree, operations: LayerOper
               node.parentId = layerTree.rootId;
             }
           }
-          groups.delete(op.groupId);
+          delete groups[op.groupId];
         }
         break;
       }
@@ -323,7 +323,7 @@ export function selectLayers(layerTree: LayerTree, selector: string): LayerNode[
     const className = selector.slice(1);
     if (className.startsWith("group:")) {
       const groupId = className.slice(6);
-      const group = layerTree.groups.get(groupId);
+      const group = layerTree.groups[groupId];
       if (group) {
         for (const memberId of group.memberIds) {
           const node = layerTree.nodes.find((n) => n.id === memberId);
