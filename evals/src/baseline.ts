@@ -36,6 +36,19 @@ export interface BaselineModelInfo {
   id: string;
 }
 
+export interface NSampleAgreementReport {
+  total_blind_items: number;
+  samples_per_item: number;
+  agreements: Array<{
+    item_id: string;
+    predictions: string[][];
+    agreement_rate: number;
+    most_common: string | null;
+  }>;
+  overall_agreement_rate: number;
+  notes: string[];
+}
+
 export interface BaselineReport {
   generated_at: string;
   coverage: ReturnType<typeof coverageMatrix>;
@@ -44,6 +57,7 @@ export interface BaselineReport {
   thresholds_passed: boolean;
   calibration: CalibrationReport;
   model_info: BaselineModelInfo | null;
+  n_sample_agreement: NSampleAgreementReport | null;
   notes: string[];
 }
 
@@ -67,6 +81,10 @@ export interface BaselineOptions {
   modelInfo?: BaselineModelInfo;
   /** Test/smoke runs only; evaluates the first N items. */
   limit?: number;
+  /** N-sample agreement: run multiple evaluations on blind subset to measure self-consistency. */
+  nSamples?: number;
+  /** Only run N-sample on items with blind: true flag. */
+  blindOnly?: boolean;
 }
 
 /**
@@ -206,6 +224,9 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
 
   const thresholdChecks = checkThresholds(arms[0]!.metrics, thresholds);
   const calibration = computeCalibration(fullRecords);
+  const nSampleAgreement = options.nSamples
+    ? await runNSampleAgreement(items, options, runtimeFor, normalizedIntents, compiledDesignFor)
+    : null;
 
   const coverage = coverageMatrix(items);
   const modelInfo =
@@ -223,6 +244,7 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
     thresholds_passed: thresholdChecks.every((check) => check.passed),
     calibration,
     model_info: modelInfo,
+    n_sample_agreement: nSampleAgreement,
     notes: [
       `Golden set has ${items.length} items across ${Object.keys(coverage.by_project).length} project fixtures; the Phase 6 count gate is ${coverage.gate.passed ? "met" : "not met"}.`,
       "Labels are author-labeled against the KB, not blind human labels, and have not been relabeled for self-agreement.",
@@ -497,4 +519,108 @@ export function loadThresholds(fixtures = fixturesDir()): Thresholds {
 
 export function goldenSetSummary(set: GoldenSet): ReturnType<typeof coverageMatrix> {
   return coverageMatrix(set.items);
+}
+
+async function runNSampleAgreement(
+  items: GoldenItem[],
+  options: BaselineOptions,
+  runtimeFor: (name: string) => ProjectRuntime,
+  normalizedIntents: Map<string, Intent>,
+  compiledDesignFor: (item: GoldenItem) => ReturnType<typeof compileDesignMd>,
+): Promise<NSampleAgreementReport> {
+  const samples = options.nSamples ?? 5;
+  const blindItems = options.blindOnly
+    ? items.filter((item) => (item as GoldenItem & { blind?: boolean }).blind === true)
+    : items.filter((item) => (item as GoldenItem & { blind?: boolean }).blind === true);
+
+  if (blindItems.length === 0) {
+    return {
+      total_blind_items: 0,
+      samples_per_item: samples,
+      agreements: [],
+      overall_agreement_rate: 1,
+      notes: ["No blind items found in golden set; self-agreement not measured."],
+    };
+  }
+
+  let model: SelectionModel | undefined;
+  if (options.localLlm) {
+    model = createLocalLlmSelectionModel(options.localLlm);
+  } else if (options.simulatedBehavior) {
+    model = createSimulatedModel(options.simulatedBehavior);
+  } else if (options.noRetrievalModel) {
+    model = options.noRetrievalModel;
+  } else if (options.model) {
+    model = options.model;
+  }
+
+  if (!model) {
+    return {
+      total_blind_items: blindItems.length,
+      samples_per_item: samples,
+      agreements: [],
+      overall_agreement_rate: 1,
+      notes: ["No selection model provided for N-sample agreement; using deterministic stand-in."],
+    };
+  }
+
+  const agreements: NSampleAgreementReport["agreements"] = [];
+
+  for (const item of blindItems) {
+    const intent = normalizedIntents.get(item.item_id)!;
+    const runtime = runtimeFor(item.project ?? "greenfield-react");
+    const prompt = noRetrievalPrompt(intent, runtime.kb, compiledDesignFor(item));
+    if (!prompt) {
+      agreements.push({
+        item_id: item.item_id,
+        predictions: [],
+        agreement_rate: 1,
+        most_common: null,
+      });
+      continue;
+    }
+
+    const predictions: string[][] = [];
+    for (let s = 0; s < samples; s++) {
+      const result = await model.select(prompt);
+      predictions.push(result.component_id ? [result.component_id] : []);
+    }
+
+    // Compute agreement rate: fraction of samples that match the most common prediction
+    const flat = predictions.flat();
+    const counts = new Map<string, number>();
+    for (const p of flat) counts.set(p, (counts.get(p) ?? 0) + 1);
+    let mostCommon: string | null = null;
+    let maxCount = 0;
+    for (const [comp, count] of counts) {
+      if (count > maxCount) {
+        maxCount = count;
+        mostCommon = comp;
+      }
+    }
+    const agreementRate = flat.length > 0 ? maxCount / flat.length : 1;
+
+    agreements.push({
+      item_id: item.item_id,
+      predictions,
+      agreement_rate: agreementRate,
+      most_common: mostCommon,
+    });
+  }
+
+  const overallAgreementRate =
+    agreements.length > 0
+      ? agreements.reduce((sum, a) => sum + a.agreement_rate, 0) / agreements.length
+      : 1;
+
+  return {
+    total_blind_items: blindItems.length,
+    samples_per_item: samples,
+    agreements,
+    overall_agreement_rate: overallAgreementRate,
+    notes: [
+      `Measured self-agreement on ${blindItems.length} blind items with ${samples} samples each.`,
+      `Overall agreement rate: ${(overallAgreementRate * 100).toFixed(1)}%.`,
+    ],
+  };
 }

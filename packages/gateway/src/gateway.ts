@@ -58,6 +58,8 @@ export interface GatewayOptions {
   kbVersion?: string;
   /** Fixed KB (tests, tools). Default builds a fresh three-layer KB per handoff. */
   kb?: KnowledgeBase;
+  /** Enable bundle-size scoring in ranking (Phase 8). */
+  bundleSizeScoring?: boolean;
 }
 
 type IntentOutcomeKind = "mapped" | "ambiguous" | "needs_input" | "error" | "quarantined";
@@ -85,6 +87,7 @@ export class Gateway {
   private readonly maxRetries: number;
   private readonly kbVersion: string;
   private readonly staticKb?: KnowledgeBase;
+  private readonly bundleSizeScoring: boolean;
 
   constructor(options: GatewayOptions) {
     this.adapters = options.adapters ?? createDefaultAdapters();
@@ -100,6 +103,7 @@ export class Gateway {
     this.maxRetries = Math.min(2, Math.max(0, options.maxRetries ?? 2));
     this.kbVersion = options.kbVersion ?? buildKnowledgeBase({ adapters: this.adapters }).version;
     this.staticKb = options.kb;
+    this.bundleSizeScoring = options.bundleSizeScoring ?? false;
     if (options.projectDir) {
       // Ensure the directory exists at construction time; failures surface early.
       this.detector(options.projectDir, { clock: this.clock });
@@ -470,6 +474,7 @@ export class Gateway {
         sampleCount: this.sampleCount,
         ...(excluded.length > 0 ? { exclude: excluded } : {}),
         ...(lastFailures.length > 0 ? { feedback: lastFailures } : {}),
+        ...(this.bundleSizeScoring ? { bundleSizeScoring: this.bundleSizeScoring } : {}),
       });
 
       dependencies = match.dependency_changes;

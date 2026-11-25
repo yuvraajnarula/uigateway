@@ -10,6 +10,7 @@ import type {
 import { isHtmlTag, parseScaffold, type ParsedScaffold } from "./ast";
 import { computeCoverage } from "./coverage";
 import { lintScaffold } from "./lint";
+import { runRenderAxeSync, type RenderAxeOptions } from "./render-axe";
 
 export interface VerifyScaffoldInput {
   code: string;
@@ -19,6 +20,8 @@ export interface VerifyScaffoldInput {
   design: CompiledDesign;
   kb: KnowledgeBase;
   adapter_checks?: VerificationCheck[];
+  /** Options for the optional render + axe check (Phase 8). */
+  renderAxeOptions?: RenderAxeOptions;
 }
 
 export interface VerifyScaffoldResult {
@@ -178,6 +181,11 @@ export function verifyScaffold(input: VerifyScaffoldInput): VerifyScaffoldResult
   });
 
   for (const check of input.adapter_checks ?? []) checks.push(check);
+
+  if (input.renderAxeOptions !== undefined) {
+    const axeResult = runRenderAxeSync(input.code, input.renderAxeOptions);
+    checks.push(axeResult.check);
+  }
 
   return {
     passed: checks.every((check) => check.passed),

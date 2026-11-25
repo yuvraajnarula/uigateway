@@ -63,6 +63,8 @@ export const ComponentEntrySchema = z.object({
   slots: z.array(z.string()).default([]),
   a11y: z.array(z.string()).default([]),
   source_url: z.string().optional(),
+  /** Bundle size estimate in KB (gzipped). Used for bundle-size scoring in ranking. */
+  bundle_size_kb: z.number().positive().optional(),
 });
 export type ComponentEntry = z.infer<typeof ComponentEntrySchema>;
 

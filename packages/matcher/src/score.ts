@@ -18,6 +18,8 @@ export interface RankInput {
   adapterLibraries: string[];
   exclude?: string[];
   minScore?: number;
+  /** If true, penalize larger bundle sizes (smaller is better). Default: false. */
+  bundleSizeScoring?: boolean;
 }
 
 export const MIN_SCORE = 0.35;
@@ -104,13 +106,25 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
     if (installed.has(entry.library)) reasons.push("already installed");
     else if (preferred.includes(entry.library)) reasons.push("preferred by the Design MD");
 
+    // Bundle size scoring (Phase 8): smaller bundles are preferred
+    let bundleSizeScore = 0.5; // neutral default
+    if (input.bundleSizeScoring && entry.bundle_size_kb !== undefined && entry.bundle_size_kb > 0) {
+      // Inverse relationship: smaller bundle = higher score
+      // Use a sigmoid-like curve: 10KB -> ~0.9, 50KB -> ~0.5, 200KB -> ~0.1
+      const kb = entry.bundle_size_kb;
+      bundleSizeScore = 1 / (1 + Math.exp((kb - 50) / 25));
+      if (bundleSizeScore > 0.7) reasons.push(`small bundle (${kb}KB)`);
+      else if (bundleSizeScore < 0.3) reasons.push(`large bundle (${kb}KB)`);
+    }
+
     const score =
       0.3 * roleScore +
       0.2 * typeScore +
       0.15 * nameScore +
       0.15 * sourceScore +
       0.1 * libraryScore +
-      0.1 * preferredComponent;
+      0.1 * preferredComponent +
+      (input.bundleSizeScoring ? 0.05 * bundleSizeScore : 0);
 
     if (score < minScore) continue;
     candidates.push({ entry, source, score: round(score), reasons });

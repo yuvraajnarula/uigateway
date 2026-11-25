@@ -38,6 +38,8 @@ export interface MatchOptions {
   minScore?: number;
   /** Verifier failures from a previous attempt, fed back to the selector. */
   feedback?: string[];
+  /** Enable bundle-size scoring in ranking (Phase 8). */
+  bundleSizeScoring?: boolean;
 }
 
 export interface MatchSignals {
@@ -94,6 +96,7 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
       .filter((library) => library !== "local"),
     ...(options.exclude ? { exclude: options.exclude } : {}),
     ...(options.minScore !== undefined ? { minScore: options.minScore } : {}),
+    ...(options.bundleSizeScoring ? { bundleSizeScoring: options.bundleSizeScoring } : {}),
   });
 
   const signals: MatchSignals = {

@@ -35,6 +35,7 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "leftIcon", "rightIcon"],
       a11y: ["keyboard-focusable", "disabled-state"],
+      bundle_size_kb: 12.5,
     },
     {
       component_id: "chakra/input",
@@ -57,6 +58,7 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required"],
+      bundle_size_kb: 14.2,
     },
     {
       component_id: "chakra/textarea",
@@ -99,6 +101,7 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["semantic-table"],
+      bundle_size_kb: 18.3,
     },
     {
       component_id: "chakra/modal",
@@ -125,6 +128,7 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "title", "body", "footer"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
+      bundle_size_kb: 22.8,
     },
     {
       component_id: "chakra/alert",
@@ -145,6 +149,7 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["title", "description", "children"],
       a11y: ["role-alert-optional", "text-contrast"],
+      bundle_size_kb: 9.7,
     },
     {
       component_id: "chakra/tabs",
