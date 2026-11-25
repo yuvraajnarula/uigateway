@@ -1,14 +1,12 @@
 #!/usr/bin/env tsx
 import { readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
-import { compileDesignMd } from "@uigw/design-md";
-import { createGateway } from "@uigw/gateway";
+import { createGateway, validateDesignMd, validateHandoff } from "@uigw/gateway";
+import { buildHandoff, type HandoffInput } from "@uigw/orchestrator";
 import {
-  HandoffSchema,
   InMemoryEventLog,
   SqliteEventLog,
-  hashDesignMd,
-  validateSemantics,
   type LayerTree,
   type LayerOperation,
   type ComponentInstance,
@@ -24,6 +22,9 @@ const USAGE = `ui-gateway <command> [options]
 Commands:
   submit <handoff.json> [--project <dir>] [--sqlite <file>] [--strict]
   validate <handoff.json> [--project <dir>]
+  validate-design <design.md> [--project <dir>]
+  build-handoff <input.json> [--out <handoff.json>] [--project <dir>]
+  status <handoff_id> --sqlite <file>
   detect [<dir>]
   kb [--library <id>] [--project <dir>]
   label <items.jsonl> [--out <labels.jsonl>]
@@ -45,6 +46,12 @@ async function main(): Promise<number> {
       return submitCommand(rest);
     case "validate":
       return validateCommand(rest);
+    case "validate-design":
+      return validateDesignCommand(rest);
+    case "build-handoff":
+      return buildHandoffCommand(rest);
+    case "status":
+      return statusCommand(rest);
     case "detect":
       return detectCommand(rest);
     case "kb":
@@ -60,20 +67,32 @@ async function main(): Promise<number> {
       return 0;
     }
     case "mcp": {
-      const { gateway } = createRuntime({
+      const runtime = createRuntime({
         ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
         ...(flag(rest, "sqlite") ? { sqlitePath: flag(rest, "sqlite")! } : {}),
       });
-      startMcpServer({ gateway, ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}) });
+      startMcpServer({
+        gateway: runtime.gateway,
+        kb: runtime.kb,
+        kbVersion: runtime.kb.version,
+        ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
+      });
       return -1;
     }
     case "http": {
-      const { gateway } = createRuntime({
+      const runtime = createRuntime({
         ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
       });
       const port = flag(rest, "port") ? parseInt(flag(rest, "port")!, 10) : 3456;
       const host = flag(rest, "host") ?? "localhost";
-      startHttpServer({ gateway, projectDir: flag(rest, "project"), port, host });
+      startHttpServer({
+        gateway: runtime.gateway,
+        kb: runtime.kb,
+        kbVersion: runtime.kb.version,
+        ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
+        port,
+        host,
+      });
       return -1;
     }
     case "layers": {
@@ -124,35 +143,92 @@ function validateCommand(args: string[]): number {
     process.stderr.write("validate requires a handoff file\n");
     return 1;
   }
-  const parsed = HandoffSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
-  if (!parsed.success) {
-    process.stdout.write(
-      `${JSON.stringify({ ok: false, errors: parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`) }, null, 2)}\n`,
-    );
+  const projectDir = flag(args, "project");
+  const report = validateHandoff(JSON.parse(readFileSync(file, "utf8")), {
+    ...(projectDir ? { projectDir } : {}),
+  });
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  return report.ok ? 0 : 1;
+}
+
+function validateDesignCommand(args: string[]): number {
+  const file = args.find((arg) => !arg.startsWith("--"));
+  if (!file) {
+    process.stderr.write("validate-design requires a Design MD file\n");
     return 1;
   }
-  const handoff = parsed.data;
-  const issues = validateSemantics(handoff);
-  const design = compileDesignMd(handoff.design_md);
-  const hashMatches = hashDesignMd(handoff.design_md) === handoff.design_md_hash;
-  const ok = hashMatches && design.errors.length === 0 && issues.every((issue) => issue.severity !== "error");
+  const projectDir = flag(args, "project");
+  const report = validateDesignMd(readFileSync(file, "utf8"), {
+    ...(projectDir ? { projectDir } : {}),
+  });
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  return report.ok ? 0 : 1;
+}
+
+function buildHandoffCommand(args: string[]): number {
+  const file = args.find((arg) => !arg.startsWith("--"));
+  if (!file) {
+    process.stderr.write("build-handoff requires an input file\n");
+    return 1;
+  }
+  const input = JSON.parse(readFileSync(file, "utf8")) as HandoffInput;
+  const projectDir = flag(args, "project");
+  const project = resolveProjectInput(input, projectDir);
+  const handoff = buildHandoff({
+    ...input,
+    ...(project ? { project } : {}),
+  });
+  const out = flag(args, "out");
+  const json = `${JSON.stringify(handoff, null, 2)}\n`;
+  if (out) writeFileSync(out, json, "utf8");
+  else process.stdout.write(json);
+  return 0;
+}
+
+function resolveProjectInput(
+  input: HandoffInput,
+  projectDir: string | undefined,
+): HandoffInput["project"] | undefined {
+  if (!input.project) return projectDir ? { dir: projectDir } : undefined;
+  if ("profile" in input.project) return input.project;
+  if (!projectDir || !input.project.dir || isAbsolute(input.project.dir)) return input.project;
+  return { ...input.project, dir: resolve(projectDir, input.project.dir) };
+}
+
+function statusCommand(args: string[]): number {
+  const handoffId = args.find((arg) => !arg.startsWith("--"));
+  const sqlitePath = flag(args, "sqlite");
+  if (!handoffId) {
+    process.stderr.write("status requires a handoff id\n");
+    return 1;
+  }
+  if (!sqlitePath) {
+    process.stderr.write("status requires --sqlite <file>\n");
+    return 1;
+  }
+  const log = new SqliteEventLog(sqlitePath);
+  const projection = log.project(handoffId);
+  log.close();
+  if (!projection) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: "handoff not found" }, null, 2)}\n`);
+    return 1;
+  }
   process.stdout.write(
     `${JSON.stringify(
       {
-        ok,
-        design_md_hash_matches: hashMatches,
-        design_errors: design.errors,
-        design_normalizations: design.normalizations,
-        design_policy: design.policy,
-        preferred_libraries: design.preferred_libraries,
-        semantic_issues: issues,
-        intent_count: handoff.intents.length,
+        ok: true,
+        handoff_id: projection.handoff_id,
+        state: projection.state,
+        ownership_returned: projection.state === "RETURNED",
+        content_hash: projection.content_hash,
+        created_at: projection.created_at,
+        result: projection.result ?? null,
       },
       null,
       2,
     )}\n`,
   );
-  return ok ? 0 : 1;
+  return 0;
 }
 
 function detectCommand(args: string[]): number {
@@ -207,7 +283,7 @@ async function layersListCommand(args: string[]): Promise<number> {
 }
 
 async function layersApplyCommand(args: string[]): Promise<number> {
-  const handoffFile = args.find((arg) => !arg.startsWith("--") && !arg.startsWith("--"));
+  const handoffFile = args.find((arg) => !arg.startsWith("--"));
   const operationsFile = args.filter((arg) => !arg.startsWith("--"))[1];
   if (!handoffFile || !operationsFile) {
     process.stderr.write("layers apply requires <handoff.json> <operations.json>\n");
@@ -239,7 +315,7 @@ async function layersApplyCommand(args: string[]): Promise<number> {
 }
 
 async function layersSelectCommand(args: string[]): Promise<number> {
-  const handoffFile = args.find((arg) => !arg.startsWith("--") && !arg.startsWith("--"));
+  const handoffFile = args.find((arg) => !arg.startsWith("--"));
   const selector = args.filter((arg) => !arg.startsWith("--"))[1];
   if (!handoffFile || !selector) {
     process.stderr.write("layers select requires <handoff.json> <selector>\n");
