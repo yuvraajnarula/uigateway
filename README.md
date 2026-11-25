@@ -128,12 +128,12 @@ console.log(outcome.status, outcome.result?.intents.map((i) => i.mappings[0]?.co
 
 ## Known limitations
 
-- The default selector is deterministic (`rules`). A real Claude client is available (`createAnthropicModelCall` / `createLlmSelectionModel`) and `npm run eval:claude` runs all three arms against the Messages API, pinned to `claude-sonnet-5-5` unless `UIGW_CLAUDE_MODEL` overrides it. The offline `npm run eval` still uses deterministic stand-ins. See `docs/metrics.md`.
+- The default selector is deterministic (`rules`). A real Claude client is available (`createAnthropicModelCall` / `createLlmSelectionModel`) and `npm run eval:claude` runs all three arms against the Messages API, pinned to `claude-sonnet-5-5` unless `UIGW_CLAUDE_MODEL` overrides it. **Offline evals now support real model evaluation via Ollama (`--local-llm`) or simulated behaviors (`--simulatedBehavior confident|conservative|random|intent-aware|adversarial`)**. See `docs/metrics.md`.
 - The `tsc` sandbox stubs library types. It catches syntax and local type errors; prop correctness comes from the KB AST check.
 - Local component derivation handles exported function and arrow components with object destructuring or type aliases. Class components and re-exported library components are not derived.
 - v1 supports React-family frameworks only. Vue/Svelte/Angular return `UNSUPPORTED`.
 - The Chakra adapter targets Chakra UI v2's flat named exports. Chakra v3 moved most families to dotted namespaces (`Table.Root`, `Dialog.Root`), which the current KB/scaffold contract does not model; v3 support is parked.
-- The golden set meets the Phase 6 count gate (100 dev + 40 test) across greenfield, existing-shadcn and existing-MUI fixtures. Its labels are author-labeled against the KB, not blind human labels, and there has been no 15% relabel for self-agreement; calibration is therefore still open.
+- The golden set meets the Phase 6 count gate (100 dev + 40 test) across greenfield, existing-shadcn and existing-MUI fixtures. Its labels are author-labeled against the KB, not blind human labels, and there has been no 15% relabel for self-agreement; calibration is therefore still open. **Blind label subset (21 items, 15%) and blind labeling pipeline implemented; self-agreement measurement available via `--blindOnly --nSamples`.**
 - The event log is single-process. Multi-orchestrator concurrency is post-v1.
 - The MCP server is exercised with a stdio handshake (`initialize`, `tools/list`); no live Claude client was available in this environment to run the Phase 7 exit demo end to end.
 - An idempotent resubmission with different content is reported as `INTEGRITY_MISMATCH` (the taxonomy has no separate `CONFLICT` code).

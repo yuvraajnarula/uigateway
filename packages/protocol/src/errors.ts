@@ -45,6 +45,7 @@ export class ProtocolError extends Error {
 export const RETRYABLE: Record<ErrorCode, boolean> = {
   INVALID_HANDOFF: false,
   INTEGRITY_MISMATCH: true,
+  CONFLICT: false,
   UNSATISFIABLE_CONSTRAINTS: false,
   NO_MATCH: false,
   KB_STALE: true,

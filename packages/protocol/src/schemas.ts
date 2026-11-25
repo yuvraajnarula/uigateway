@@ -61,6 +61,7 @@ export type IntentType = z.infer<typeof IntentTypeSchema>;
 export const ErrorCodeSchema = z.enum([
   "INVALID_HANDOFF",
   "INTEGRITY_MISMATCH",
+  "CONFLICT",
   "UNSATISFIABLE_CONSTRAINTS",
   "NO_MATCH",
   "KB_STALE",

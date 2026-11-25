@@ -162,8 +162,8 @@ export class Gateway {
       if (existing.content_hash !== contentHash) {
         return failure(
           "REJECTED",
-          new GatewayError("INTEGRITY_MISMATCH", `handoff_id "${handoff.handoff_id}" was already used with different content`, {
-            details: { handoff_id: handoff.handoff_id },
+          new GatewayError("CONFLICT", `handoff_id "${handoff.handoff_id}" was already used with different content`, {
+            details: { handoff_id: handoff.handoff_id, existing_content_hash: existing.content_hash },
           }),
         );
       }

@@ -44,7 +44,7 @@ describe("gateway", () => {
     const conflicting = { ...handoff, intents: [handoff.intents[0]!] };
     const conflict = await gateway.submit(conflicting);
     expect(conflict.ok).toBe(false);
-    if (!conflict.ok) expect(conflict.error.code).toBe("INTEGRITY_MISMATCH");
+    if (!conflict.ok) expect(conflict.error.code).toBe("CONFLICT");
   });
 
   it("fails closed on integrity, version and semantic errors", async () => {
