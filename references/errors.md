@@ -22,11 +22,11 @@ blindly retry.
 
 ## Tool errors
 
-`build_handoff`, `validate_design_md`, `validate_handoff`, `detect_project` and
-`describe_kb` return `{ ok: false, error: { code, message, retryable } }` for
-input/tool problems. These are not gateway protocol errors. Fix the input and
-call again. The most common causes are a missing `design_md`, an empty
-`intents` array, an unknown library id, or a project path that cannot be read.
+Any tool can return `{ ok: false, error: { code, message, retryable } }` for
+malformed arguments or an unreadable path. These are not gateway protocol
+errors. Fix the input and call again. The most common causes are a missing
+`design_md`, an empty `intents` array, an unknown library id, or a project path
+that cannot be read.
 
 ## Retry policy
 
