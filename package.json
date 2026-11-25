@@ -21,6 +21,7 @@
     "calibration": "tsx scripts/calibration.ts"
   },
   "dependencies": {
+    "undici": "^6.21.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {

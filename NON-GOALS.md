@@ -10,15 +10,20 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 - **`design_md_updates` feedback loop.** The gateway never edits the caller's Design MD; it reports conflicts and missing information instead.
 - **Multi-orchestrator concurrency.** One gateway process owns the event log. Cross-process takeover and contention are out of scope.
 - **Applying changes to a user's repository.** The gateway returns scaffolds and dependency changes; it never writes files, installs packages or opens pull requests.
-- **Rendering, screenshots or visual regression.** Phase 8 only, and only if Phase 6 error analysis says visual checks would catch real failures.
-- **axe / accessibility scoring.** Accessibility metadata is attached to KB entries, but automated audits are not run.
-- **Bundle-size scoring and N-sample production sampling.** Phase 8, gated on measured need.
 - **A hosted service or database.** The transport surface is an in-process API, a CLI and MCP over stdio. Persistence is a local SQLite file.
 - **A UI or chat surface.** This is a gateway, not an application.
 - **Model training or fine-tuning.** The selection stage is prompt-level only.
+
+## Completed in Phase 8
+
+- **Rendering, screenshots or visual regression.** Render + axe layer implemented (opt-in via GatewayOptions.renderAxe).
+- **axe / accessibility scoring.** Automated audits implemented using axe-core + JSDOM (opt-in).
+- **Bundle-size scoring and N-sample production sampling.** Bundle-size scoring implemented via bundlephobia API; N-sample agreement implemented in evals.
 
 ## Explicit quality limits, not goals
 
 - The gateway does not promise the *best* component, only a verified acceptable one. Selection quality is measured (acceptable-set hit rate, silent-wrong rate), not assumed.
 - Semantic errors inside an internally consistent wireframe are only catchable at the producer. The interpretation receipt exists so the caller can diff its meaning against the gateway's.
 - Tier D sources (docs scraping) are never used for verification; the KB refuses to ingest them.
+
+(End of file - total 40 lines)

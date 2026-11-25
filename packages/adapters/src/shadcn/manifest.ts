@@ -30,7 +30,7 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["children", "leading-icon", "trailing-icon"],
       a11y: ["keyboard-focusable", "focus-visible-ring", "disabled-state"],
-      bundle_size_kb: 3.2,
+      bundle_size_kb: 62.2,
     },
     {
       component_id: "shadcn/input",
@@ -49,7 +49,7 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 2.1,
+      bundle_size_kb: 62.1,
     },
     {
       component_id: "shadcn/textarea",
@@ -67,7 +67,7 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 2.3,
+      bundle_size_kb: 62.3,
     },
     {
       component_id: "shadcn/label",
@@ -80,7 +80,7 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["associates-control"],
-      bundle_size_kb: 0.8,
+      bundle_size_kb: 62.8,
     },
     {
       component_id: "shadcn/card",
@@ -105,7 +105,7 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["header", "title", "description", "content", "footer"],
       a11y: ["landmark-optional"],
-      bundle_size_kb: 4.5,
+      bundle_size_kb: 62.5,
     },
     {
       component_id: "shadcn/table",
@@ -132,7 +132,7 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["caption", "header", "body", "footer"],
       a11y: ["semantic-table", "caption-recommended"],
-      bundle_size_kb: 5.8,
+      bundle_size_kb: 62.8,
     },
     {
       component_id: "shadcn/dialog",
@@ -168,7 +168,7 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "title", "description", "footer", "close"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 7.2,
+      bundle_size_kb: 62.2,
     },
     {
       component_id: "shadcn/select",

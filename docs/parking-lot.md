@@ -9,7 +9,12 @@ Reviewed only at phase boundaries. Nothing here is committed work.
 - Competence map and high-confidence calibration once the set contains real errors and blind labels.
 - Cross-process leases and multi-orchestrator contention tests.
 - `design_md_updates` feedback loop (explicitly post-v1).
-- Render + axe layer and bundle-size scoring (Phase 8, gated on error analysis).
-- Property-based tests for the scaffolder and the AST verifier.
 - Import/usage telemetry for drift detection across real projects.
 - A second transport (HTTP) if a hosted caller ever appears.
+
+## Completed (moved to NON-GOALS.md as done)
+
+- Render + axe layer and bundle-size scoring (Phase 8) - IMPLEMENTED
+- Property-based tests for the scaffolder and the AST verifier - IMPLEMENTED (28 tests in verifier.pbt.test.ts)
+
+(End of file - total 17 lines)

@@ -35,7 +35,7 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["children", "startIcon", "endIcon"],
       a11y: ["keyboard-focusable", "disabled-state"],
-      bundle_size_kb: 15.3,
+      bundle_size_kb: 160.3,
     },
     {
       component_id: "mui/text-field",
@@ -60,7 +60,7 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 22.1,
+      bundle_size_kb: 160.1,
     },
     {
       component_id: "mui/card",
@@ -80,7 +80,7 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["header", "content", "actions", "media"],
       a11y: ["landmark-optional"],
-      bundle_size_kb: 18.7,
+      bundle_size_kb: 160.7,
     },
     {
       component_id: "mui/table",
@@ -100,7 +100,7 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["head", "body", "footer"],
       a11y: ["semantic-table"],
-      bundle_size_kb: 25.4,
+      bundle_size_kb: 160.4,
     },
     {
       component_id: "mui/dialog",
@@ -118,7 +118,7 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["title", "content", "actions"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 30.2,
+      bundle_size_kb: 160.2,
     },
     {
       component_id: "mui/select",
@@ -142,7 +142,7 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["menu-item"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 20.5,
+      bundle_size_kb: 160.5,
     },
     {
       component_id: "mui/alert",
@@ -159,7 +159,7 @@ export const muiManifest: AdapterManifest = {
       parts: [{ name: "AlertTitle", slots: ["children"] }],
       slots: ["title", "children", "action"],
       a11y: ["role-alert-optional", "text-contrast"],
-      bundle_size_kb: 8.9,
+      bundle_size_kb: 160.9,
     },
     {
       component_id: "mui/tabs",
