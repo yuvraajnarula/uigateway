@@ -98,7 +98,7 @@ Read `references/tools.md` for the tool contract and
 | Outcome | Action |
 | --- | --- |
 | `COMPLETED` | Apply all mapped scaffolds, run checks, report. |
-| `PARTIAL` | Apply mapped scaffolds only. Report unmapped intents, `missing_information` and alternatives; ask before guessing. |
+| `PARTIAL` | Apply mapped scaffolds only. Report unmapped intents and/or failed acceptance checks, with `missing_information` and alternatives; ask before guessing. |
 | `NEEDS_INPUT` | Write nothing. Ask the specific questions in `missing_information` / `intents[].interpretation.missing_information`. |
 | `AMBIGUOUS` | Write nothing for ambiguous intents. Present `alternatives` and ask the user. |
 | `FAILED` | Write nothing. Report the error code and details. |

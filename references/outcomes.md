@@ -14,7 +14,7 @@
 | Outcome | Meaning | What the agent should do |
 | --- | --- | --- |
 | `COMPLETED` | Every intent mapped and every acceptance criterion passed. | Write the scaffolds into the project, run the project's checks, report. |
-| `PARTIAL` | Some intents mapped; at least one did not. | Write only mapped intents. Report unmapped intents and their `missing_information`; ask the user before guessing. |
+| `PARTIAL` | At least one intent mapped, but the result is incomplete: an intent did not map or an acceptance check failed. | Write only mapped intents. Report unmapped intents and/or failed acceptance checks; ask the user before guessing. |
 | `NEEDS_INPUT` | The gateway is missing information (ambiguous intent, uncertain profile, missing design decision). | Do not write anything. Ask the user the specific questions in `missing_information` / `intents[].interpretation.missing_information`. |
 | `AMBIGUOUS` | A matcher result was ambiguous and the handoff was not strict. | Present `alternatives` to the user and ask which to use. Do not pick silently. |
 | `FAILED` | No intent mapped and no more specific outcome applies. | Report the errors and the intent interpretations. Do not write code. |
