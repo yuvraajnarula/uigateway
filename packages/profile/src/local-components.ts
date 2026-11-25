@@ -1,6 +1,6 @@
 import ts from "typescript";
 import type { LocalComponentRef } from "@uigw/protocol";
-import { readText, toPosix, walkFiles } from "./fs-utils";
+import { readText, relativePosix, toPosix, walkFiles } from "./fs-utils";
 
 export interface LocalComponentImport {
   /** Import specifier the project itself would use, when it can be derived. */
@@ -48,7 +48,7 @@ export function deriveLocalComponents(
       seen.add(key);
       components.push({
         name: declaration.name,
-        file: toPosix(file.slice(projectRoot.length + 1)),
+        file: relativePosix(projectRoot, file),
         import_path: toImportPath(projectRoot, file, options.paths),
         props: declaration.props,
         exported: true,

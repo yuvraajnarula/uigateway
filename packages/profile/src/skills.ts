@@ -1,5 +1,5 @@
 import type { SkillRef, LayerOperation } from "@uigw/protocol";
-import { readText, toPosix, walkFiles } from "./fs-utils";
+import { readText, relativePosix, toPosix, walkFiles } from "./fs-utils";
 
 const SKILL_FILE = /(^|\/)SKILL\.md$/;
 const CONVENTION_FILE = /(^|\/)(AGENTS|CLAUDE|CONVENTIONS)\.md$/;
@@ -17,7 +17,7 @@ export function collectSkills(projectRoot: string, maxSkills = 20): SkillRef[] {
   ];
 
   return files.sort().slice(0, maxSkills).map((file) => {
-    const rel = toPosix(file.slice(projectRoot.length + 1));
+    const rel = relativePosix(projectRoot, file);
     const text = readText(file) ?? "";
     const { title, description } = parseFrontmatter(text);
     return {

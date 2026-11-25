@@ -20,7 +20,7 @@ import {
   readJsonc,
   readJsonFile,
   readText,
-  toPosix,
+  relativePosix,
   walkFiles,
 } from "./fs-utils";
 import { frameworkForDeps, KNOWN_LIBRARIES } from "./registry";
@@ -116,7 +116,7 @@ export function detectProject(projectDir: string, options: DetectOptions = {}): 
       confidence: localComponents.length > 0 ? 0.9 : 0.8,
       provenance: {
         source: localComponents.length > 0 ? ("local_components" as const) : ("none" as const),
-        evidence: componentDirectories.map((dir) => toPosix(dir.slice(root.length + 1))).join(", ") || "no component directories",
+        evidence: componentDirectories.map((dir) => relativePosix(root, dir)).join(", ") || "no component directories",
       },
     },
     skills: {

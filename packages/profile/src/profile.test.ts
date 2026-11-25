@@ -65,6 +65,22 @@ describe("project profile detector", () => {
     expect(disagreement.some((conflict) => conflict.kind === "skill_vs_design")).toBe(true);
   });
 
+  it("detects a project relative to the current directory without mangling paths", () => {
+    const original = process.cwd();
+    try {
+      process.chdir(projectDir("existing-mui"));
+      const profile = detectProject(".", { clock });
+      expect(profile.skills.value.some((skill) => skill.path === "AGENTS.md")).toBe(true);
+      expect(
+        profile.local_components.value.some(
+          (component) => component.file === "src/components/StatusCard.tsx",
+        ),
+      ).toBe(true);
+    } finally {
+      process.chdir(original);
+    }
+  });
+
   it("detects shadcn conventions and resolves component import aliases", () => {
     const profile = detectProject(projectDir("existing-shadcn"), { clock });
     expect(profile.mode).toBe("existing");
