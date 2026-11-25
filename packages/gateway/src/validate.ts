@@ -120,9 +120,9 @@ export function validateDesignMd(
 }
 
 /**
- * The same pre-flight checks the gateway performs before matching, exposed as
- * data. MCP and HTTP validation use this so "validate before submit" catches
- * exactly what submission would catch.
+ * The gateway's pre-flight checks plus a strict semantic gate, exposed as data.
+ * MCP and HTTP validation use this so a handoff is clean before submission;
+ * intent-level semantic errors are stricter than gateway processing.
  */
 export function validateHandoff(
   raw: unknown,
@@ -132,8 +132,8 @@ export function validateHandoff(
   const supported = supportedLibraries(adapters);
   const now = options.clock?.now() ?? Date.now();
   const parsed = HandoffSchema.safeParse(raw);
-  const emptyDesign = emptyDesignReport("");
   if (!parsed.success) {
+    const emptyDesign = emptyDesignReport("");
     return {
       ok: false,
       hash: "",
@@ -261,6 +261,7 @@ export function validateHandoff(
     expected_design_md_hash: expectedHash,
     semantic_issues: semanticIssues,
     profile_hash_matches: profileHashMatches,
+    ...(profileError ? { project_error: profileError } : {}),
     ...(profile ? { profile } : {}),
     profile_needs_input: profile ? profileNeedsInput(profile) : [],
     kb_version: kb.version,
