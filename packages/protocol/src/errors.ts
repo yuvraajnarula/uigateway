@@ -50,6 +50,7 @@ export const RETRYABLE: Record<ErrorCode, boolean> = {
   NO_MATCH: false,
   KB_STALE: true,
   LEASE_EXPIRED: true,
+  LEASE_CONFLICT: true,
   UNSUPPORTED: false,
   INTERNAL: false,
   RESULT_REJECTED: false,

@@ -233,4 +233,48 @@ describe("state machine and event log", () => {
     expect(leaseIsExpired(lease, 1_499)).toBe(false);
     expect(leaseIsExpired(lease, 1_500)).toBe(true);
   });
+
+  it("stress test: 10 parallel processes competing for lease", async () => {
+    mkdirSync(".tmp", { recursive: true });
+    const path = join(".tmp", `lease-stress-${randomUUID()}.sqlite`);
+    const clock = new FixedClock(0);
+    const log = new SqliteEventLog(path, clock);
+
+    const handoffId = "handoff-stress";
+    // Initialize the handoff with RECEIVED event
+    log.append(handoffId, [{ type: "RECEIVED", actor: "g", payload: { content_hash: "d".repeat(64) } }]);
+
+    const numProcesses = 10;
+    const results: { processId: number; acquired: boolean }[] = [];
+
+    // Simulate 10 parallel processes trying to acquire the lease
+    const promises = Array.from({ length: numProcesses }, (_, i) =>
+      (async () => {
+        // Each process gets a unique clock tick to avoid exact same timestamps
+        const processClock = new FixedClock(i * 10);
+        const lease = createLease(`process-${i}`, 5000, processClock);
+        // Small random delay to increase chance of race conditions
+        await new Promise((r) => setTimeout(r, Math.random() * 5));
+        const acquired = log.tryAcquireLease(handoffId, lease);
+        results.push({ processId: i, acquired });
+      })()
+    );
+
+    await Promise.all(promises);
+
+    // Exactly one process should have acquired the lease
+    const acquiredCount = results.filter((r) => r.acquired).length;
+    expect(acquiredCount).toBe(1);
+
+    // Verify the lease owner is one of the processes
+    const lease = log.getLease(handoffId);
+    expect(lease).not.toBeNull();
+    expect(lease?.owner).toMatch(/^process-\d+$/);
+
+    // Other processes should see the lease as held
+    const existingLease = log.getLease(handoffId);
+    expect(existingLease).not.toBeNull();
+
+    log.close();
+  });
 });

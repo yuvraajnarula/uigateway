@@ -358,6 +358,19 @@ export class Gateway {
     }
 
     const lease = createLease(this.owner, this.leaseTtlMs, this.clock);
+    // Atomically acquire lease to prevent race conditions in multi-process scenarios
+    const acquired = this.eventLog.tryAcquireLease(handoff.handoff_id, lease);
+    if (!acquired) {
+      const existingLease = this.eventLog.getLease(handoff.handoff_id);
+      return failure(
+        "FAILED",
+        new GatewayError(
+          "LEASE_CONFLICT",
+          `handoff "${handoff.handoff_id}" is locked by another process (owner: ${existingLease?.owner ?? "unknown"})`,
+          { retryable: true, details: { existing_owner: existingLease?.owner, handoff_id: handoff.handoff_id } },
+        ),
+      );
+    }
     this.eventLog.append(handoff.handoff_id, [
       { type: "STARTED", actor: this.owner, payload: { lease } },
     ]);
@@ -829,8 +842,9 @@ export class Gateway {
   private async handleUnexpected(handoff: Handoff, error: unknown): Promise<SubmitResponse> {
     const projection = this.eventLog.project(handoff.handoff_id);
     const payload = toErrorPayload(error);
-    if (projection?.state === "IN_PROGRESS" && projection.lease) {
-      if (!leaseIsExpired(projection.lease, this.clock.now())) {
+    if (projection?.state === "IN_PROGRESS") {
+      const lease = this.eventLog.getLease(handoff.handoff_id);
+      if (lease && !leaseIsExpired(lease, this.clock.now())) {
         const result = this.failureResult({
           handoff,
           outcome: "FAILED",
@@ -856,9 +870,27 @@ export class Gateway {
 
   private async expireIfNeeded(handoffId: string): Promise<GatewayResult | undefined> {
     const projection = this.eventLog.project(handoffId);
-    if (!projection || projection.state !== "IN_PROGRESS" || !projection.lease) return undefined;
-    if (!leaseIsExpired(projection.lease, this.clock.now())) return undefined;
+    if (!projection || projection.state !== "IN_PROGRESS") return undefined;
 
+    // Check lease from the dedicated lease table (more reliable for cross-process)
+    let lease = this.eventLog.getLease(handoffId);
+    
+    // Fallback to projection lease for in-memory logs or tests that don't use the lease table
+    if (!lease && projection.lease) {
+      lease = {
+        lease_id: projection.lease.lease_id,
+        owner: projection.lease.owner,
+        acquired_at: projection.lease.acquired_at,
+        expires_at: projection.lease.expires_at,
+        ttl_ms: projection.lease.ttl_ms,
+        version: 1,
+      };
+    }
+    
+    if (!lease) return undefined;
+    if (!leaseIsExpired(lease, this.clock.now())) return undefined;
+
+    // Lease is expired - we can now expire this handoff
     const received = this.eventLog.read(handoffId).find((event) => event.type === "RECEIVED");
     const payload = received?.payload ?? {};
     const result = attachResultHash({
@@ -878,8 +910,8 @@ export class Gateway {
       errors: [
         new GatewayError(
           "LEASE_EXPIRED",
-          `lease held by ${projection.lease.owner} expired at ${projection.lease.expires_at}; ownership returns with EXPIRED`,
-          { details: { lease_id: projection.lease.lease_id, owner: projection.lease.owner } },
+          `lease held by ${lease.owner} expired at ${lease.expires_at}; ownership returns with EXPIRED`,
+          { details: { lease_id: lease.lease_id, owner: lease.owner } },
         ).toPayload(),
       ],
       missing_information: [],

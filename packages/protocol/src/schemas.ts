@@ -66,6 +66,7 @@ export const ErrorCodeSchema = z.enum([
   "NO_MATCH",
   "KB_STALE",
   "LEASE_EXPIRED",
+  "LEASE_CONFLICT",
   "UNSUPPORTED",
   "INTERNAL",
   "RESULT_REJECTED",
