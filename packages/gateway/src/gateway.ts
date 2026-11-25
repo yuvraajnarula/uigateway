@@ -2,7 +2,7 @@ import { adapterFor, buildKnowledgeBase, createDefaultAdapters, libraryAdapters,
 import { checkSatisfiability, compileDesignMd } from "@uigw/design-md";
 import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/profile";
 import { matchIntent, toAlternatives, type MatchResult, type SelectionModel } from "@uigw/matcher";
-import { compileScaffolds, verifyScaffold, withCompilation } from "@uigw/verifier";
+import { compileScaffolds, verifyScaffold, withCompilation, type RenderAxeOptions } from "@uigw/verifier";
 import { KnowledgeBase } from "@uigw/kb";
 import {
   GatewayError,
@@ -60,6 +60,8 @@ export interface GatewayOptions {
   kb?: KnowledgeBase;
   /** Enable bundle-size scoring in ranking (Phase 8). */
   bundleSizeScoring?: boolean;
+  /** Enable render + axe accessibility check (Phase 8). Optional; requires axe-core and jsdom. */
+  renderAxe?: RenderAxeOptions;
 }
 
 type IntentOutcomeKind = "mapped" | "ambiguous" | "needs_input" | "error" | "quarantined";
@@ -88,6 +90,7 @@ export class Gateway {
   private readonly kbVersion: string;
   private readonly staticKb?: KnowledgeBase;
   private readonly bundleSizeScoring: boolean;
+  private readonly renderAxe?: RenderAxeOptions;
 
   constructor(options: GatewayOptions) {
     this.adapters = options.adapters ?? createDefaultAdapters();
@@ -104,6 +107,7 @@ export class Gateway {
     this.kbVersion = options.kbVersion ?? buildKnowledgeBase({ adapters: this.adapters }).version;
     this.staticKb = options.kb;
     this.bundleSizeScoring = options.bundleSizeScoring ?? false;
+    this.renderAxe = options.renderAxe;
     if (options.projectDir) {
       // Ensure the directory exists at construction time; failures surface early.
       this.detector(options.projectDir, { clock: this.clock });
@@ -488,6 +492,7 @@ export class Gateway {
           design,
           kb,
           ...(match.adapter_checks ? { adapter_checks: match.adapter_checks } : {}),
+          ...(this.renderAxe ? { renderAxeOptions: this.renderAxe } : {}),
         });
         if (verification.passed) {
           const confidence = computeConfidence(match.signals, attempts === 1);

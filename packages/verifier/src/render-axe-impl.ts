@@ -28,8 +28,12 @@ interface NodeListOf<T> {
   [index: number]: T;
 }
 
+type AxeResults = {
+  violations: AxeViolation[];
+};
+
 type AxeCore = {
-  run: (document: Document, options?: unknown) => Promise<{ violations: AxeViolation[] }>;
+  run: (context: Document, options?: unknown) => Promise<AxeResults>;
 };
 
 type JSDOMClass = {
@@ -40,7 +44,7 @@ type JSDOMClass = {
 };
 
 let axeCoreLoaded = false;
-let axeCore: AxeCore | null = null;
+let axeCore: unknown = null;
 let jsdomLoaded = false;
 let JSDOM: JSDOMClass | null = null;
 
@@ -50,7 +54,7 @@ async function loadDependencies(): Promise<boolean> {
   try {
     // @ts-ignore - optional dependency
     const axeModule = await import("axe-core");
-    axeCore = axeModule.default ?? (axeModule as unknown as AxeCore);
+    axeCore = axeModule.default ?? axeModule;
     axeCoreLoaded = true;
   } catch {
     axeCoreLoaded = false;
@@ -131,6 +135,7 @@ export async function runAxeOnHtml(
         : undefined,
     };
 
+    // @ts-ignore - axeCore type is dynamic
     const results = await axeCore.run(document, axeOptions);
     return results.violations.map((v: AxeViolation) => ({
       id: v.id,
