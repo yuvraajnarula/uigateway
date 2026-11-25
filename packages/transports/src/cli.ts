@@ -13,6 +13,7 @@ import {
 import { detectProject } from "@uigw/profile";
 import { labelCommand } from "./label";
 import { startMcpServer } from "./mcp";
+import { startHttpServer } from "./http";
 import { createRuntime } from "./runtime";
 
 const USAGE = `ui-gateway <command> [options]
@@ -24,6 +25,7 @@ Commands:
   kb [--library <id>] [--project <dir>]
   label <items.jsonl> [--out <labels.jsonl>]
   mcp [--project <dir>] [--sqlite <file>]
+  http [--project <dir>] [--port <number>] [--host <string>]
 
 Every command writes JSON to stdout. Exit code 1 means the command refused
 the input; 2 means an internal error.
@@ -57,6 +59,15 @@ async function main(): Promise<number> {
         ...(flag(rest, "sqlite") ? { sqlitePath: flag(rest, "sqlite")! } : {}),
       });
       startMcpServer({ gateway, ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}) });
+      return -1;
+    }
+    case "http": {
+      const { gateway } = createRuntime({
+        ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
+      });
+      const port = flag(rest, "port") ? parseInt(flag(rest, "port")!, 10) : 3456;
+      const host = flag(rest, "host") ?? "localhost";
+      startHttpServer({ gateway, projectDir: flag(rest, "project"), port, host });
       return -1;
     }
     default:

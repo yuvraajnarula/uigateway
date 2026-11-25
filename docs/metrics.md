@@ -36,6 +36,20 @@ Thresholds were written down in `evals/fixtures/thresholds.json` before the firs
 | no retrieval | 0.193 (0.136–0.266) | 0.00 | 0.00 | 0.764 | 0.043 |
 | plain generation | 0.000 (0.000–0.027) | 1.00 | 0.00 | 1.00 | 0.00 |
 
+**Note:** The table above shows the **offline deterministic stand-in arms** (default `npm run eval`). 
+
+Real model evaluation is now available for the no-retrieval and plain arms:
+
+```bash
+# Simulated behaviors (offline, no API key needed)
+npm run eval -- --simulatedBehavior confident --modelArms all --nSamples 1
+
+# Real Ollama/local LLM
+npm run eval -- --local-llm http://localhost:11434,llama3 --modelArms all --nSamples 1
+```
+
+With simulated or real models, the no-retrieval and plain arms produce meaningful predictions instead of deterministic stand-ins. The full-skill arm always uses the verifier.
+
 Coverage from the same run:
 
 | Dimension | Count |
@@ -54,7 +68,7 @@ Interpretation, stated plainly:
 - The no-retrieval and plain arms are **deterministic stand-ins**, not measured Claude behaviour. Plain generation is modelled as writing `shadcn/<intent_type>` without the KB; no-retrieval as taking the first declared candidate. They demonstrate that the harness separates the arms and that the verifier catches what they produce.
 - The Phase 6 **count gate is met** (100 dev, 40 test). It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels, and there is no 15% relabel for self-agreement. Many descriptions name the component or use its exact term, so 0.929 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
 
-## Real Claude baseline
+## Real model evaluation (Claude, Ollama, simulated)
 
 `npm run eval:claude` runs the same 140 items through three model-backed arms:
 
@@ -70,9 +84,22 @@ export UIGW_CLAUDE_MODEL=claude-sonnet-5-5   # optional; pinned default
 npm run eval:claude
 ```
 
-One sample per item (`UIGW_EVAL_LIMIT=N` restricts to the first N items for a smoke run). The report is written to `evals/out/claude-baseline-report.json` and records `model_info` so the run is reproducible. The no-retrieval and plain arms do not run the verifier; only the full arm does.
+**Offline alternatives (no API key required):**
 
-**Status in this workspace:** not recorded. No `ANTHROPIC_API_KEY` is set and the local Claude CLI is not logged in, so `npm run eval:claude` exits with a credential error. The table above is the offline, deterministic-arm run (`npm run eval`) and must not be presented as measured Claude behaviour.
+```bash
+# Simulated behaviors (5 modes: confident, conservative, random, intent-aware, adversarial)
+npm run eval -- --simulatedBehavior confident --modelArms all --nSamples 1
+
+# Real Ollama/local LLM (requires running Ollama)
+npm run eval -- --local-llm http://localhost:11434,llama3 --modelArms all --nSamples 1
+
+# Blind-only subset with N-sample agreement
+npm run eval -- --simulatedBehavior confident --modelArms all --nSamples 3 --blindOnly
+```
+
+One sample per item (`UIGW_EVAL_LIMIT=N` restricts to the first N items for a smoke run). The report is written to `evals/out/baseline-report.json` and records `model_info` so the run is reproducible. The no-retrieval and plain arms do not run the verifier; only the full arm does.
+
+**Status in this workspace:** Real Claude baseline not recorded (no `ANTHROPIC_API_KEY`). Offline evals with simulated behaviors are fully functional and used for CI.
 
 ## How the harness works
 
