@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0.0",
+  "handoff_id": "handoff_357cfcdb-3904-4d8c-af02-d59350756ea9",
+  "correlation_id": "corr_5c365ed1-9cc3-4de0-a1b9-b56c55bc61fb",
+  "design_md": "# Design MD: Operations Dashboard\n\n## Tokens\n- color.primary: #0F172A\n- color.surface: #ffffff\n- color.text: #0f172a\n- color.muted: #64748b\n- radius.md: 8px\n- font.sans: Inter\n- space.md: 16px\n- mode: light\n\n## Preferences\n- preferred_libraries: shadcn\n- reuse_order: local, installed, new\n- new_dependencies: allow\n- on_conflict: ask\n\n## Hard constraints\n- forbid_pattern: gradient\n- max_new_dependencies: 2\n\n## Soft constraints\n- preferred_library: shadcn\n",
+  "design_md_hash": "c66ccf6b7df3a9b93c6928c74c8e332a04fda679915b20e6a2bed88ea6706094",
+  "kb_version": "kb-2026.11.1",
+  "project_context": {
+    "profile": {
+      "mode": "greenfield",
+      "mode_confidence": 0.85,
+      "framework": {
+        "value": "vite-react",
+        "confidence": 0.9,
+        "provenance": {
+          "source": "package_json",
+          "evidence": "vite, react"
+        }
+      },
+      "styling": {
+        "value": [
+          "unknown"
+        ],
+        "confidence": 0.35,
+        "provenance": {
+          "source": "none",
+          "evidence": "unknown"
+        }
+      },
+      "libraries": {
+        "value": [],
+        "confidence": 0.9,
+        "provenance": {
+          "source": "none",
+          "evidence": "no UI library detected"
+        }
+      },
+      "local_components": {
+        "value": [],
+        "confidence": 0.8,
+        "provenance": {
+          "source": "none",
+          "evidence": "no component directories"
+        }
+      },
+      "skills": {
+        "value": [],
+        "confidence": 0.9,
+        "provenance": {
+          "source": "none",
+          "evidence": "no skill files"
+        }
+      },
+      "conflicts": [],
+      "scanned_at": "2026-11-25T09:09:52.560Z",
+      "hash": "483a70305bee8948d854167ff9723af138d0a0a39fe40923a5a0fcec4b68a622"
+    },
+    "policy": {
+      "reuse_order": [
+        "local",
+        "installed",
+        "new"
+      ],
+      "new_dependencies": "ask",
+      "on_conflict": "ask"
+    }
+  },
+  "wireframe": {
+    "root": {
+      "id": "page-root",
+      "kind": "page",
+      "label": "Handoff wireframe",
+      "children": [
+        {
+          "id": "node-submit-order",
+          "kind": "region",
+          "label": "action region",
+          "role": "action",
+          "children": [
+            {
+              "id": "node-submit-order-el-1",
+              "kind": "element",
+              "label": "submit-button"
+            }
+          ]
+        },
+        {
+          "id": "node-orders-table",
+          "kind": "region",
+          "label": "data_display region",
+          "role": "data_display",
+          "children": [
+            {
+              "id": "node-orders-table-el-1",
+              "kind": "element",
+              "label": "orders-table"
+            }
+          ]
+        },
+        {
+          "id": "node-summary-card",
+          "kind": "region",
+          "label": "content region",
+          "role": "content",
+          "children": [
+            {
+              "id": "node-summary-card-el-1",
+              "kind": "element",
+              "label": "summary-card"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": []
+  },
+  "intents": [
+    {
+      "id": "submit-order",
+      "intent_type": "action",
+      "description": "Primary submit button for the order form",
+      "wireframe_node_id": "node-submit-order",
+      "elements": [
+        "submit-button"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "small",
+        "interaction": "click",
+        "required": true
+      }
+    },
+    {
+      "id": "orders-table",
+      "intent_type": "data_display",
+      "description": "Table of recent orders",
+      "wireframe_node_id": "node-orders-table",
+      "elements": [
+        "orders-table"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "large",
+        "interaction": "none",
+        "required": true
+      }
+    },
+    {
+      "id": "summary-card",
+      "intent_type": "content",
+      "description": "Summary card with a title and short description",
+      "wireframe_node_id": "node-summary-card",
+      "elements": [
+        "summary-card"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "small",
+        "interaction": "none",
+        "required": true
+      }
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "type": "all_intents_mapped"
+    }
+  ],
+  "strict": false
+}

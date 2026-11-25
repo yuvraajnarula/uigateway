@@ -1,0 +1,59 @@
+{
+  "design_md": "# Design MD: Operations Dashboard\n\n## Tokens\n- color.primary: #0F172A\n- color.surface: #ffffff\n- color.text: #0f172a\n- color.muted: #64748b\n- radius.md: 8px\n- font.sans: Inter\n- space.md: 16px\n- mode: light\n\n## Preferences\n- preferred_libraries: shadcn\n- reuse_order: local, installed, new\n- new_dependencies: allow\n- on_conflict: ask\n\n## Hard constraints\n- forbid_pattern: gradient\n- max_new_dependencies: 2\n\n## Soft constraints\n- preferred_library: shadcn\n",
+  "intents": [
+    {
+      "id": "submit-order",
+      "intent_type": "action",
+      "description": "Primary submit button for the order form",
+      "wireframe_node_id": "node-submit-order",
+      "elements": [
+        "submit-button"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "small",
+        "interaction": "click",
+        "required": true
+      }
+    },
+    {
+      "id": "orders-table",
+      "intent_type": "data_display",
+      "description": "Table of recent orders",
+      "wireframe_node_id": "node-orders-table",
+      "elements": [
+        "orders-table"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "large",
+        "interaction": "none",
+        "required": true
+      }
+    },
+    {
+      "id": "summary-card",
+      "intent_type": "content",
+      "description": "Summary card with a title and short description",
+      "wireframe_node_id": "node-summary-card",
+      "elements": [
+        "summary-card"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "small",
+        "interaction": "none",
+        "required": true
+      }
+    }
+  ],
+  "project": {
+    "dir": "evals/fixtures/projects/greenfield-react"
+  },
+  "acceptance_criteria": [
+    {
+      "type": "all_intents_mapped"
+    }
+  ],
+  "strict": false
+}
