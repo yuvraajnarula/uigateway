@@ -69,7 +69,7 @@ describe("gateway", () => {
 
     const unsupportedDesign = await gateway.submit({
       ...sampleHandoff({
-        design_md: defaultDesign().replace("preferred_libraries: shadcn", "preferred_libraries: mantine"),
+        design_md: defaultDesign().replace("preferred_libraries: shadcn", "preferred_libraries: antd"),
       }),
     });
     expect(unsupportedDesign.ok).toBe(false);
