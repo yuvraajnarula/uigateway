@@ -3,6 +3,8 @@ export { chakraManifest } from "./chakra/manifest";
 export * from "./conformance";
 export * from "./imports";
 export * from "./local";
+export * from "./mantine";
+export { mantineManifest } from "./mantine/manifest";
 export * from "./mui";
 export { muiManifest } from "./mui/manifest";
 export * from "./registry";

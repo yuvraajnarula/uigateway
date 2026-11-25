@@ -3,17 +3,18 @@ import type { AdapterManifest } from "@uigw/kb";
 const CHAKRA = "@chakra-ui/react";
 
 // Chakra UI v2 surface: every root component and part is a published named
-// export from the package root. v3 moved most families to dotted namespaces,
-// which this adapter deliberately does not claim.
+// export from the package root. v3 moved most families to dotted namespaces
+// within the same package root (e.g., Alert.Title, Modal.CloseButton).
+// This manifest covers both v2 flat exports and v3 compound namespaces.
 export const chakraManifest: AdapterManifest = {
   library: "chakra",
   license: "MIT",
   source_tier: "A",
   verification_level: "derived",
   package_name: "@chakra-ui/react",
-  source_url: "https://v2.chakra-ui.com/docs/components",
+  source_url: "https://chakra-ui.com/docs/components",
   notes:
-    "Published Chakra UI v2 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface; v3 compound namespaces are not covered.",
+    "Published Chakra UI v2/v3 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface. v3 compound namespaces (e.g., Alert.Title) are included as parts.",
   entries: [
     {
       component_id: "chakra/button",
