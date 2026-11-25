@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { parseScaffold, isHtmlTag, packageRoot } from "./ast";
 import { buildScaffold, deriveProps } from "@uigw/matcher";
-import type { ComponentEntry, Intent, CompiledDesign } from "@uigw/protocol";
+import type { ComponentEntry } from "@uigw/kb";
+import type { Intent } from "@uigw/protocol";
+import type { CompiledDesign } from "@uigw/design-md";
 
 function makeEntry(overrides: Partial<ComponentEntry> = {}): ComponentEntry {
   return {
@@ -11,13 +13,19 @@ function makeEntry(overrides: Partial<ComponentEntry> = {}): ComponentEntry {
     name: "Button",
     description: "A button component",
     roles: ["action", "button"],
+    availability: "catalog",
+    source_tier: "B",
+    verification_level: "derived",
+    license: "MIT",
+    package_name: "",
     imports: [{ module: "@/components/ui/button", names: ["Button"] }],
+    intent_types: ["action"],
     props: [
-      { name: "variant", values: ["default", "destructive", "outline", "secondary", "ghost", "link"], default: "default" },
-      { name: "size", values: ["default", "sm", "lg", "icon"], default: "default" },
-      { name: "disabled", values: [], default: false },
-      { name: "type", values: ["button", "submit", "reset"], default: "button" },
-      { name: "asChild", values: [], default: false },
+      { name: "variant", type: "string", required: false, values: ["default", "destructive", "outline", "secondary", "ghost", "link"], default: "default" },
+      { name: "size", type: "string", required: false, values: ["default", "sm", "lg", "icon"], default: "default" },
+      { name: "disabled", type: "boolean", required: false, values: [], default: false },
+      { name: "type", type: "string", required: false, values: ["button", "submit", "reset"], default: "button" },
+      { name: "asChild", type: "boolean", required: false, values: [], default: false },
     ],
     variants: [
       { name: "variant", values: ["default", "destructive", "outline", "secondary", "ghost", "link"], default: "default" },
@@ -25,7 +33,8 @@ function makeEntry(overrides: Partial<ComponentEntry> = {}): ComponentEntry {
     ],
     parts: [],
     slots: ["children"],
-    verification_level: "derived",
+    a11y: [],
+    source_url: undefined,
     ...overrides,
   };
 }
@@ -50,12 +59,17 @@ function makeIntent(overrides: Partial<Intent> = {}): Intent {
 
 function makeDesign(overrides: Partial<CompiledDesign> = {}): CompiledDesign {
   return {
-    tokens: { "color.primary": { value: "hsl(220 90% 50%)" } },
+    tokens: { "color.primary": { name: "color.primary", value: "hsl(220 90% 50%)", kind: "color", line: 1 } },
+    token_definitions: [{ name: "color.primary", value: "hsl(220 90% 50%)", kind: "color", line: 1 }],
     preferred_libraries: ["shadcn"],
-    constraints: [],
+    hard: [],
+    soft: [],
     policy: { reuse_order: ["local", "installed", "new"], new_dependencies: "ask", on_conflict: "ask" },
     policy_sources: { reuse_order: "default", new_dependencies: "default", on_conflict: "default" },
     errors: [],
+    normalizations: [],
+    warnings: [],
+    title: undefined,
     ...overrides,
   };
 }
@@ -273,7 +287,7 @@ describe("Scaffolder - property-based tests", () => {
       const { props } = deriveProps(entry, intent, design);
       const humanized = "submit button";
       for (const name of ["label", "placeholder", "title", "alt"]) {
-        if (entry.props.some((p) => p.name === name)) {
+        if (entry.props.some((p: { name: string }) => p.name === name)) {
           const prop = props.find((p) => p.name === name);
           expect(prop?.value).toBe(humanized);
         }
@@ -281,7 +295,7 @@ describe("Scaffolder - property-based tests", () => {
     });
 
     it("sets value=60 for progress role with value prop", () => {
-      const progressEntry = makeEntry({ name: "Progress", roles: ["progress"], props: [{ name: "value", values: [], default: 0 }] });
+      const progressEntry = makeEntry({ name: "Progress", roles: ["progress"], props: [{ name: "value", type: "number", required: false, values: [], default: 0 }] });
       const { props } = deriveProps(progressEntry, intent, design);
       const valueProp = props.find((p) => p.name === "value");
       expect(valueProp?.value).toBe(60);

@@ -22,6 +22,7 @@ import {
   type MetricsReport,
   type Thresholds,
 } from "./metrics";
+import { createLocalLlmSelectionModel, createLocalLlmCall, createSimulatedModel, type LocalLlmOptions, type SimulatedBehaviorName, simulatedBehaviors } from "./local-llm";
 
 export interface ArmReport {
   name: string;
@@ -56,6 +57,12 @@ export interface BaselineOptions {
   noRetrievalModel?: SelectionModel;
   /** When set, the plain arm asks this call to generate an id with no candidate list. */
   plainCall?: ModelCall;
+  /** Use a local LLM (e.g., Ollama) for model-backed arms. */
+  localLlm?: LocalLlmOptions;
+  /** Use a simulated model behavior for offline testing. */
+  simulatedBehavior?: SimulatedBehaviorName;
+  /** Which arm(s) to use the model/simulation for: "full", "no-retrieval", "plain", or "all". Default: "all" */
+  modelArms?: "full" | "no-retrieval" | "plain" | "all";
   /** Recorded in the report for reproducibility. */
   modelInfo?: BaselineModelInfo;
   /** Test/smoke runs only; evaluates the first N items. */
@@ -157,29 +164,8 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
     });
   }
 
-  const noRetrievalRecords = options.noRetrievalModel
-    ? await mapSequential(items, async (item) => {
-        const runtime = runtimeFor(item.project ?? "greenfield-react");
-        const prompt = noRetrievalPrompt(
-          normalizedIntents.get(item.item_id)!,
-          runtime.kb,
-          compiledDesignFor(item),
-        );
-        return noRetrievalModelRecord(item, prompt, options.noRetrievalModel!);
-      })
-    : items.map((item) => retrievalFreeRecord(item, runtimeFor(item.project ?? "greenfield-react").kb));
-  const plainRecords = options.plainCall
-    ? await mapSequential(items, async (item) => {
-        const runtime = runtimeFor(item.project ?? "greenfield-react");
-        return plainModelRecord(
-          item,
-          normalizedIntents.get(item.item_id)!,
-          compiledDesignFor(item),
-          runtime.profile.libraries.value.map((library) => library.id),
-          options.plainCall!,
-        );
-      })
-    : items.map((item) => plainRecord(item));
+  const noRetrievalRecords = await runArm(items, normalizedIntents, compiledDesignFor, runtimeFor, "no-retrieval", options);
+  const plainRecords = await runArm(items, normalizedIntents, compiledDesignFor, runtimeFor, "plain", options);
 
   const arms: ArmReport[] = [
     {
@@ -258,6 +244,101 @@ interface ProjectRuntime {
 function predictedIds(result: GatewayResult | undefined): string[] {
   if (!result) return [];
   return result.intents.flatMap((intent) => intent.mappings.map((mapping) => mapping.component_id));
+}
+
+async function runArm(
+  items: GoldenItem[],
+  normalizedIntents: Map<string, Intent>,
+  compiledDesignFor: (item: GoldenItem) => ReturnType<typeof compileDesignMd>,
+  runtimeFor: (name: string) => ProjectRuntime,
+  arm: "no-retrieval" | "plain",
+  options: BaselineOptions,
+): Promise<EvalRecord[]> {
+  const useModel = shouldUseModel(arm, options);
+  if (!useModel) {
+    return items.map((item) =>
+      arm === "no-retrieval"
+        ? retrievalFreeRecord(item, runtimeFor(item.project ?? "greenfield-react").kb)
+        : plainRecord(item),
+    );
+  }
+
+  let model: SelectionModel | undefined;
+  let plainCall: ModelCall | undefined;
+
+  // Use explicitly provided models/calls first
+  if (arm === "plain" && options.plainCall) {
+    plainCall = options.plainCall;
+  } else if (arm === "no-retrieval" && options.noRetrievalModel) {
+    model = options.noRetrievalModel;
+  } else if (options.localLlm) {
+    if (arm === "plain") {
+      plainCall = createLocalLlmCall(options.localLlm);
+    } else {
+      model = createLocalLlmSelectionModel(options.localLlm);
+    }
+  } else if (options.simulatedBehavior) {
+    const behavior = options.simulatedBehavior;
+    if (arm === "plain") {
+      const simModel = createSimulatedModel(behavior);
+      plainCall = async (prompt: string) => {
+        const promptObj = parsePlainPrompt(prompt);
+        if (promptObj) {
+          const result = await simModel.select(promptObj);
+          return `{"component_id": ${result.component_id ? `"${result.component_id}"` : "null"}${result.notes ? `, "notes": "${result.notes}"` : ""}}`;
+        }
+        return '{"component_id": null, "notes": "could not parse prompt"}';
+      };
+    } else {
+      model = createSimulatedModel(behavior);
+    }
+  }
+
+  if (model) {
+    return mapSequential(items, async (item) => {
+      const runtime = runtimeFor(item.project ?? "greenfield-react");
+      const prompt = arm === "no-retrieval"
+        ? noRetrievalPrompt(normalizedIntents.get(item.item_id)!, runtime.kb, compiledDesignFor(item))
+        : null;
+      if (arm === "no-retrieval" && prompt) {
+        return noRetrievalModelRecord(item, prompt, model);
+      }
+      return plainRecord(item);
+    });
+  }
+
+  if (plainCall) {
+    return mapSequential(items, async (item) => {
+      const runtime = runtimeFor(item.project ?? "greenfield-react");
+      return plainModelRecord(
+        item,
+        normalizedIntents.get(item.item_id)!,
+        compiledDesignFor(item),
+        runtime.profile.libraries.value.map((library) => library.id),
+        plainCall,
+      );
+    });
+  }
+
+  // Fallback
+  return items.map((item) =>
+    arm === "no-retrieval"
+      ? retrievalFreeRecord(item, runtimeFor(item.project ?? "greenfield-react").kb)
+      : plainRecord(item),
+  );
+}
+
+function shouldUseModel(arm: "no-retrieval" | "plain", options: BaselineOptions): boolean {
+  const arms = options.modelArms ?? "all";
+  return arms === "all" || arms === arm;
+}
+
+function parsePlainPrompt(prompt: string): SelectionPrompt | null {
+  // Simple extraction of intent type from plain prompt
+  const intentTypeMatch = prompt.match(/Intent type: (\w+)/);
+  if (!intentTypeMatch) return null;
+  // This is a simplified version - in practice we'd need more context
+  return null;
 }
 
 async function mapSequential<T, R>(items: T[], fn: (item: T) => Promise<R>): Promise<R[]> {
