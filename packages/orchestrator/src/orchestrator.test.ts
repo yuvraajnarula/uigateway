@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { Orchestrator, buildHandoff } from "@uigw/orchestrator";
+import type { Gateway } from "@uigw/gateway";
+import { attachResultHash, type GatewayResult, type Handoff, type SubmitResponse } from "@uigw/protocol";
+import { defaultDesign, makeGateway, projectDir, sampleHandoff } from "../../../test/helpers";
+
+function resultFor(handoff: Handoff, source: GatewayResult): GatewayResult {
+  const { result_hash: _ignored, ...body } = source;
+  return attachResultHash({ ...body, handoff_id: handoff.handoff_id, correlation_id: handoff.correlation_id });
+}
+
+class FakeGateway {
+  calls = 0;
+  private result?: GatewayResult;
+  readonly log = {
+    project: (_id: string) => ({ state: "RETURNED" as const, ...(this.result ? { result: this.result } : {}) }),
+  };
+
+  constructor(private readonly handler: (handoff: Handoff, attempt: number) => SubmitResponse) {}
+
+  async submit(handoff: Handoff): Promise<SubmitResponse> {
+    this.calls += 1;
+    const response = this.handler(handoff, this.calls);
+    if (response.ok) this.result = response.result;
+    return response;
+  }
+}
+
+async function realResult(): Promise<GatewayResult> {
+  const gateway = makeGateway();
+  const response = await gateway.submit(sampleHandoff());
+  if (!response.ok) throw new Error("fixture handoff failed");
+  return response.result;
+}
+
+describe("orchestrator", () => {
+  it("builds hashes, runs a handoff, and confirms ownership returned", async () => {
+    const gateway = makeGateway();
+    const orchestrator = new Orchestrator({ gateway });
+    const handoff = sampleHandoff();
+    const outcome = await orchestrator.run(handoff);
+
+    expect(outcome.status).toBe("COMPLETED");
+    expect(outcome.ownership_returned).toBe(true);
+    expect(outcome.result?.acceptance.passed).toBe(true);
+    expect(orchestrator.reverify(handoff, outcome.result!)).toEqual([]);
+  });
+
+  it("rejects a result whose hash was tampered with", async () => {
+    const source = await realResult();
+    const fake = new FakeGateway((handoff) => ({
+      ok: true,
+      result: { ...resultFor(handoff, source), result_hash: "f".repeat(64) },
+    }));
+    const orchestrator = new Orchestrator({ gateway: fake as unknown as Gateway, maxResubmissions: 0 });
+    const outcome = await orchestrator.run(sampleHandoff());
+
+    expect(outcome.status).toBe("RESULT_REJECTED");
+    expect(outcome.rejected?.code).toBe("RESULT_REJECTED");
+    expect(outcome.rejected?.message).toContain("result_hash");
+  });
+
+  it("rejects a result whose acceptance report disagrees with the criteria", async () => {
+    const source = await realResult();
+    const fake = new FakeGateway((handoff) => ({
+      ok: true,
+      result: resultFor(handoff, {
+        ...source,
+        acceptance: { checks: [], passed: false },
+      }),
+    }));
+    const orchestrator = new Orchestrator({ gateway: fake as unknown as Gateway, maxResubmissions: 0 });
+    const outcome = await orchestrator.run(sampleHandoff());
+    expect(outcome.status).toBe("RESULT_REJECTED");
+  });
+
+  it("resubmits a rejected result once as a child handoff", async () => {
+    const handoff = sampleHandoff();
+    const real = makeGateway();
+    const first = await real.submit(handoff);
+    if (!first.ok) throw new Error("fixture handoff failed");
+    const source = first.result;
+
+    const fake = new FakeGateway((current, attempt) => {
+      if (attempt === 1) {
+        return { ok: true, result: { ...resultFor(current, source), result_hash: "e".repeat(64) } };
+      }
+      return { ok: true, result: resultFor(current, source) };
+    });
+    const orchestrator = new Orchestrator({ gateway: fake as unknown as Gateway, maxResubmissions: 1 });
+    const outcome = await orchestrator.run(handoff);
+
+    expect(outcome.status).toBe("COMPLETED");
+    expect(outcome.resubmissions).toBe(1);
+    expect(outcome.handoff.parent_handoff_id).toBe(handoff.handoff_id);
+    expect(fake.calls).toBe(2);
+  });
+
+  it("builds a consistent wireframe for intents", () => {
+    const handoff = buildHandoff({
+      design_md: defaultDesign(),
+      intents: [
+        { id: "one", intent_type: "action", elements: ["go"] },
+        { id: "two", intent_type: "feedback", elements: ["done"] },
+      ],
+      project: { dir: projectDir("greenfield-react") },
+    });
+    expect(handoff.wireframe.root.kind).toBe("page");
+    expect(handoff.wireframe.root.children).toHaveLength(2);
+    expect(handoff.intents[0]?.wireframe_node_id).toBe("node-one");
+    expect(handoff.design_md_hash).toHaveLength(64);
+  });
+});

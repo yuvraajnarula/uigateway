@@ -1,0 +1,3250 @@
+{
+  "design_md_file": "design-md/default.md",
+  "notes": "Phase 6 golden set: 100 dev and 40 test labels across greenfield shadcn, existing shadcn with a local wrapper, and existing MUI. Author-labeled against the KB, not blind human labels.",
+  "items": [
+    {
+      "item_id": "dev-01",
+      "split": "dev",
+      "intent": {
+        "id": "submit-order",
+        "intent_type": "action",
+        "description": "Primary submit button for the checkout form",
+        "elements": [
+          "submit-button"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "tags": [
+        "action",
+        "button"
+      ]
+    },
+    {
+      "item_id": "dev-02",
+      "split": "dev",
+      "intent": {
+        "id": "email-field",
+        "intent_type": "form",
+        "description": "Email address input on the invite form",
+        "elements": [
+          "email-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "tags": [
+        "form",
+        "input"
+      ]
+    },
+    {
+      "item_id": "dev-03",
+      "split": "dev",
+      "intent": {
+        "id": "notes-field",
+        "intent_type": "form",
+        "description": "Free text notes about the delivery",
+        "elements": [
+          "notes-textarea"
+        ],
+        "attributes": {
+          "interaction": "input",
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/textarea"
+      ],
+      "tags": [
+        "form",
+        "textarea"
+      ]
+    },
+    {
+      "item_id": "dev-04",
+      "split": "dev",
+      "intent": {
+        "id": "orders-table",
+        "intent_type": "data_display",
+        "description": "Table of recent orders with columns for status and total",
+        "elements": [
+          "orders-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "tags": [
+        "data",
+        "table"
+      ]
+    },
+    {
+      "item_id": "dev-05",
+      "split": "dev",
+      "intent": {
+        "id": "delete-confirm",
+        "intent_type": "overlay",
+        "description": "Modal dialog confirming deletion of a record",
+        "elements": [
+          "confirm-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "tags": [
+        "overlay",
+        "dialog"
+      ]
+    },
+    {
+      "item_id": "dev-06",
+      "split": "dev",
+      "intent": {
+        "id": "save-alert",
+        "intent_type": "feedback",
+        "description": "Success alert after saving changes",
+        "elements": [
+          "success-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/alert"
+      ],
+      "tags": [
+        "feedback",
+        "alert"
+      ]
+    },
+    {
+      "item_id": "dev-07",
+      "split": "dev",
+      "intent": {
+        "id": "account-tabs",
+        "intent_type": "navigation",
+        "description": "Tabs switching between profile and billing",
+        "elements": [
+          "account-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "tags": [
+        "navigation",
+        "tabs"
+      ]
+    },
+    {
+      "item_id": "dev-08",
+      "split": "dev",
+      "intent": {
+        "id": "top-nav",
+        "intent_type": "navigation",
+        "description": "Primary top navigation menu for the dashboard",
+        "elements": [
+          "primary-nav"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/navigation-menu"
+      ],
+      "tags": [
+        "navigation",
+        "menu"
+      ]
+    },
+    {
+      "item_id": "dev-09",
+      "split": "dev",
+      "intent": {
+        "id": "summary-card",
+        "intent_type": "content",
+        "description": "Summary card with a title and short description",
+        "elements": [
+          "summary-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "tags": [
+        "content",
+        "card"
+      ]
+    },
+    {
+      "item_id": "dev-10",
+      "split": "dev",
+      "intent": {
+        "id": "country-select",
+        "intent_type": "form",
+        "description": "Select field for choosing a country",
+        "elements": [
+          "country-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "tags": [
+        "form",
+        "select"
+      ]
+    },
+    {
+      "item_id": "dev-11",
+      "split": "dev",
+      "intent": {
+        "id": "status-badge",
+        "intent_type": "feedback",
+        "description": "Badge showing whether an order is paid",
+        "elements": [
+          "status-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/badge"
+      ],
+      "tags": [
+        "feedback",
+        "badge"
+      ]
+    },
+    {
+      "item_id": "dev-12",
+      "split": "dev",
+      "intent": {
+        "id": "user-avatar",
+        "intent_type": "media",
+        "description": "Avatar image for the signed-in user",
+        "elements": [
+          "user-avatar"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/avatar"
+      ],
+      "tags": [
+        "media",
+        "avatar"
+      ]
+    },
+    {
+      "item_id": "dev-13",
+      "split": "dev",
+      "intent": {
+        "id": "upload-progress",
+        "intent_type": "feedback",
+        "description": "Progress bar while the file upload runs",
+        "elements": [
+          "upload-progress"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/progress"
+      ],
+      "tags": [
+        "feedback",
+        "progress"
+      ]
+    },
+    {
+      "item_id": "dev-14",
+      "split": "dev",
+      "intent": {
+        "id": "remember-checkbox",
+        "intent_type": "form",
+        "description": "Checkbox to remember this device",
+        "elements": [
+          "remember-checkbox"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/checkbox"
+      ],
+      "tags": [
+        "form",
+        "checkbox"
+      ]
+    },
+    {
+      "item_id": "dev-15",
+      "split": "dev",
+      "intent": {
+        "id": "notification-switch",
+        "intent_type": "form",
+        "description": "Switch turning email notifications on or off",
+        "elements": [
+          "notification-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/switch"
+      ],
+      "tags": [
+        "form",
+        "switch"
+      ]
+    },
+    {
+      "item_id": "test-01",
+      "split": "test",
+      "intent": {
+        "id": "help-tooltip",
+        "intent_type": "overlay",
+        "description": "Tooltip explaining the billing threshold",
+        "elements": [
+          "help-tooltip"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/tooltip"
+      ],
+      "tags": [
+        "overlay",
+        "tooltip"
+      ]
+    },
+    {
+      "item_id": "test-02",
+      "split": "test",
+      "intent": {
+        "id": "section-divider",
+        "intent_type": "layout",
+        "description": "Divider between the account and billing sections",
+        "elements": [
+          "section-divider"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/separator"
+      ],
+      "tags": [
+        "layout",
+        "separator"
+      ]
+    },
+    {
+      "item_id": "test-03",
+      "split": "test",
+      "intent": {
+        "id": "loading-placeholder",
+        "intent_type": "feedback",
+        "description": "Skeleton placeholder while the dashboard loads",
+        "elements": [
+          "loading-placeholder"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/skeleton"
+      ],
+      "tags": [
+        "feedback",
+        "loading"
+      ]
+    },
+    {
+      "item_id": "test-04",
+      "split": "test",
+      "intent": {
+        "id": "marketing-hero",
+        "intent_type": "hero",
+        "description": "Marketing hero banner with a headline and a call to action",
+        "elements": [
+          "hero-heading",
+          "hero-image"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "unsupported-intent"
+      ]
+    },
+    {
+      "item_id": "test-05",
+      "split": "test",
+      "intent": {
+        "id": "analytics-chart",
+        "intent_type": "media",
+        "description": "Animated analytics chart with gradient fills",
+        "elements": [
+          "analytics-chart"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "no-chart-component"
+      ]
+    },
+    {
+      "item_id": "dev-16",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-16",
+        "intent_type": "action",
+        "description": "Primary Button to submit the order",
+        "elements": [
+          "submit-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-17",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-17",
+        "intent_type": "action",
+        "description": "Secondary Button to cancel the checkout",
+        "elements": [
+          "cancel-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-18",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-18",
+        "intent_type": "action",
+        "description": "Button that triggers the export job",
+        "elements": [
+          "export-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-19",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-19",
+        "intent_type": "action",
+        "description": "Destructive Button to delete the draft",
+        "elements": [
+          "delete-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-20",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-20",
+        "intent_type": "action",
+        "description": "Button to continue to the next step",
+        "elements": [
+          "continue-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-21",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-21",
+        "intent_type": "action",
+        "description": "Button that opens the invite form",
+        "elements": [
+          "invite-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-22",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-22",
+        "intent_type": "action",
+        "description": "Icon Button for the row actions",
+        "elements": [
+          "row-actions-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-23",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-23",
+        "intent_type": "form",
+        "description": "Input for the customer email address",
+        "elements": [
+          "email-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-24",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-24",
+        "intent_type": "form",
+        "description": "Input for the order reference number",
+        "elements": [
+          "reference-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-25",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-25",
+        "intent_type": "form",
+        "description": "Input to search the catalog",
+        "elements": [
+          "catalog-search"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-26",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-26",
+        "intent_type": "form",
+        "description": "Input for the discount code",
+        "elements": [
+          "discount-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-27",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-27",
+        "intent_type": "form",
+        "description": "Input for the recipient phone number",
+        "elements": [
+          "phone-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-28",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-28",
+        "intent_type": "form",
+        "description": "Textarea for delivery instructions",
+        "elements": [
+          "delivery-notes"
+        ],
+        "attributes": {
+          "interaction": "input",
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/textarea"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "textarea",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-29",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-29",
+        "intent_type": "form",
+        "description": "Textarea for internal review notes",
+        "elements": [
+          "review-notes"
+        ],
+        "attributes": {
+          "interaction": "input",
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/textarea"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "textarea",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-30",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-30",
+        "intent_type": "data_display",
+        "description": "Table of open support tickets",
+        "elements": [
+          "ticket-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "dev-31",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-31",
+        "intent_type": "data_display",
+        "description": "Table listing invoice history",
+        "elements": [
+          "invoice-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "dev-32",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-32",
+        "intent_type": "data_display",
+        "description": "Table of team members and roles",
+        "elements": [
+          "member-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "dev-33",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-33",
+        "intent_type": "data_display",
+        "description": "Table summarizing monthly usage",
+        "elements": [
+          "usage-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "dev-34",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-34",
+        "intent_type": "overlay",
+        "description": "Dialog confirming the archive action",
+        "elements": [
+          "archive-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-35",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-35",
+        "intent_type": "overlay",
+        "description": "Dialog for editing the shipping address",
+        "elements": [
+          "address-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-36",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-36",
+        "intent_type": "overlay",
+        "description": "Dialog explaining the pricing change",
+        "elements": [
+          "pricing-dialog"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-37",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-37",
+        "intent_type": "overlay",
+        "description": "Dialog to invite a new teammate",
+        "elements": [
+          "invite-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-38",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-38",
+        "intent_type": "feedback",
+        "description": "Alert announcing a successful import",
+        "elements": [
+          "import-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-39",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-39",
+        "intent_type": "feedback",
+        "description": "Alert warning that the session expires soon",
+        "elements": [
+          "session-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-40",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-40",
+        "intent_type": "feedback",
+        "description": "Alert explaining the payment failure",
+        "elements": [
+          "payment-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-41",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-41",
+        "intent_type": "navigation",
+        "description": "Tabs switching between overview and activity",
+        "elements": [
+          "overview-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-42",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-42",
+        "intent_type": "navigation",
+        "description": "Tabs for the account settings sections",
+        "elements": [
+          "settings-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-43",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-43",
+        "intent_type": "navigation",
+        "description": "Tabs separating current and archived projects",
+        "elements": [
+          "project-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-44",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-44",
+        "intent_type": "navigation",
+        "description": "Tabs to move between billing periods",
+        "elements": [
+          "billing-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-45",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-45",
+        "intent_type": "navigation",
+        "description": "Navigation menu for the admin console",
+        "elements": [
+          "admin-nav"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/navigation-menu"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "navigation-menu",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-46",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-46",
+        "intent_type": "navigation",
+        "description": "Navigation menu linking the main sections",
+        "elements": [
+          "main-nav"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/navigation-menu"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "navigation-menu",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-47",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-47",
+        "intent_type": "navigation",
+        "description": "Navigation menu for the documentation site",
+        "elements": [
+          "docs-nav"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/navigation-menu"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "navigation-menu",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-48",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-48",
+        "intent_type": "content",
+        "description": "Card summarizing the account balance",
+        "elements": [
+          "balance-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-49",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-49",
+        "intent_type": "content",
+        "description": "Card showing the current plan",
+        "elements": [
+          "plan-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-50",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-50",
+        "intent_type": "content",
+        "description": "Card with the latest deployment details",
+        "elements": [
+          "deploy-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-51",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-51",
+        "intent_type": "content",
+        "description": "Card for the support contact details",
+        "elements": [
+          "support-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-52",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-52",
+        "intent_type": "content",
+        "description": "Card presenting the usage summary",
+        "elements": [
+          "usage-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-53",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-53",
+        "intent_type": "content",
+        "description": "Card describing the security policy",
+        "elements": [
+          "security-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-54",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-54",
+        "intent_type": "form",
+        "description": "Select field for the billing country",
+        "elements": [
+          "country-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-55",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-55",
+        "intent_type": "form",
+        "description": "Select field for the report interval",
+        "elements": [
+          "interval-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-56",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-56",
+        "intent_type": "form",
+        "description": "Select field for the default currency",
+        "elements": [
+          "currency-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-57",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-57",
+        "intent_type": "form",
+        "description": "Select field for the team role",
+        "elements": [
+          "role-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-58",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-58",
+        "intent_type": "feedback",
+        "description": "Badge marking the order as paid",
+        "elements": [
+          "paid-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-59",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-59",
+        "intent_type": "feedback",
+        "description": "Badge showing the environment name",
+        "elements": [
+          "env-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-60",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-60",
+        "intent_type": "feedback",
+        "description": "Badge indicating a breaking change",
+        "elements": [
+          "breaking-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-61",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-61",
+        "intent_type": "media",
+        "description": "Avatar for the project owner",
+        "elements": [
+          "owner-avatar"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/avatar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "avatar",
+        "media"
+      ]
+    },
+    {
+      "item_id": "dev-62",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-62",
+        "intent_type": "media",
+        "description": "Avatar for the commenting user",
+        "elements": [
+          "commenter-avatar"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/avatar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "avatar",
+        "media"
+      ]
+    },
+    {
+      "item_id": "dev-63",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-63",
+        "intent_type": "media",
+        "description": "Avatar showing the support agent",
+        "elements": [
+          "agent-avatar"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/avatar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "avatar",
+        "media"
+      ]
+    },
+    {
+      "item_id": "dev-64",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-64",
+        "intent_type": "feedback",
+        "description": "Progress bar for the data import",
+        "elements": [
+          "import-progress"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "progress",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-65",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-65",
+        "intent_type": "feedback",
+        "description": "Progress bar while the report builds",
+        "elements": [
+          "report-progress"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "progress",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-66",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-66",
+        "intent_type": "feedback",
+        "description": "Progress bar for the storage quota",
+        "elements": [
+          "quota-progress"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "progress",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-67",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-67",
+        "intent_type": "form",
+        "description": "Checkbox to accept the terms",
+        "elements": [
+          "terms-checkbox"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/checkbox"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "checkbox",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-68",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-68",
+        "intent_type": "form",
+        "description": "Checkbox to include archived items",
+        "elements": [
+          "archived-checkbox"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/checkbox"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "checkbox",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-69",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-69",
+        "intent_type": "form",
+        "description": "Checkbox to enable weekly digests",
+        "elements": [
+          "digest-checkbox"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/checkbox"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "checkbox",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-70",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-70",
+        "intent_type": "form",
+        "description": "Switch to enable dark mode",
+        "elements": [
+          "dark-mode-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/switch"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "switch",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-71",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-71",
+        "intent_type": "form",
+        "description": "Switch to pause all notifications",
+        "elements": [
+          "pause-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/switch"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "switch",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-72",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-72",
+        "intent_type": "form",
+        "description": "Switch to share usage analytics",
+        "elements": [
+          "analytics-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/switch"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "switch",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-73",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-73",
+        "intent_type": "overlay",
+        "description": "Tooltip explaining the quota limit",
+        "elements": [
+          "quota-tooltip"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/tooltip"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tooltip",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-74",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-74",
+        "intent_type": "overlay",
+        "description": "Tooltip for the retention policy",
+        "elements": [
+          "retention-tooltip"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/tooltip"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tooltip",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-75",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-75",
+        "intent_type": "layout",
+        "description": "Separator between the header and the list",
+        "elements": [
+          "header-separator"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/separator"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "separator",
+        "layout"
+      ]
+    },
+    {
+      "item_id": "dev-76",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-76",
+        "intent_type": "layout",
+        "description": "Separator between billing sections",
+        "elements": [
+          "billing-separator"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/separator"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "separator",
+        "layout"
+      ]
+    },
+    {
+      "item_id": "dev-77",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-77",
+        "intent_type": "feedback",
+        "description": "Skeleton placeholder for the profile panel",
+        "elements": [
+          "profile-skeleton"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/skeleton"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "skeleton",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-78",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-78",
+        "intent_type": "feedback",
+        "description": "Skeleton while the invoice table loads",
+        "elements": [
+          "invoice-skeleton"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/skeleton"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "skeleton",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-79",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-79",
+        "intent_type": "form",
+        "description": "Label for the email address",
+        "elements": [
+          "email-label"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/label"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "label",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-80",
+      "split": "dev",
+      "intent": {
+        "id": "intent-dev-80",
+        "intent_type": "form",
+        "description": "Label for the API key",
+        "elements": [
+          "api-key-label"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/label"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "label",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-06",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-06",
+        "intent_type": "action",
+        "description": "Button to retry the failed sync",
+        "elements": [
+          "retry-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "shadcn/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "test-07",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-07",
+        "intent_type": "form",
+        "description": "Input for the workspace name",
+        "elements": [
+          "workspace-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-08",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-08",
+        "intent_type": "form",
+        "description": "Textarea for the release notes",
+        "elements": [
+          "release-notes"
+        ],
+        "attributes": {
+          "interaction": "input",
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/textarea"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "textarea",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-09",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-09",
+        "intent_type": "data_display",
+        "description": "Table of recent audit events",
+        "elements": [
+          "audit-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "test-10",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-10",
+        "intent_type": "overlay",
+        "description": "Dialog confirming the workspace deletion",
+        "elements": [
+          "delete-workspace-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "test-11",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-11",
+        "intent_type": "feedback",
+        "description": "Alert confirming the password change",
+        "elements": [
+          "password-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-12",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-12",
+        "intent_type": "navigation",
+        "description": "Tabs for the integration settings",
+        "elements": [
+          "integration-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "test-13",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-13",
+        "intent_type": "navigation",
+        "description": "Navigation menu for the customer portal",
+        "elements": [
+          "portal-nav"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/navigation-menu"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "navigation-menu",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "test-14",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-14",
+        "intent_type": "content",
+        "description": "Card with the subscription renewal date",
+        "elements": [
+          "renewal-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "shadcn/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "test-15",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-15",
+        "intent_type": "form",
+        "description": "Select field for the export format",
+        "elements": [
+          "format-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-16",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-16",
+        "intent_type": "feedback",
+        "description": "Badge showing the build result",
+        "elements": [
+          "build-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-17",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-17",
+        "intent_type": "media",
+        "description": "Avatar for the assignee",
+        "elements": [
+          "assignee-avatar"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/avatar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "avatar",
+        "media"
+      ]
+    },
+    {
+      "item_id": "test-18",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-18",
+        "intent_type": "feedback",
+        "description": "Progress bar for the migration",
+        "elements": [
+          "migration-progress"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "progress",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-19",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-19",
+        "intent_type": "form",
+        "description": "Switch to enable beta features",
+        "elements": [
+          "beta-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/switch"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "switch",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-20",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-20",
+        "intent_type": "form",
+        "description": "Label for the webhook secret",
+        "elements": [
+          "webhook-label"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/label"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "label",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-21",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-21",
+        "intent_type": "hero",
+        "description": "Pricing hero with three plan columns",
+        "elements": [
+          "pricing-hero"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "hero"
+      ]
+    },
+    {
+      "item_id": "test-22",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-22",
+        "intent_type": "media",
+        "description": "Revenue chart with weekly bars",
+        "elements": [
+          "revenue-chart"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "media"
+      ]
+    },
+    {
+      "item_id": "test-23",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-23",
+        "intent_type": "other",
+        "description": "Onboarding stepper with four stages",
+        "elements": [
+          "onboarding-stepper"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "other"
+      ]
+    },
+    {
+      "item_id": "test-24",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-24",
+        "intent_type": "navigation",
+        "description": "Breadcrumb trail for the current page",
+        "elements": [
+          "page-breadcrumb"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "test-25",
+      "split": "test",
+      "intent": {
+        "id": "intent-test-25",
+        "intent_type": "feedback",
+        "description": "Toast notification for a copied link",
+        "elements": [
+          "copy-toast"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-81",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-81",
+        "intent_type": "action",
+        "description": "Button to submit the review",
+        "elements": [
+          "review-submit"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "local/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-82",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-82",
+        "intent_type": "action",
+        "description": "Button to publish the release",
+        "elements": [
+          "publish-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "local/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-83",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-83",
+        "intent_type": "content",
+        "description": "Card summarizing the service health",
+        "elements": [
+          "health-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "local/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-84",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-84",
+        "intent_type": "content",
+        "description": "Card with the incident timeline",
+        "elements": [
+          "incident-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "local/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-85",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-85",
+        "intent_type": "form",
+        "description": "Input for the project slug",
+        "elements": [
+          "slug-input"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-86",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-86",
+        "intent_type": "data_display",
+        "description": "Table of feature flags",
+        "elements": [
+          "flag-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "shadcn/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "dev-87",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-87",
+        "intent_type": "overlay",
+        "description": "Dialog confirming the rollback",
+        "elements": [
+          "rollback-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "shadcn/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-88",
+      "split": "dev",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-dev-88",
+        "intent_type": "feedback",
+        "description": "Alert announcing the maintenance window",
+        "elements": [
+          "maintenance-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-26",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-26",
+        "intent_type": "action",
+        "description": "Button to approve the request",
+        "elements": [
+          "approve-button"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "local/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "test-27",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-27",
+        "intent_type": "content",
+        "description": "Card showing the deployment target",
+        "elements": [
+          "target-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "local/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "test-28",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-28",
+        "intent_type": "navigation",
+        "description": "Tabs for the environment variables",
+        "elements": [
+          "env-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "shadcn/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "test-29",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-29",
+        "intent_type": "feedback",
+        "description": "Badge showing the release channel",
+        "elements": [
+          "channel-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "shadcn/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-30",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-30",
+        "intent_type": "form",
+        "description": "Select field for the log level",
+        "elements": [
+          "log-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "shadcn/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-31",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-31",
+        "intent_type": "hero",
+        "description": "Feature hero with a screenshot",
+        "elements": [
+          "feature-hero"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "hero"
+      ]
+    },
+    {
+      "item_id": "test-32",
+      "split": "test",
+      "project": "existing-shadcn",
+      "intent": {
+        "id": "intent-test-32",
+        "intent_type": "other",
+        "description": "Carousel of customer logos",
+        "elements": [
+          "logo-carousel"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "other"
+      ]
+    },
+    {
+      "item_id": "dev-89",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-89",
+        "intent_type": "action",
+        "description": "Button to save the incident",
+        "elements": [
+          "save-incident"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "mui/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-90",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-90",
+        "intent_type": "action",
+        "description": "Button to acknowledge the alert",
+        "elements": [
+          "ack-alert"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "mui/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ]
+    },
+    {
+      "item_id": "dev-91",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-91",
+        "intent_type": "form",
+        "description": "TextField for the on-call engineer",
+        "elements": [
+          "engineer-field"
+        ],
+        "attributes": {
+          "interaction": "input",
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "mui/text-field"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "text-field",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-92",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-92",
+        "intent_type": "form",
+        "description": "TextField for the incident summary",
+        "elements": [
+          "incident-summary"
+        ],
+        "attributes": {
+          "interaction": "input",
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "mui/text-field"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "text-field",
+        "form"
+      ]
+    },
+    {
+      "item_id": "dev-93",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-93",
+        "intent_type": "content",
+        "description": "Card summary of the cluster state",
+        "elements": [
+          "cluster-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "mui/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-94",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-94",
+        "intent_type": "content",
+        "description": "Card summary with the service owner",
+        "elements": [
+          "owner-card"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "mui/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "dev-95",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-95",
+        "intent_type": "overlay",
+        "description": "Dialog confirming the node drain",
+        "elements": [
+          "drain-dialog"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "mui/dialog"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "dialog",
+        "overlay"
+      ]
+    },
+    {
+      "item_id": "dev-96",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-96",
+        "intent_type": "feedback",
+        "description": "Alert announcing the deploy freeze",
+        "elements": [
+          "freeze-alert"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "mui/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "dev-97",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-97",
+        "intent_type": "navigation",
+        "description": "Application app bar header for the console",
+        "elements": [
+          "console-app-bar"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "mui/app-bar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "app-bar",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-98",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-98",
+        "intent_type": "navigation",
+        "description": "Tabs for the incident timeline",
+        "elements": [
+          "timeline-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        }
+      },
+      "acceptable": [
+        "mui/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ]
+    },
+    {
+      "item_id": "dev-99",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-99",
+        "intent_type": "data_display",
+        "description": "Table of active incidents",
+        "elements": [
+          "incident-table"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "mui/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data_display"
+      ]
+    },
+    {
+      "item_id": "dev-100",
+      "split": "dev",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-dev-100",
+        "intent_type": "content",
+        "description": "StatusCard surface for the payment service",
+        "elements": [
+          "payment-status"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "local/status-card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "status-card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "test-33",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-33",
+        "intent_type": "form",
+        "description": "Select field for the severity level",
+        "elements": [
+          "severity-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mui/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-34",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-34",
+        "intent_type": "form",
+        "description": "Checkbox to page the on-call team",
+        "elements": [
+          "page-checkbox"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mui/checkbox"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "checkbox",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-35",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-35",
+        "intent_type": "form",
+        "description": "Switch to silence the alert",
+        "elements": [
+          "silence-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mui/switch"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "switch",
+        "form"
+      ]
+    },
+    {
+      "item_id": "test-36",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-36",
+        "intent_type": "feedback",
+        "description": "Filter chip showing the service status",
+        "elements": [
+          "service-chip"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "mui/chip"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "chip",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-37",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-37",
+        "intent_type": "feedback",
+        "description": "LinearProgress indicator during the rollout",
+        "elements": [
+          "rollout-progress"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "mui/linear-progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "linear-progress",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-38",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-38",
+        "intent_type": "content",
+        "description": "StatusCard summarizing the database health",
+        "elements": [
+          "db-status"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "local/status-card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "status-card",
+        "content"
+      ]
+    },
+    {
+      "item_id": "test-39",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-39",
+        "intent_type": "feedback",
+        "description": "Badge showing the incident severity",
+        "elements": [
+          "severity-badge"
+        ],
+        "attributes": {
+          "content_size": "small"
+        }
+      },
+      "acceptable": [
+        "mui/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ]
+    },
+    {
+      "item_id": "test-40",
+      "split": "test",
+      "project": "existing-mui",
+      "design_md_file": "design-md/existing-mui.md",
+      "intent": {
+        "id": "intent-test-40",
+        "intent_type": "hero",
+        "description": "Dashboard hero with a headline",
+        "elements": [
+          "dashboard-hero"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [],
+      "expected_outcome": "FAILED",
+      "tags": [
+        "decoy",
+        "hero"
+      ]
+    }
+  ]
+}

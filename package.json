@@ -1,0 +1,36 @@
+{
+  "name": "ui-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UI Gateway: turns a design handoff into verified, library-specific UI component mappings.",
+  "workspaces": [
+    "packages/*",
+    "evals"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test",
+    "test:watch": "vitest",
+    "cli": "tsx packages/transports/src/cli.ts",
+    "mcp": "tsx packages/transports/src/cli.ts mcp",
+    "demo": "tsx scripts/e2e-demo.ts",
+    "eval": "tsx evals/src/run-evals.ts",
+    "eval:claude": "tsx evals/src/run-claude-evals.ts",
+    "calibration": "tsx scripts/calibration.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fast-check": "^3.23.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,5 @@
+{"item_id":"label-01","intent_id":"primary-action","intent_type":"action","description":"Primary action button in the empty state","candidates":["shadcn/button","mui/button","local/action-button"],"label":null}
+{"item_id":"label-02","intent_id":"search-field","intent_type":"form","description":"Search input above the results table","candidates":["shadcn/input","shadcn/textarea","mui/text-field","local/search-field"],"label":null}
+{"item_id":"label-03","intent_id":"results-table","intent_type":"data_display","description":"Table of search results with sortable columns","candidates":["shadcn/table","mui/table"],"label":null}
+{"item_id":"label-04","intent_id":"empty-state","intent_type":"feedback","description":"Inline notice when no results are found","candidates":["shadcn/alert","shadcn/badge","mui/alert","local/empty-state"],"label":null}
+{"item_id":"label-05","intent_id":"pagination-nav","intent_type":"navigation","description":"Navigation between result pages","candidates":["shadcn/tabs","shadcn/navigation-menu","mui/tabs"],"label":null}

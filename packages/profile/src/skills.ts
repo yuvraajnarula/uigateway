@@ -1,0 +1,62 @@
+import type { SkillRef } from "@uigw/protocol";
+import { readText, toPosix, walkFiles } from "./fs-utils";
+
+const SKILL_FILE = /(^|\/)SKILL\.md$/;
+const CONVENTION_FILE = /(^|\/)(AGENTS|CLAUDE|CONVENTIONS)\.md$/;
+
+/**
+ * Project skills are prose. They are collected as advisory, untrusted context:
+ * the gateway may use them to choose between vetted candidates, never to
+ * override a hard constraint.
+ */
+export function collectSkills(projectRoot: string, maxSkills = 20): SkillRef[] {
+  const files = [
+    ...walkFiles(projectRoot, { maxDepth: 4, maxFiles: 400, extensions: [".md"] }).filter(
+      (file) => SKILL_FILE.test(toPosix(file)) || CONVENTION_FILE.test(toPosix(file)),
+    ),
+  ];
+
+  return files.sort().slice(0, maxSkills).map((file) => {
+    const rel = toPosix(file.slice(projectRoot.length + 1));
+    const text = readText(file) ?? "";
+    const { title, description } = parseFrontmatter(text);
+    return {
+      id: rel,
+      path: rel,
+      ...(title ? { title } : {}),
+      ...(description ? { description } : {}),
+      rules: extractRules(text),
+    };
+  });
+}
+
+export function parseFrontmatter(text: string): { title?: string; description?: string } {
+  const out: { title?: string; description?: string } = {};
+  const match = /^---\n([\s\S]*?)\n---/.exec(text);
+  if (!match) {
+    const heading = /^#\s+(.+)$/m.exec(text);
+    if (heading) out.title = heading[1]!.trim();
+    return out;
+  }
+  for (const line of match[1]!.split("\n")) {
+    const entry = /^(title|description):\s*(.*)$/.exec(line.trim());
+    if (!entry) continue;
+    if (entry[1] === "title") out.title = entry[2]!.trim();
+    if (entry[1] === "description") out.description = entry[2]!.trim();
+  }
+  return out;
+}
+
+export function extractRules(text: string, maxRules = 50): string[] {
+  const body = text.replace(/^---\n[\s\S]*?\n---/, "");
+  const rules: string[] = [];
+  for (const line of body.split("\n")) {
+    const match = /^\s*[-*]\s+(.+)$/.exec(line);
+    if (!match) continue;
+    const rule = match[1]!.trim();
+    if (!rule) continue;
+    rules.push(rule.slice(0, 500));
+    if (rules.length >= maxRules) break;
+  }
+  return rules;
+}

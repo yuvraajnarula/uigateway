@@ -1,0 +1,418 @@
+import { z } from "zod";
+
+export const SCHEMA_VERSION = "1.0.0";
+export const SUPPORTED_SCHEMA_VERSIONS: readonly string[] = [SCHEMA_VERSION];
+export const DEFAULT_KB_VERSION = "kb-2026.11.1";
+
+export const HandoffIdSchema = z.string().min(1).max(128);
+export const HashSchema = z.string().regex(/^[a-f0-9]{64}$/, "expected a lowercase sha256 hex digest");
+export const IsoTimestampSchema = z.string().datetime();
+
+export const FrameworkSchema = z.enum([
+  "react",
+  "next",
+  "vite-react",
+  "vue",
+  "svelte",
+  "angular",
+  "solid",
+  "unknown",
+]);
+export const StylingSystemSchema = z.enum([
+  "tailwind",
+  "css-in-js",
+  "css-modules",
+  "plain-css",
+  "sass",
+  "unknown",
+]);
+export const IntentTypeSchema = z.enum([
+  "navigation",
+  "hero",
+  "form",
+  "data_display",
+  "feedback",
+  "overlay",
+  "media",
+  "layout",
+  "action",
+  "content",
+  "other",
+]);
+export const OutcomeSchema = z.enum([
+  "COMPLETED",
+  "PARTIAL",
+  "NEEDS_INPUT",
+  "AMBIGUOUS",
+  "FAILED",
+  "EXPIRED",
+]);
+export type Outcome = z.infer<typeof OutcomeSchema>;
+export const SourceSchema = z.enum(["local", "installed", "new"]);
+export type Source = z.infer<typeof SourceSchema>;
+export const SourceTierSchema = z.enum(["A", "B", "C", "D"]);
+export type SourceTier = z.infer<typeof SourceTierSchema>;
+export const VerificationLevelSchema = z.enum(["derived", "partial", "advisory"]);
+export type VerificationLevel = z.infer<typeof VerificationLevelSchema>;
+export type Framework = z.infer<typeof FrameworkSchema>;
+export type StylingSystem = z.infer<typeof StylingSystemSchema>;
+export type IntentType = z.infer<typeof IntentTypeSchema>;
+
+export const ErrorCodeSchema = z.enum([
+  "INVALID_HANDOFF",
+  "INTEGRITY_MISMATCH",
+  "UNSATISFIABLE_CONSTRAINTS",
+  "NO_MATCH",
+  "KB_STALE",
+  "LEASE_EXPIRED",
+  "UNSUPPORTED",
+  "INTERNAL",
+  "RESULT_REJECTED",
+]);
+export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
+
+export const ErrorPayloadSchema = z.object({
+  code: ErrorCodeSchema,
+  message: z.string(),
+  retryable: z.boolean(),
+  intent_id: z.string().optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
+});
+export type ErrorPayload = z.infer<typeof ErrorPayloadSchema>;
+
+// ---------------------------------------------------------------------------
+// Wireframe
+// ---------------------------------------------------------------------------
+
+export const WireframeKindSchema = z.enum(["page", "section", "region", "element", "component"]);
+export type WireframeKind = z.infer<typeof WireframeKindSchema>;
+
+export interface WireframeNode {
+  id: string;
+  kind: WireframeKind;
+  label?: string;
+  role?: string;
+  text?: string;
+  children?: WireframeNode[];
+}
+
+export const WireframeNodeSchema: z.ZodType<WireframeNode, z.ZodTypeDef, unknown> = z.lazy(() =>
+  z.object({
+    id: z.string().min(1).max(128),
+    kind: WireframeKindSchema,
+    label: z.string().max(200).optional(),
+    role: z.string().max(100).optional(),
+    text: z.string().max(2000).optional(),
+    children: z.array(WireframeNodeSchema).max(200).optional(),
+  }),
+);
+
+export const WireframeSchema = z.object({
+  root: WireframeNodeSchema,
+  /** Free text. Untrusted data; must never sit in an instruction position. */
+  notes: z.array(z.string().max(2000)).max(50).optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Intents
+// ---------------------------------------------------------------------------
+
+export const IntentAttributesSchema = z
+  .object({
+    blocking: z.boolean().default(false),
+    content_size: z.enum(["none", "small", "medium", "large"]).default("small"),
+    interaction: z.enum(["none", "click", "input", "navigation", "complex"]).default("none"),
+    required: z.boolean().default(true),
+  })
+  .default({});
+
+export const IntentSchema = z.object({
+  id: z.string().min(1).max(128),
+  intent_type: IntentTypeSchema,
+  description: z.string().max(4000).optional(),
+  wireframe_node_id: z.string().min(1),
+  elements: z.array(z.string().min(1).max(100)).max(50).default([]),
+  attributes: IntentAttributesSchema,
+  preferred_components: z.array(z.string().min(1)).max(20).optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Project profile
+// ---------------------------------------------------------------------------
+
+export const ProvenanceSchema = z.object({
+  source: z.enum([
+    "package_json",
+    "lockfile",
+    "components_json",
+    "tailwind_config",
+    "tsconfig",
+    "local_components",
+    "skill_file",
+    "flag",
+    "default",
+    "none",
+  ]),
+  evidence: z.string().max(500).optional(),
+});
+
+export const DetectedLibrarySchema = z.object({
+  id: z.string().min(1),
+  version: z.string().optional(),
+  styling: StylingSystemSchema.optional(),
+});
+export type DetectedLibrary = z.infer<typeof DetectedLibrarySchema>;
+
+export const LocalComponentRefSchema = z.object({
+  name: z.string().min(1),
+  file: z.string().min(1),
+  import_path: z.string().min(1),
+  props: z.array(z.object({ name: z.string().min(1), optional: z.boolean().default(false) })).default([]),
+  exported: z.boolean().default(true),
+  wraps: z.array(z.string()).optional(),
+});
+export type LocalComponentRef = z.infer<typeof LocalComponentRefSchema>;
+
+export const SkillRefSchema = z.object({
+  id: z.string().min(1),
+  path: z.string().min(1),
+  title: z.string().optional(),
+  description: z.string().optional(),
+  rules: z.array(z.string().max(500)).max(50).default([]),
+});
+export type SkillRef = z.infer<typeof SkillRefSchema>;
+
+export const ProfileConflictSchema = z.object({
+  kind: z.enum([
+    "library_vs_design",
+    "styling_systems",
+    "skill_vs_design",
+    "skill_vs_skill",
+    "policy_vs_design",
+    "multiple_libraries",
+  ]),
+  detail: z.string(),
+  sources: z.array(z.string()),
+});
+export type ProfileConflict = z.infer<typeof ProfileConflictSchema>;
+
+export const field = <T extends z.ZodTypeAny>(value: T) =>
+  z.object({
+    value,
+    confidence: z.number().min(0).max(1),
+    provenance: ProvenanceSchema,
+  });
+
+export const ProjectProfileSchema = z.object({
+  mode: z.enum(["greenfield", "existing"]),
+  mode_confidence: z.number().min(0).max(1),
+  framework: field(FrameworkSchema),
+  styling: field(z.array(StylingSystemSchema)),
+  libraries: field(z.array(DetectedLibrarySchema)),
+  local_components: field(z.array(LocalComponentRefSchema)),
+  skills: field(z.array(SkillRefSchema)),
+  conflicts: z.array(ProfileConflictSchema),
+  scanned_at: IsoTimestampSchema,
+  hash: HashSchema,
+});
+export type ProjectProfile = z.infer<typeof ProjectProfileSchema>;
+
+export const PolicySchema = z
+  .object({
+    reuse_order: z.array(SourceSchema).min(1).default(["local", "installed", "new"]),
+    new_dependencies: z.enum(["forbid", "ask", "allow"]).default("ask"),
+    on_conflict: z.enum(["project", "design_md", "ask"]).default("ask"),
+  })
+  .default({});
+export type Policy = z.infer<typeof PolicySchema>;
+
+export const ProjectContextSchema = z.object({
+  /** Optional explicit override of the detected mode. */
+  mode: z.enum(["greenfield", "existing"]).optional(),
+  profile: ProjectProfileSchema,
+  policy: PolicySchema,
+});
+export type ProjectContext = z.infer<typeof ProjectContextSchema>;
+
+// ---------------------------------------------------------------------------
+// Acceptance criteria
+// ---------------------------------------------------------------------------
+
+export const AcceptanceCriterionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("all_intents_mapped") }),
+  z.object({ type: z.literal("scaffolds_compile") }),
+  z.object({ type: z.literal("max_new_dependencies"), value: z.number().int().min(0) }),
+  z.object({ type: z.literal("no_forbidden_patterns"), patterns: z.array(z.string().min(1)).min(1) }),
+]);
+export type AcceptanceCriterion = z.infer<typeof AcceptanceCriterionSchema>;
+
+// ---------------------------------------------------------------------------
+// Handoff
+// ---------------------------------------------------------------------------
+
+export const HandoffSchema = z.object({
+  schema_version: z.string().min(1),
+  handoff_id: HandoffIdSchema,
+  correlation_id: z.string().min(1).max(128),
+  parent_handoff_id: HandoffIdSchema.optional(),
+  deadline: IsoTimestampSchema.optional(),
+  design_md: z.string().min(1),
+  design_md_hash: HashSchema,
+  kb_version: z.string().min(1),
+  project_context: ProjectContextSchema.optional(),
+  wireframe: WireframeSchema,
+  intents: z.array(IntentSchema).min(1).max(50),
+  acceptance_criteria: z.array(AcceptanceCriterionSchema).min(1),
+  strict: z.boolean().default(false),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+export type Handoff = z.infer<typeof HandoffSchema>;
+export type Intent = z.infer<typeof IntentSchema>;
+
+// ---------------------------------------------------------------------------
+// Result
+// ---------------------------------------------------------------------------
+
+export const ImportSpecSchema = z.object({
+  module: z.string().min(1),
+  names: z.array(z.string().min(1)).min(1),
+});
+export type ImportSpec = z.infer<typeof ImportSpecSchema>;
+export const PropValueSchema = z.union([z.string(), z.number(), z.boolean()]);
+
+export const MappingSchema = z.object({
+  component_id: z.string().min(1),
+  library: z.string().min(1),
+  source: SourceSchema,
+  imports: z.array(ImportSpecSchema).min(1),
+  props: z.array(
+    z.object({
+      name: z.string().min(1),
+      value: PropValueSchema,
+      origin: z.enum(["kb-default", "design-md", "intent", "policy"]),
+    }),
+  ),
+  variants: z.record(z.string(), z.string()),
+  verification_level: VerificationLevelSchema,
+  source_tier: SourceTierSchema,
+  rationale: z.object({ authoritative: z.boolean(), text: z.string() }),
+});
+
+export const AlternativeSchema = z.object({
+  component_id: z.string().min(1),
+  library: z.string().min(1),
+  score: z.number(),
+  reason: z.string(),
+});
+
+export const ConfidenceSignalsSchema = z.object({
+  retrieval_score: z.number().min(0).max(1),
+  margin: z.number().min(0).max(1),
+  first_pass_verified: z.boolean(),
+  sample_agreement: z.number().min(0).max(1).nullable(),
+});
+export type ConfidenceSignals = z.infer<typeof ConfidenceSignalsSchema>;
+
+export const VerificationCheckSchema = z.object({
+  name: z.string(),
+  passed: z.boolean(),
+  detail: z.string().optional(),
+});
+export type VerificationCheck = z.infer<typeof VerificationCheckSchema>;
+
+export const VerificationReportSchema = z.object({
+  level: VerificationLevelSchema,
+  checks: z.array(VerificationCheckSchema),
+  compiled: z.boolean().nullable(),
+});
+
+export const CoverageSchema = z.object({
+  intent_elements: z.array(z.string()),
+  scaffold_elements: z.array(z.string()),
+  missing_in_scaffold: z.array(z.string()),
+  extra_in_scaffold: z.array(z.string()),
+});
+
+export const InterpretationSchema = z.object({
+  intent_id: z.string(),
+  summary: z.string(),
+  assumed: z.array(z.string()),
+  missing_information: z.array(z.string()),
+  elements: z.array(z.string()),
+});
+
+export const IntentResultSchema = z.object({
+  intent_id: z.string(),
+  status: z.enum(["mapped", "unmapped", "error"]),
+  interpretation: InterpretationSchema,
+  mappings: z.array(MappingSchema),
+  alternatives: z.array(AlternativeSchema),
+  scaffold: z.string().nullable(),
+  coverage: CoverageSchema.nullable(),
+  confidence: z.number().min(0).max(1),
+  confidence_signals: ConfidenceSignalsSchema,
+  verification: VerificationReportSchema.nullable(),
+  error: ErrorPayloadSchema.optional(),
+});
+
+export const DependencyChangeSchema = z.object({
+  package: z.string().min(1),
+  action: z.enum(["add", "upgrade"]),
+  reason: z.string(),
+  requires_approval: z.boolean(),
+});
+export type DependencyChange = z.infer<typeof DependencyChangeSchema>;
+
+export const AcceptanceReportSchema = z.object({
+  checks: z.array(
+    z.object({
+      criterion: z.string(),
+      passed: z.boolean(),
+      detail: z.string(),
+    }),
+  ),
+  passed: z.boolean(),
+});
+export type AcceptanceReport = z.infer<typeof AcceptanceReportSchema>;
+
+export const GatewayResultSchema = z.object({
+  schema_version: z.string(),
+  handoff_id: z.string(),
+  correlation_id: z.string(),
+  outcome: OutcomeSchema,
+  started_at: IsoTimestampSchema,
+  completed_at: IsoTimestampSchema,
+  design_md_hash: HashSchema,
+  profile_hash: HashSchema.optional(),
+  kb_version: z.string(),
+  owner: z.string(),
+  intents: z.array(IntentResultSchema),
+  dependency_changes: z.array(DependencyChangeSchema),
+  profile_conflicts: z.array(ProfileConflictSchema),
+  acceptance: AcceptanceReportSchema,
+  errors: z.array(ErrorPayloadSchema),
+  missing_information: z.array(z.string()).default([]),
+  summary: z.object({
+    mapped: z.number().int(),
+    unmapped: z.number().int(),
+    errored: z.number().int(),
+    high_confidence: z.number().int(),
+    low_confidence: z.number().int(),
+  }),
+  result_hash: HashSchema,
+});
+export type GatewayResult = z.infer<typeof GatewayResultSchema>;
+export type IntentResult = z.infer<typeof IntentResultSchema>;
+export type Mapping = z.infer<typeof MappingSchema>;
+export type VerificationReport = z.infer<typeof VerificationReportSchema>;
+export type Coverage = z.infer<typeof CoverageSchema>;
+
+export const SubmitResponseSchema = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), result: GatewayResultSchema }),
+  z.object({
+    ok: z.literal(false),
+    outcome: z.enum(["REJECTED", "FAILED", "EXPIRED"]),
+    error: ErrorPayloadSchema,
+  }),
+]);
+export type SubmitResponse = z.infer<typeof SubmitResponseSchema>;

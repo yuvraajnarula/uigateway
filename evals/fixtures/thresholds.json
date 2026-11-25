@@ -1,0 +1,11 @@
+{
+  "pre_registered_on": "2026-11-24",
+  "notes": "Written before the first eval run. The offline `npm run eval` uses deterministic stand-ins so the harness runs without credentials; `npm run eval:claude` uses the Anthropic Messages API for all three arms when ANTHROPIC_API_KEY is set.",
+  "metrics": {
+    "schema_validity_min": 1,
+    "hallucination_rate_max": 0,
+    "constraint_violation_rate_max": 0,
+    "hit_rate_min": 0.7,
+    "silent_wrong_rate_max": 0.1
+  }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500" role="img" aria-labelledby="cal-title cal-desc">
+  <title id="cal-title">Confidence calibration — full_skill</title>
+  <desc id="cal-desc">n=130 answered · abstained=10 · coverage=0.929 · ECE=0.394 · Brier=0.158</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: none; stroke: #94a3b8; stroke-width: 1; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; }
+    .tick { fill: #475569; font: 12px ui-sans-serif, system-ui, sans-serif; }
+    .axis { fill: #334155; font: 13px ui-sans-serif, system-ui, sans-serif; }
+    .title { fill: #0f172a; font: 600 18px ui-sans-serif, system-ui, sans-serif; }
+    .subtitle { fill: #475569; font: 12px ui-sans-serif, system-ui, sans-serif; }
+    .perfect { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .observed { fill: none; stroke: #2563eb; stroke-width: 2; }
+    .point { fill: #2563eb; fill-opacity: 0.9; stroke: #ffffff; stroke-width: 1.5; }
+    .count { fill: #1d4ed8; font: 11px ui-sans-serif, system-ui, sans-serif; }
+    .legend { fill: #334155; font: 12px ui-sans-serif, system-ui, sans-serif; }
+    .note { fill: #64748b; font: 11px ui-sans-serif, system-ui, sans-serif; }
+  </style>
+  <rect class="bg" x="0" y="0" width="760" height="500"/>
+  <text x="84" y="32" class="title">Confidence calibration — full_skill</text>
+  <text x="84" y="54" class="subtitle">n=130 answered · abstained=10 · coverage=0.929 · ECE=0.394 · Brier=0.158</text>
+
+  <line x1="84.0" y1="78" x2="84.0" y2="402" class="grid"/><line x1="84" y1="402.0" x2="724" y2="402.0" class="grid"/><text x="84.0" y="424" text-anchor="middle" class="tick">0.0</text><text x="70" y="406.0" text-anchor="end" class="tick">0.0</text>
+<line x1="212.0" y1="78" x2="212.0" y2="402" class="grid"/><line x1="84" y1="337.2" x2="724" y2="337.2" class="grid"/><text x="212.0" y="424" text-anchor="middle" class="tick">0.2</text><text x="70" y="341.2" text-anchor="end" class="tick">0.2</text>
+<line x1="340.0" y1="78" x2="340.0" y2="402" class="grid"/><line x1="84" y1="272.4" x2="724" y2="272.4" class="grid"/><text x="340.0" y="424" text-anchor="middle" class="tick">0.4</text><text x="70" y="276.4" text-anchor="end" class="tick">0.4</text>
+<line x1="468.0" y1="78" x2="468.0" y2="402" class="grid"/><line x1="84" y1="207.6" x2="724" y2="207.6" class="grid"/><text x="468.0" y="424" text-anchor="middle" class="tick">0.6</text><text x="70" y="211.6" text-anchor="end" class="tick">0.6</text>
+<line x1="596.0" y1="78" x2="596.0" y2="402" class="grid"/><line x1="84" y1="142.8" x2="724" y2="142.8" class="grid"/><text x="596.0" y="424" text-anchor="middle" class="tick">0.8</text><text x="70" y="146.8" text-anchor="end" class="tick">0.8</text>
+<line x1="724.0" y1="78" x2="724.0" y2="402" class="grid"/><line x1="84" y1="78.0" x2="724" y2="78.0" class="grid"/><text x="724.0" y="424" text-anchor="middle" class="tick">1.0</text><text x="70" y="82.0" text-anchor="end" class="tick">1.0</text>
+  <rect class="frame" x="84" y="78" width="640" height="324"/>
+  <line class="perfect" x1="84" y1="402" x2="724" y2="78"/>
+  <polyline class="observed" points="427.7,78.0 488.5,78.0 549.3,78.0"/>
+  <circle cx="427.7" cy="78.0" r="8.0" class="point"><title>54% confidence · 100.0% accuracy · n=40</title></circle><text x="440.7" y="82.0" class="count">n=40</text>
+<circle cx="488.5" cy="78.0" r="8.0" class="point"><title>63% confidence · 100.0% accuracy · n=86</title></circle><text x="501.5" y="82.0" class="count">n=86</text>
+<circle cx="549.3" cy="78.0" r="6.0" class="point"><title>73% confidence · 100.0% accuracy · n=4</title></circle><text x="560.3" y="82.0" class="count">n=4</text>
+
+  <text x="404" y="454" text-anchor="middle" class="axis">Predicted confidence</text>
+  <text x="26" y="240" text-anchor="middle" transform="rotate(-90 26 240)" class="axis">Observed accuracy</text>
+
+  <line x1="514" y1="92" x2="538" y2="92" class="perfect"/>
+  <text x="546" y="96" class="legend">perfect calibration</text>
+  <circle cx="526" cy="116" r="4" class="point"/>
+  <text x="546" y="120" class="legend">observed bins</text>
+
+  <text x="84" y="480" class="note">Full-skill arm only. Abstentions carry no top prediction and are excluded from the bins.</text>
+</svg>
