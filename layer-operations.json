@@ -1,0 +1,18 @@
+[
+  {
+    "type": "lock",
+    "nodeIds": ["sidebar-group"],
+    "locked": true
+  },
+  {
+    "type": "visibility",
+    "nodeIds": ["sidebar-group"],
+    "visible": false
+  },
+  {
+    "type": "reorder",
+    "nodeId": "stat-cards",
+    "newIndex": 0,
+    "newParentId": "main-content"
+  }
+]

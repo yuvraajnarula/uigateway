@@ -1,0 +1,578 @@
+{
+  "schema_version": "1.0.0",
+  "handoff_id": "handoff_ba6490e2-54a9-4e97-92ed-c341ee5abd50",
+  "correlation_id": "corr_381ab367-eaff-46fd-9736-1646883b703f",
+  "design_md": "# Design MD: SaaS Dashboard Website\n\n## Tokens\n- color.primary: #0F172A\n- color.primary_foreground: #F8FAFC\n- color.secondary: #64748B\n- color.secondary_foreground: #F8FAFC\n- color.accent: #F97316\n- color.accent_foreground: #FFFFFF\n- color.background: #FFFFFF\n- color.foreground: #0F172A\n- color.muted: #F1F5F9\n- color.muted_foreground: #64748B\n- color.border: #E2E8F0\n- color.input: #E2E8F0\n- color.ring: #0F172A\n- color.destructive: #EF4444\n- color.destructive_foreground: #FFFFFF\n- radius.none: 0px\n- radius.sm: 4px\n- radius.md: 8px\n- radius.lg: 12px\n- radius.full: 9999px\n- font.sans: Inter, system-ui, sans-serif\n- font.mono: JetBrains Mono, monospace\n- space.xs: 4px\n- space.sm: 8px\n- space.md: 16px\n- space.lg: 24px\n- space.xl: 32px\n- space.2xl: 48px\n- shadow.sm: 0 1px 2px 0 rgb(0 0 0 / 0.05)\n- shadow.md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)\n- shadow.lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)\n- shadow.xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)\n- mode: light\n\n## Preferences\n- preferred_libraries: shadcn\n- reuse_order: local, installed, new\n- new_dependencies: allow\n- on_conflict: ask\n\n## Hard constraints\n- forbid_pattern: gradient\n- forbid_pattern: inline-style\n- forbid_pattern: arbitrary-tailwind\n- max_new_dependencies: 3\n\n## Soft constraints\n- preferred_library: shadcn\n",
+  "design_md_hash": "f9415bb95b243f647edcccf3fa4c2e5e969d5f4c478a4192e8f1f3e382b1c7a3",
+  "kb_version": "kb-2026.11.1",
+  "project_context": {
+    "profile": {
+      "mode": "greenfield",
+      "mode_confidence": 0.85,
+      "framework": {
+        "value": "vite-react",
+        "confidence": 0.9,
+        "provenance": {
+          "source": "package_json",
+          "evidence": "vite, react"
+        }
+      },
+      "styling": {
+        "value": [
+          "unknown"
+        ],
+        "confidence": 0.35,
+        "provenance": {
+          "source": "none",
+          "evidence": "unknown"
+        }
+      },
+      "libraries": {
+        "value": [],
+        "confidence": 0.9,
+        "provenance": {
+          "source": "none",
+          "evidence": "no UI library detected"
+        }
+      },
+      "local_components": {
+        "value": [],
+        "confidence": 0.8,
+        "provenance": {
+          "source": "none",
+          "evidence": "no component directories"
+        }
+      },
+      "skills": {
+        "value": [],
+        "confidence": 0.9,
+        "provenance": {
+          "source": "none",
+          "evidence": "no skill files"
+        }
+      },
+      "conflicts": [],
+      "scanned_at": "2026-11-25T09:42:49.065Z",
+      "hash": "19f0b31bfeed60226ce92ff4fcc4a5419cadd8fd851de173d9c3345435566472"
+    },
+    "policy": {
+      "reuse_order": [
+        "local",
+        "installed",
+        "new"
+      ],
+      "new_dependencies": "ask",
+      "on_conflict": "ask"
+    }
+  },
+  "wireframe": {
+    "root": {
+      "id": "page-root",
+      "kind": "page",
+      "label": "Handoff wireframe",
+      "children": [
+        {
+          "id": "header-nav",
+          "kind": "region",
+          "label": "navigation region",
+          "role": "navigation",
+          "children": [
+            {
+              "id": "header-nav-el-1",
+              "kind": "element",
+              "label": "nav-items"
+            }
+          ]
+        },
+        {
+          "id": "header-user",
+          "kind": "region",
+          "label": "overlay region",
+          "role": "overlay",
+          "children": [
+            {
+              "id": "header-user-el-1",
+              "kind": "element",
+              "label": "user-avatar"
+            },
+            {
+              "id": "header-user-el-2",
+              "kind": "element",
+              "label": "profile-link"
+            },
+            {
+              "id": "header-user-el-3",
+              "kind": "element",
+              "label": "settings-link"
+            },
+            {
+              "id": "header-user-el-4",
+              "kind": "element",
+              "label": "logout-btn"
+            }
+          ]
+        },
+        {
+          "id": "sidebar-nav",
+          "kind": "region",
+          "label": "navigation region",
+          "role": "navigation",
+          "children": [
+            {
+              "id": "sidebar-nav-el-1",
+              "kind": "element",
+              "label": "nav-sections"
+            },
+            {
+              "id": "sidebar-nav-el-2",
+              "kind": "element",
+              "label": "nav-items"
+            },
+            {
+              "id": "sidebar-nav-el-3",
+              "kind": "element",
+              "label": "collapsible-groups"
+            }
+          ]
+        },
+        {
+          "id": "page-title",
+          "kind": "region",
+          "label": "content region",
+          "role": "content",
+          "children": [
+            {
+              "id": "page-title-el-1",
+              "kind": "element",
+              "label": "title"
+            },
+            {
+              "id": "page-title-el-2",
+              "kind": "element",
+              "label": "description"
+            }
+          ]
+        },
+        {
+          "id": "page-actions",
+          "kind": "region",
+          "label": "action region",
+          "role": "action",
+          "children": [
+            {
+              "id": "page-actions-el-1",
+              "kind": "element",
+              "label": "create-btn"
+            },
+            {
+              "id": "page-actions-el-2",
+              "kind": "element",
+              "label": "export-btn"
+            }
+          ]
+        },
+        {
+          "id": "stats-grid",
+          "kind": "region",
+          "label": "data_display region",
+          "role": "data_display",
+          "children": [
+            {
+              "id": "stats-grid-el-1",
+              "kind": "element",
+              "label": "revenue-card"
+            },
+            {
+              "id": "stats-grid-el-2",
+              "kind": "element",
+              "label": "users-card"
+            },
+            {
+              "id": "stats-grid-el-3",
+              "kind": "element",
+              "label": "conversions-card"
+            },
+            {
+              "id": "stats-grid-el-4",
+              "kind": "element",
+              "label": "growth-card"
+            }
+          ]
+        },
+        {
+          "id": "revenue-chart",
+          "kind": "region",
+          "label": "data_display region",
+          "role": "data_display",
+          "children": [
+            {
+              "id": "revenue-chart-el-1",
+              "kind": "element",
+              "label": "chart-area"
+            },
+            {
+              "id": "revenue-chart-el-2",
+              "kind": "element",
+              "label": "tooltip"
+            },
+            {
+              "id": "revenue-chart-el-3",
+              "kind": "element",
+              "label": "legend"
+            }
+          ]
+        },
+        {
+          "id": "users-chart",
+          "kind": "region",
+          "label": "data_display region",
+          "role": "data_display",
+          "children": [
+            {
+              "id": "users-chart-el-1",
+              "kind": "element",
+              "label": "chart-bars"
+            },
+            {
+              "id": "users-chart-el-2",
+              "kind": "element",
+              "label": "tooltip"
+            },
+            {
+              "id": "users-chart-el-3",
+              "kind": "element",
+              "label": "x-axis"
+            },
+            {
+              "id": "users-chart-el-4",
+              "kind": "element",
+              "label": "y-axis"
+            }
+          ]
+        },
+        {
+          "id": "recent-orders-table",
+          "kind": "region",
+          "label": "data_display region",
+          "role": "data_display",
+          "children": [
+            {
+              "id": "recent-orders-table-el-1",
+              "kind": "element",
+              "label": "table-headers"
+            },
+            {
+              "id": "recent-orders-table-el-2",
+              "kind": "element",
+              "label": "table-rows"
+            },
+            {
+              "id": "recent-orders-table-el-3",
+              "kind": "element",
+              "label": "pagination"
+            },
+            {
+              "id": "recent-orders-table-el-4",
+              "kind": "element",
+              "label": "sort-controls"
+            }
+          ]
+        }
+      ]
+    },
+    "notes": []
+  },
+  "intents": [
+    {
+      "id": "header-nav",
+      "intent_type": "navigation",
+      "description": "Main navigation menu in header",
+      "wireframe_node_id": "header-nav",
+      "elements": [
+        "nav-items"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "medium",
+        "interaction": "navigation",
+        "required": true
+      }
+    },
+    {
+      "id": "header-user-menu",
+      "intent_type": "overlay",
+      "description": "User dropdown menu with profile, settings, logout",
+      "wireframe_node_id": "header-user",
+      "elements": [
+        "user-avatar",
+        "profile-link",
+        "settings-link",
+        "logout-btn"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "small",
+        "interaction": "click",
+        "required": true
+      }
+    },
+    {
+      "id": "sidebar-nav",
+      "intent_type": "navigation",
+      "description": "Sidebar navigation with collapsible sections",
+      "wireframe_node_id": "sidebar-nav",
+      "elements": [
+        "nav-sections",
+        "nav-items",
+        "collapsible-groups"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "large",
+        "interaction": "navigation",
+        "required": true
+      }
+    },
+    {
+      "id": "page-title",
+      "intent_type": "content",
+      "description": "Page title and description",
+      "wireframe_node_id": "page-title",
+      "elements": [
+        "title",
+        "description"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "small",
+        "interaction": "none",
+        "required": true
+      }
+    },
+    {
+      "id": "page-actions",
+      "intent_type": "action",
+      "description": "Primary action buttons for the page",
+      "wireframe_node_id": "page-actions",
+      "elements": [
+        "create-btn",
+        "export-btn"
+      ],
+      "attributes": {
+        "blocking": true,
+        "content_size": "small",
+        "interaction": "click",
+        "required": true
+      }
+    },
+    {
+      "id": "stat-cards",
+      "intent_type": "data_display",
+      "description": "Four statistic cards showing key metrics",
+      "wireframe_node_id": "stats-grid",
+      "elements": [
+        "revenue-card",
+        "users-card",
+        "conversions-card",
+        "growth-card"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "medium",
+        "interaction": "none",
+        "required": true
+      }
+    },
+    {
+      "id": "revenue-chart",
+      "intent_type": "data_display",
+      "description": "Revenue over time line chart",
+      "wireframe_node_id": "revenue-chart",
+      "elements": [
+        "chart-area",
+        "tooltip",
+        "legend"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "large",
+        "interaction": "none",
+        "required": true
+      }
+    },
+    {
+      "id": "users-chart",
+      "intent_type": "data_display",
+      "description": "User growth bar chart",
+      "wireframe_node_id": "users-chart",
+      "elements": [
+        "chart-bars",
+        "tooltip",
+        "x-axis",
+        "y-axis"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "large",
+        "interaction": "none",
+        "required": true
+      }
+    },
+    {
+      "id": "orders-table",
+      "intent_type": "data_display",
+      "description": "Recent orders data table with sorting and pagination",
+      "wireframe_node_id": "recent-orders-table",
+      "elements": [
+        "table-headers",
+        "table-rows",
+        "pagination",
+        "sort-controls"
+      ],
+      "attributes": {
+        "blocking": false,
+        "content_size": "large",
+        "interaction": "complex",
+        "required": true
+      }
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "type": "all_intents_mapped"
+    },
+    {
+      "type": "scaffolds_compile"
+    }
+  ],
+  "strict": false,
+  "metadata": {
+    "layers": [
+      {
+        "type": "group",
+        "nodeIds": [
+          "header-logo",
+          "header-nav",
+          "header-user"
+        ],
+        "groupId": "header-group",
+        "parentId": "page-root"
+      },
+      {
+        "type": "group",
+        "nodeIds": [
+          "sidebar-brand",
+          "sidebar-nav",
+          "sidebar-footer"
+        ],
+        "groupId": "sidebar-group",
+        "parentId": "page-root"
+      },
+      {
+        "type": "group",
+        "nodeIds": [
+          "stat-card-1",
+          "stat-card-2",
+          "stat-card-3",
+          "stat-card-4"
+        ],
+        "groupId": "stats-cards-group",
+        "parentId": "stats-grid"
+      },
+      {
+        "type": "group",
+        "nodeIds": [
+          "revenue-chart",
+          "users-chart"
+        ],
+        "groupId": "charts-group",
+        "parentId": "charts-section"
+      },
+      {
+        "type": "lock",
+        "nodeIds": [
+          "header-group"
+        ],
+        "locked": true
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "header-logo",
+        "componentRef": "shadcn/avatar",
+        "instanceId": "logo-avatar"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "header-nav",
+        "componentRef": "shadcn/navigation-menu",
+        "instanceId": "main-nav"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "header-user",
+        "componentRef": "shadcn/dropdown-menu",
+        "instanceId": "user-menu"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "sidebar-brand",
+        "componentRef": "shadcn/avatar",
+        "instanceId": "sidebar-brand-avatar"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "sidebar-nav",
+        "componentRef": "shadcn/sidebar",
+        "instanceId": "sidebar-nav"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "page-actions",
+        "componentRef": "shadcn/button",
+        "instanceId": "page-actions-btn"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "stat-card-1",
+        "componentRef": "shadcn/card",
+        "instanceId": "stat-card-1"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "stat-card-2",
+        "componentRef": "shadcn/card",
+        "instanceId": "stat-card-2"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "stat-card-3",
+        "componentRef": "shadcn/card",
+        "instanceId": "stat-card-3"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "stat-card-4",
+        "componentRef": "shadcn/card",
+        "instanceId": "stat-card-4"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "revenue-chart",
+        "componentRef": "shadcn/chart",
+        "instanceId": "revenue-chart"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "users-chart",
+        "componentRef": "shadcn/chart",
+        "instanceId": "users-chart"
+      },
+      {
+        "type": "setComponentRef",
+        "nodeId": "recent-orders-table",
+        "componentRef": "shadcn/data-table",
+        "instanceId": "orders-table"
+      }
+    ]
+  }
+}
