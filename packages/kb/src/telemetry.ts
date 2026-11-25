@@ -37,7 +37,7 @@ export async function scanProjectTelemetry(
   const importPaths = new Map<string, string>();
 
   // Build import path map from KB
-  for (const entry of kb.allEntries()) {
+  for (const entry of kb.query()) {
     for (const spec of entry.imports) {
       for (const name of spec.names) {
         importPaths.set(`${spec.module}/${name}`, entry.component_id);
