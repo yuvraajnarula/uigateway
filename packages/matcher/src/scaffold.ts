@@ -6,6 +6,8 @@ import {
   type ImportSpec,
   type Intent,
   type Mapping,
+  type LayerTree,
+  type ComponentInstance,
 } from "@uigw/protocol";
 
 export interface DerivedProps {
@@ -66,12 +68,15 @@ export function deriveProps(entry: ComponentEntry, intent: Intent, design: Compi
 /**
  * Code writes the scaffold: imports, props, variants, composition and coverage
  * markers all come from the KB entry, never from model output.
+ * Optional layerTree and componentInstances enable Figma-like layer composition.
  */
 export function buildScaffold(input: {
   intent: Intent;
   entry: ComponentEntry;
   props: Mapping["props"];
   variants: Record<string, string>;
+  layerTree?: LayerTree;
+  componentInstances?: ComponentInstance[];
 }): ScaffoldBuild {
   const { intent, entry } = input;
   const elements = intent.elements ?? [];

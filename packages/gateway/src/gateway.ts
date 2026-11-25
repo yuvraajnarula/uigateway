@@ -4,6 +4,7 @@ import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/
 import { matchIntent, toAlternatives, type MatchResult, type SelectionModel } from "@uigw/matcher";
 import { compileScaffolds, verifyScaffold, withCompilation, type RenderAxeOptions } from "@uigw/verifier";
 import { KnowledgeBase } from "@uigw/kb";
+import { processLayers, type LayerOperation, type LayerProcessingResult, type LayerTree, type ComponentInstance } from "./layers";
 import {
   GatewayError,
   HandoffSchema,
@@ -336,6 +337,15 @@ export class Gateway {
       return this.failWithLease(handoff, profile, profileConflicts, resolved.mode, error);
     }
 
+    // Process layers (Figma-like layer operations)
+    let layerResult: LayerProcessingResult | undefined;
+    const layerOperations = (handoff.metadata?.layers as LayerOperation[]) ?? [];
+    if (layerOperations.length > 0) {
+      layerResult = await processLayers(handoff.wireframe, layerOperations, kb);
+      // Use the enriched wireframe for downstream processing
+      handoff.wireframe = layerResult.wireframe;
+    }
+
     if (profile) {
       const missing = profileNeedsInput(profile);
       if (missing.length > 0) {
@@ -385,6 +395,7 @@ export class Gateway {
         policy,
         ...(profile ? { profile } : {}),
         ...(profileConflicts.length > 0 ? { profileConflicts } : {}),
+        ...(layerResult ? { layerTree: layerResult.layerTree, componentInstances: layerResult.componentInstances } : {}),
       });
       for (const dependency of dependencies) dependencyChanges.set(dependency.package, dependency);
       outcomes.push({ intentId: intent.id, kind });
@@ -458,8 +469,10 @@ export class Gateway {
     policy: Policy;
     profile?: ProjectProfile;
     profileConflicts?: ProfileConflict[];
+    layerTree?: import("./layers").LayerTree;
+    componentInstances?: import("./layers").ComponentInstance[];
   }): Promise<{ result: IntentResult; kind: IntentOutcomeKind; dependencies: DependencyChange[] }> {
-    const { intent, design, kb, policy, profile } = input;
+    const { intent, design, kb, policy, profile, layerTree, componentInstances } = input;
     const excluded: string[] = [];
     let lastFailures: string[] = [];
     let dependencies: DependencyChange[] = [];
@@ -479,6 +492,8 @@ export class Gateway {
         ...(excluded.length > 0 ? { exclude: excluded } : {}),
         ...(lastFailures.length > 0 ? { feedback: lastFailures } : {}),
         ...(this.bundleSizeScoring ? { bundleSizeScoring: this.bundleSizeScoring } : {}),
+        ...(layerTree ? { layerTree } : {}),
+        ...(componentInstances ? { componentInstances } : {}),
       });
 
       dependencies = match.dependency_changes;

@@ -9,6 +9,9 @@ import type {
   ProjectProfile,
   Source,
   VerificationCheck,
+  LayerTree,
+  LayerNode,
+  ComponentInstance,
 } from "@uigw/protocol";
 import type { LibraryAdapter } from "@uigw/adapters";
 import { buildScaffold, deriveProps } from "./scaffold";
@@ -40,6 +43,10 @@ export interface MatchOptions {
   feedback?: string[];
   /** Enable bundle-size scoring in ranking (Phase 8). */
   bundleSizeScoring?: boolean;
+  /** Layer tree from Figma-like layer processing. */
+  layerTree?: LayerTree;
+  /** Resolved component instances from layer processing. */
+  componentInstances?: ComponentInstance[];
 }
 
 export interface MatchSignals {
@@ -190,6 +197,8 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
     entry: candidate.entry,
     props: derived.props,
     variants: derived.variants,
+    ...(options.layerTree ? { layerTree: options.layerTree } : {}),
+    ...(options.componentInstances ? { componentInstances: options.componentInstances } : {}),
   });
 
   const mapping: Mapping = {
