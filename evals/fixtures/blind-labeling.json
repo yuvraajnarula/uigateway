@@ -18,7 +18,8 @@
     "tags": [
       "input",
       "form"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-88",
@@ -39,7 +40,8 @@
     "tags": [
       "alert",
       "feedback"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "test-39",
@@ -61,7 +63,8 @@
     "tags": [
       "badge",
       "feedback"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-94",
@@ -83,7 +86,8 @@
     "tags": [
       "card",
       "content"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-04",
@@ -103,7 +107,8 @@
     "tags": [
       "data",
       "table"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "test-36",
@@ -125,7 +130,8 @@
     "tags": [
       "chip",
       "feedback"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-52",
@@ -145,7 +151,8 @@
     "tags": [
       "card",
       "content"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-58",
@@ -165,7 +172,8 @@
     "tags": [
       "badge",
       "feedback"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "test-26",
@@ -186,7 +194,8 @@
     "tags": [
       "button",
       "action"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-84",
@@ -207,7 +216,8 @@
     "tags": [
       "card",
       "content"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "test-20",
@@ -227,7 +237,8 @@
     "tags": [
       "label",
       "form"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-49",
@@ -247,7 +258,8 @@
     "tags": [
       "card",
       "content"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-43",
@@ -267,7 +279,8 @@
     "tags": [
       "tabs",
       "navigation"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-09",
@@ -287,7 +300,8 @@
     "tags": [
       "content",
       "card"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-50",
@@ -307,7 +321,8 @@
     "tags": [
       "card",
       "content"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-66",
@@ -327,7 +342,8 @@
     "tags": [
       "progress",
       "feedback"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-38",
@@ -347,7 +363,8 @@
     "tags": [
       "alert",
       "feedback"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-76",
@@ -367,7 +384,8 @@
     "tags": [
       "separator",
       "layout"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-100",
@@ -389,7 +407,8 @@
     "tags": [
       "status-card",
       "content"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-80",
@@ -409,7 +428,8 @@
     "tags": [
       "label",
       "form"
-    ]
+    ],
+    "blind": true
   },
   {
     "item_id": "dev-22",
@@ -429,6 +449,7 @@
     "tags": [
       "button",
       "action"
-    ]
+    ],
+    "blind": true
   }
 ]

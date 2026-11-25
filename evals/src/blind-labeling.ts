@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 
@@ -64,12 +64,33 @@ export async function blindLabelCommand(
   const inputPath = options.inputFile ?? join(fixturesDir, "blind-labeling.json");
   if (!existsSync(inputPath)) throw new Error(`blind labeling file not found: ${inputPath}`);
 
-  const raw = JSON.parse(readFileSync(inputPath, "utf8")) as {
-    items: BlindLabelItem[];
-    design_md: string;
-  };
+  const raw = JSON.parse(readFileSync(inputPath, "utf8"));
+  let items: BlindLabelItem[];
+  let designMd: string;
 
-  let items = raw.items;
+  if (Array.isArray(raw)) {
+    // Format from create-blind-subset: just an array of items
+    items = raw;
+    // Load design_md from golden set
+    const golden = JSON.parse(readFileSync(join(fixturesDir, "golden-set.json"), "utf8")) as { design_md_file: string };
+    designMd = readFileSync(join(fixturesDir, golden.design_md_file), "utf8");
+  } else {
+    // Format with design_md at top level
+    items = raw.items;
+    designMd = raw.design_md;
+  }
+
+  // Transform items from nested intent format to flat BlindLabelItem format
+  items = items.map((item: { item_id: string; intent?: { id: string; intent_type: string; description: string; elements: string[]; attributes?: Record<string, unknown> }; blind?: boolean }) => ({
+    item_id: item.item_id,
+    intent_id: item.intent?.id ?? item.item_id,
+    intent_type: item.intent?.intent_type ?? "",
+    description: item.intent?.description ?? "",
+    elements: item.intent?.elements ?? [],
+    design_summary: "", // will be filled from designMd
+    blind: item.blind ?? false,
+  }));
+
   if (options.blindOnly) {
     items = items.filter((item) => item.blind === true);
   }
@@ -92,7 +113,7 @@ export async function blindLabelCommand(
   };
   writeFileSync(sessionPath, JSON.stringify(session, null, 2));
 
-  const designSummary = formatDesignSummary(raw.design_md);
+  const designSummary = formatDesignSummary(designMd);
 
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const ask = (question: string): Promise<string> =>
@@ -202,18 +223,27 @@ export function mergeBlindLabels(
   agreement: { kappa: number; percentAgreement: number; nAnnotators: number; nItems: number };
   items: Array<{ item_id: string; labels: Map<string, string>; consensus: string | null }>;
 } {
-  const files = existsSync(labelsDir)
-    ? readFileSync(labelsDir, "utf8").split("\n").filter(Boolean).map((f) => f.trim())
-    : [];
+  // Recursively find all .jsonl files in the directory
+  function findJsonlFiles(dir: string): string[] {
+    const files: string[] = [];
+    const entries = readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        files.push(...findJsonlFiles(fullPath));
+      } else if (entry.name.endsWith(".jsonl")) {
+        files.push(fullPath);
+      }
+    }
+    return files;
+  }
 
-  // Actually read all .jsonl files in the directory
-  const fs = require("node:fs");
-  const labelFiles = fs.readdirSync(labelsDir).filter((f: string) => f.endsWith(".jsonl"));
+  const labelFiles = findJsonlFiles(labelsDir);
 
   const itemLabels = new Map<string, Map<string, string>>(); // item_id -> (annotator -> label)
 
   for (const file of labelFiles) {
-    const content = fs.readFileSync(join(labelsDir, file), "utf8");
+    const content = readFileSync(file, "utf8");
     for (const line of content.split("\n").filter(Boolean)) {
       const record = JSON.parse(line) as BlindLabelRecord;
       if (!itemLabels.has(record.item_id)) itemLabels.set(record.item_id, new Map());
@@ -342,7 +372,7 @@ export function mergeBlindLabels(
     })),
   };
   mkdirSync(dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, JSON.stringify(consensusOutput, null, 2));
+  writeFileSync(outputPath, JSON.stringify(consensusOutput, null, 2));
 
   return {
     consensus,

@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-11-25T12:30:36.336Z",
+  "n_annotators": 2,
+  "n_items": 21,
+  "kappa": 0.8571428571428571,
+  "percent_agreement": 0.8571428571428571,
+  "consensus": [
+    {
+      "item_id": "dev-85",
+      "label": "shadcn/input",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-88",
+      "label": "shadcn/alert",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "test-39",
+      "label": "shadcn/badge",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-94",
+      "label": "shadcn/card",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-04",
+      "label": "shadcn/table",
+      "agreement": 0.5,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "test-36",
+      "label": "shadcn/badge",
+      "agreement": 0.5,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-52",
+      "label": "shadcn/card",
+      "agreement": 0.5,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-58",
+      "label": "shadcn/badge",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "test-26",
+      "label": "shadcn/button",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-84",
+      "label": "shadcn/card",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "test-20",
+      "label": "shadcn/label",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-49",
+      "label": "shadcn/card",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-43",
+      "label": "shadcn/tabs",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-09",
+      "label": "shadcn/card",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-50",
+      "label": "shadcn/card",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-66",
+      "label": "shadcn/progress",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-38",
+      "label": "shadcn/alert",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-76",
+      "label": "shadcn/separator",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-100",
+      "label": "shadcn/card",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-80",
+      "label": "shadcn/label",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "item_id": "dev-22",
+      "label": "shadcn/button",
+      "agreement": 1,
+      "annotators": [
+        "alice",
+        "bob"
+      ]
+    }
+  ]
+}
