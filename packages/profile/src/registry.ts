@@ -26,7 +26,7 @@ export const KNOWN_LIBRARIES: LibraryDefinition[] = [
   },
   { id: "mui", packages: ["@mui/material"], styling: "css-in-js", adapter: "mui" },
   { id: "chakra", packages: ["@chakra-ui/react"], styling: "css-in-js", adapter: "chakra" },
-  { id: "mantine", packages: ["@mantine/core"], styling: "css-in-js", adapter: null },
+  { id: "mantine", packages: ["@mantine/core"], styling: "css-in-js", adapter: "mantine" },
   { id: "antd", packages: ["antd"], styling: "css-in-js", adapter: null },
   { id: "radix", packages: ["@radix-ui/react-dialog"], styling: "plain-css", adapter: null },
   { id: "daisyui", packages: ["daisyui"], styling: "tailwind", adapter: null },
