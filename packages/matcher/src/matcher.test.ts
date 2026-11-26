@@ -186,4 +186,33 @@ describe("matcher", () => {
     });
     expect(result.status).toBe("selected");
   });
+
+  it("warns when a preferred component id is not in the pinned KB", async () => {
+    const result = await matchIntent({
+      intent: intent("submit-order", { preferred_components: ["shadcn/teleporter"] }),
+      kb,
+      design,
+      policy: allowPolicy,
+      adapters,
+      profile,
+    });
+    expect(result.status).toBe("selected");
+    expect(result.mapping?.component_id).toBe("shadcn/button");
+    expect(result.warnings?.[0]?.code).toBe("PREFERRED_COMPONENT_NOT_RETRIEVED");
+    expect(result.warnings?.[0]?.reason).toContain("not in the pinned knowledge base");
+    expect(result.warnings?.[0]?.suggested_fix).toContain("describe_kb");
+  });
+
+  it("does not warn when the preferred component is selected", async () => {
+    const result = await matchIntent({
+      intent: intent("submit-order", { preferred_components: ["shadcn/button"] }),
+      kb,
+      design,
+      policy: allowPolicy,
+      adapters,
+      profile,
+    });
+    expect(result.status).toBe("selected");
+    expect(result.warnings).toBeUndefined();
+  });
 });

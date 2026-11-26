@@ -12,6 +12,7 @@ import type {
   LayerTree,
   LayerNode,
   ComponentInstance,
+  WarningPayload,
 } from "@uigw/protocol";
 import type { LibraryAdapter } from "@uigw/adapters";
 import { buildScaffold, deriveProps } from "./scaffold";
@@ -72,6 +73,8 @@ export interface MatchResult {
   suggested_filename?: string;
   /** Component name for the scaffold. */
   component_name?: string;
+  /** Typed, non-fatal contract warnings (for example a missed preference). */
+  warnings?: WarningPayload[];
 }
 
 export function toAlternatives(
@@ -117,6 +120,7 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
   };
 
   if (ranked.length === 0) {
+    const warning = preferredComponentWarning(intent, kb, ranked, undefined, options.exclude);
     return {
       status: "unmapped",
       candidates: [],
@@ -126,6 +130,7 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
         `no vetted "${intent.intent_type}" component is available under the current policy (` +
           `new_dependencies=${policy.new_dependencies}, reuse_order=${policy.reuse_order.join(">")})`,
       ],
+      ...(warning ? { warnings: [warning] } : {}),
     };
   }
 
@@ -145,6 +150,14 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
   );
   signals.sample_agreement = selected.agreement;
 
+  const noSelectionWarning = preferredComponentWarning(
+    intent,
+    kb,
+    ranked,
+    undefined,
+    options.exclude,
+  );
+
   if (!selected.component_id) {
     return {
       status: "ambiguous",
@@ -153,6 +166,7 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
       dependency_changes: [],
       missing_information: [],
       notes: selected.notes ?? "selection abstained",
+      ...(noSelectionWarning ? { warnings: [noSelectionWarning] } : {}),
     };
   }
 
@@ -165,8 +179,17 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
       dependency_changes: [],
       missing_information: [],
       notes: `selector returned "${selected.component_id}", which is not a vetted candidate`,
+      ...(noSelectionWarning ? { warnings: [noSelectionWarning] } : {}),
     };
   }
+
+  const preferenceWarning = preferredComponentWarning(
+    intent,
+    kb,
+    ranked,
+    candidate.entry.component_id,
+    options.exclude,
+  );
 
   const adapter = options.adapters.find(
     (entry) => entry.capabilities.library === candidate.entry.library,
@@ -192,6 +215,7 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
       dependency_changes: [dependency],
       missing_information: [`approval required to add dependency "${dependency.package}"`],
       ...(selected.notes ? { notes: selected.notes } : {}),
+      ...(preferenceWarning ? { warnings: [preferenceWarning] } : {}),
     };
   }
 
@@ -240,8 +264,68 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
     dependency_changes: dependency ? [dependency] : [],
     missing_information: [],
     ...(selected.notes ? { notes: selected.notes } : {}),
+    ...(preferenceWarning ? { warnings: [preferenceWarning] } : {}),
     suggested_filename: scaffold.suggested_filename,
     component_name: scaffold.component_name,
+  };
+}
+
+function preferredComponentWarning(
+  intent: Intent,
+  kb: KnowledgeBase,
+  ranked: RankedCandidate[],
+  selectedId: string | undefined,
+  excluded: string[] | undefined,
+): WarningPayload | undefined {
+  const preferred = (intent.preferred_components ?? []).filter((id) => id !== selectedId);
+  if (preferred.length === 0) {
+    return undefined;
+  }
+
+  const checks = preferred.map((id) => {
+    const entry = kb.get(id);
+    if (!entry) return { id, state: "not_in_pinned_kb" };
+    if (!entry.intent_types.includes(intent.intent_type)) {
+      return { id, state: "intent_type_mismatch", intent_types: entry.intent_types };
+    }
+    if (excluded?.includes(id)) {
+      return { id, state: "excluded_after_verification" };
+    }
+    const candidate = ranked.find((item) => item.entry.component_id === id);
+    if (!candidate) {
+      return { id, state: "filtered_by_policy_or_score", library: entry.library };
+    }
+    return { id, state: "retrieved_but_ranked_below_selection", score: candidate.score };
+  });
+  const first = checks[0]!;
+  const selectedText = selectedId ? `mapped to "${selectedId}" instead` : "not mapped";
+
+  const reasons: Record<string, string> = {
+    not_in_pinned_kb: `"${first.id}" is not in the pinned knowledge base (${kb.version}).`,
+    intent_type_mismatch: `"${first.id}" is in the KB but is not declared for intent type "${intent.intent_type}"; it supports ${(first.intent_types ?? []).join(", ")}.`,
+    excluded_after_verification: `"${first.id}" was retrieved but excluded after scaffold verification failed for this intent.`,
+    filtered_by_policy_or_score: `"${first.id}" exists in the KB but was filtered out by policy, hard constraints or the minimum retrieval score.`,
+    retrieved_but_ranked_below_selection: `"${first.id}" was retrieved but ranked below the selected component.`,
+  };
+  const fixes: Record<string, string> = {
+    not_in_pinned_kb: `Call describe_kb and use a component id from the returned KB, or add "${first.id}" to the KB/project.`,
+    intent_type_mismatch: `Choose a preferred component whose intent_types include "${intent.intent_type}", or change the intent type.`,
+    excluded_after_verification: `Read the verifier failures for "${first.id}"; fix the scaffold contract or choose another preferred id.`,
+    filtered_by_policy_or_score: `Relax the policy/Design MD constraint that filtered "${first.id}", or use one of the retrieved candidates.`,
+    retrieved_but_ranked_below_selection: `Select "${first.id}" from the candidates, or remove the preference so the ranking is not overridden silently.`,
+  };
+
+  return {
+    code: "PREFERRED_COMPONENT_NOT_RETRIEVED",
+    intent_id: intent.id,
+    message: `Preferred component ${preferred.map((id) => `"${id}"`).join(", ")} was not used; the intent was ${selectedText}.`,
+    reason: reasons[first.state] ?? "The preferred component was not retrieved.",
+    suggested_fix: fixes[first.state] ?? "Use a component id returned by describe_kb.",
+    details: {
+      preferred_components: preferred,
+      selected_component_id: selectedId ?? null,
+      checks,
+    },
   };
 }
 
