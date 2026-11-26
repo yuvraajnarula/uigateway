@@ -25,6 +25,7 @@ interface BuildResult {
   ok: boolean;
   handoff: Handoff;
   validation: { ok: boolean; errors: string[] };
+  composition_plan: { regions: Array<{ intent_ids: string[] }> } | null;
 }
 
 interface ValidateResult {
@@ -58,9 +59,31 @@ describe("agent tool layer", () => {
         "build_handoff",
         "validate_handoff",
         "submit_handoff",
+        "verify_page",
         "get_handoff",
       ]),
     );
+  });
+
+  it("verifies a page read-only and reports broken anchors", async () => {
+    const good = (await callTool(
+      "verify_page",
+      {
+        code: `export default function Page() { return (<main><a href="#orders">Orders</a><section id="orders"><h2>Orders</h2></section></main>); }`,
+      },
+      options(),
+    )) as { ok: boolean; passed: boolean };
+    expect(good.ok).toBe(true);
+    expect(good.passed).toBe(true);
+
+    const bad = (await callTool(
+      "verify_page",
+      { code: `export default function Page() { return (<main><a href="#missing">Missing</a></main>); }` },
+      options(),
+    )) as { ok: boolean; passed: boolean; issues: Array<{ code: string }> };
+    expect(bad.ok).toBe(true);
+    expect(bad.passed).toBe(false);
+    expect(bad.issues.map((issue) => issue.code)).toContain("BROKEN_ANCHOR");
   });
 
   it("computes the same hash as the protocol helper", async () => {
@@ -96,6 +119,7 @@ describe("agent tool layer", () => {
     expect(result.handoff.wireframe.root.children?.length).toBe(SAMPLE_INTENTS.length);
     expect(result.handoff.kb_version).toBe(tools.kbVersion);
     expect(result.handoff.acceptance_criteria).toEqual([{ type: "all_intents_mapped" }]);
+    expect(result.composition_plan?.regions).toHaveLength(SAMPLE_INTENTS.length);
     expect(result.validation.ok, result.validation.errors.join("; ")).toBe(true);
   });
 

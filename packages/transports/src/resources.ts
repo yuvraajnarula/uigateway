@@ -35,6 +35,18 @@ export const RESOURCES: ResourceDefinition[] = [
     mimeType: "text/markdown",
   },
   {
+    uri: "ui-gateway://reference/patterns",
+    name: "Full-page patterns",
+    description: "Page plan fields, dashboard pattern, required states and page checks.",
+    mimeType: "text/markdown",
+  },
+  {
+    uri: "ui-gateway://reference/composition",
+    name: "Version-sensitive composition APIs",
+    description: "MUI, Chakra, shadcn/Radix and Mantine APIs that change across majors, plus token projection.",
+    mimeType: "text/markdown",
+  },
+  {
     uri: "ui-gateway://reference/tools",
     name: "Tool workflow and MCP setup",
     description: "Tool order, inputs, resources and how to launch the MCP server.",
@@ -61,6 +73,8 @@ const FILE_BY_URI: Record<string, string> = {
   "ui-gateway://reference/handoff": "references/handoff.md",
   "ui-gateway://reference/outcomes": "references/outcomes.md",
   "ui-gateway://reference/errors": "references/errors.md",
+  "ui-gateway://reference/patterns": "references/patterns.md",
+  "ui-gateway://reference/composition": "references/composition-apis.md",
   "ui-gateway://reference/tools": "references/tools.md",
   "ui-gateway://example/design-md": "examples/design-md.md",
   "ui-gateway://example/handoff": "examples/handoff.json",

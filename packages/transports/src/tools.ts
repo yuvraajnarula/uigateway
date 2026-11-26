@@ -8,7 +8,8 @@ import {
 import type { KnowledgeBase } from "@uigw/kb";
 import { buildHandoff, type HandoffInput } from "@uigw/orchestrator";
 import { detectProject, profileNeedsInput } from "@uigw/profile";
-import { hashDesignMd } from "@uigw/protocol";
+import { PagePlanSchema, hashDesignMd } from "@uigw/protocol";
+import { verifyPage } from "@uigw/verifier";
 
 export interface ToolOptions {
   gateway: Gateway;
@@ -96,6 +97,59 @@ const ACCEPTANCE_SCHEMA = {
   required: ["type"],
 };
 
+const PAGE_PLAN_SCHEMA = {
+  type: "object",
+  description:
+    "Optional page contract. build_handoff derives one from intents when omitted; page scaffold mode requires it.",
+  properties: {
+    primary_task: { type: "string", description: "The one task the page must support first." },
+    regions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "Anchor id for the region." },
+          label: { type: "string" },
+          intent_ids: { type: "array", items: { type: "string" }, minItems: 1 },
+          required: { type: "boolean" },
+        },
+        required: ["intent_ids"],
+      },
+      minItems: 1,
+    },
+    nav_targets: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          label: { type: "string" },
+          target: { type: "string", description: "Anchor such as #region-main." },
+          intent_id: { type: "string" },
+        },
+        required: ["label", "target"],
+      },
+    },
+    responsive: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          region_id: { type: "string" },
+          breakpoint: { type: "string", enum: ["sm", "md", "lg", "xl"] },
+          strategy: { type: "string", enum: ["stack", "cards", "scroll", "collapse", "hide", "reflow"] },
+          detail: { type: "string" },
+        },
+        required: ["strategy", "detail"],
+      },
+    },
+    required_states: {
+      type: "array",
+      items: { type: "string", enum: ["loading", "empty", "error", "success", "disabled"] },
+    },
+  },
+  required: ["primary_task", "regions"],
+};
+
 const PROJECT_SCHEMA = {
   type: "object",
   description:
@@ -143,6 +197,12 @@ const HANDOFF_SCHEMA = {
     intents: { type: "array", items: INTENT_SCHEMA, minItems: 1, maxItems: 50 },
     acceptance_criteria: { type: "array", items: ACCEPTANCE_SCHEMA, minItems: 1 },
     strict: { type: "boolean", description: "Fail the whole handoff if any intent fails." },
+    scaffold_mode: {
+      type: "string",
+      enum: ["component", "page"],
+      description: '"component" (default) maps intents separately; "page" also returns a composed page shell.',
+    },
+    page_plan: PAGE_PLAN_SCHEMA,
     metadata: { type: "object" },
   },
   required: [
@@ -249,6 +309,13 @@ export const TOOLS: ToolDefinition[] = [
           description: "Defaults to all_intents_mapped. Add scaffolds_compile only when needed.",
         },
         strict: { type: "boolean" },
+        scaffold_mode: {
+          type: "string",
+          enum: ["component", "page"],
+          description:
+            'Defaults to "component". Use "page" to receive a composed page shell in submit results.',
+        },
+        page_plan: PAGE_PLAN_SCHEMA,
         metadata: { type: "object" },
         kb_version: { type: "string", description: "From describe_kb." },
         handoff_id: { type: "string" },
@@ -292,6 +359,30 @@ export const TOOLS: ToolDefinition[] = [
       idempotentHint: true,
       openWorldHint: false,
     },
+  },
+  {
+    name: "verify_page",
+    description:
+      "Read-only page check: syntax, broken or dead anchors, missing page_plan region ids, duplicate ids, unused imports, missing img alt, unlabeled links/buttons and the main landmark. Returns issues with messages; it never writes or renders.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        code: { type: "string", description: "Page TSX source." },
+        filename: { type: "string" },
+        files: {
+          type: "array",
+          description: "Optional related files to resolve ids and imports across the page.",
+          items: {
+            type: "object",
+            properties: { filename: { type: "string" }, code: { type: "string" } },
+            required: ["filename", "code"],
+          },
+        },
+        page_plan: PAGE_PLAN_SCHEMA,
+      },
+      required: ["code"],
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
   {
     name: "get_handoff",
@@ -403,6 +494,12 @@ export async function callTool(
             ? { acceptance_criteria: args.acceptance_criteria as HandoffInput["acceptance_criteria"] }
             : { acceptance_criteria: [{ type: "all_intents_mapped" }] }),
           ...(typeof args.strict === "boolean" ? { strict: args.strict } : {}),
+          ...(args.scaffold_mode === "component" || args.scaffold_mode === "page"
+            ? { scaffold_mode: args.scaffold_mode }
+            : {}),
+          ...(args.page_plan && typeof args.page_plan === "object"
+            ? { page_plan: args.page_plan as HandoffInput["page_plan"] }
+            : {}),
           ...(args.metadata && typeof args.metadata === "object"
             ? { metadata: args.metadata as Record<string, unknown> }
             : {}),
@@ -416,7 +513,12 @@ export async function callTool(
           ...(options.kb ? { kb: options.kb } : {}),
           ...(options.projectDir ? { projectDir: options.projectDir } : {}),
         });
-        return { ok: true, handoff, validation };
+        return {
+          ok: true,
+          handoff,
+          validation,
+          composition_plan: handoff.page_plan ?? null,
+        };
       } catch (error) {
         return toolError("INVALID_HANDOFF", (error as Error).message);
       }
@@ -451,6 +553,34 @@ export async function callTool(
         ...response,
         ownership_returned: projection?.state === "RETURNED",
         state: projection?.state ?? null,
+      };
+    }
+
+    case "verify_page": {
+      const code = asString(args.code);
+      if (code === undefined) return toolError("INVALID_HANDOFF", "code is required");
+      const files = Array.isArray(args.files)
+        ? args.files
+            .map((file) => asRecord(file))
+            .filter((file): file is Record<string, unknown> => Boolean(file))
+            .map((file) => ({ filename: asString(file.filename), code: asString(file.code) }))
+            .filter(
+              (file): file is { filename: string; code: string } =>
+                Boolean(file.filename && file.code),
+            )
+        : [];
+      const plan = args.page_plan === undefined ? undefined : PagePlanSchema.safeParse(args.page_plan);
+      if (plan && !plan.success) {
+        return toolError("INVALID_HANDOFF", `invalid page_plan: ${plan.error.message}`);
+      }
+      return {
+        ok: true,
+        ...verifyPage({
+          code,
+          ...(asString(args.filename) ? { filename: asString(args.filename) } : {}),
+          ...(files.length > 0 ? { files } : {}),
+          ...(plan?.success ? { page_plan: plan.data } : {}),
+        }),
       };
     }
 
