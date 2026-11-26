@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders dashboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --text: #18202f;
+        --muted: #5d6a80;
+        --line: #dfe4ec;
+        --primary: #2456d8;
+        --primary-ink: #ffffff;
+        --danger: #a3231f;
+        --ok-bg: #e5f4ec;
+        --ok-ink: #17603d;
+        --warn-bg: #fff2d9;
+        --warn-ink: #7a4b00;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      a { color: var(--primary); }
+      .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -60px;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: 8px;
+        z-index: 10;
+      }
+      .skip-link:focus { top: 12px; }
+      .shell { max-width: 1100px; margin: 0 auto; padding: 20px; }
+      header.top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 14px 0 22px;
+      }
+      .brand { font-weight: 700; font-size: 18px; }
+      nav.desktop { display: flex; gap: 16px; margin-left: auto; }
+      nav.desktop a { color: var(--muted); text-decoration: none; font-weight: 600; }
+      nav.desktop a:hover { color: var(--primary); }
+      .menu-button {
+        display: none;
+        margin-left: auto;
+        min-height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        padding: 0 12px;
+        font: inherit;
+        font-weight: 600;
+      }
+      .mobile-menu {
+        flex-basis: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        padding: 8px;
+      }
+      .mobile-menu a { display: block; padding: 10px; text-decoration: none; }
+      h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+      .lede { margin: 0 0 22px; color: var(--muted); max-width: 65ch; }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      .field { display: grid; gap: 6px; }
+      .field label { font-weight: 600; font-size: 13px; }
+      .field input, .field select {
+        min-height: 42px;
+        min-width: 240px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font: inherit;
+        background: var(--surface);
+      }
+      button {
+        min-height: 42px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 0 14px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+      .stat .label { color: var(--muted); font-size: 13px; font-weight: 600; }
+      .stat .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+      table { width: 100%; border-collapse: collapse; }
+      caption { text-align: left; font-weight: 700; padding-bottom: 10px; }
+      th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 12px 8px; }
+      th { color: var(--muted); font-size: 13px; }
+      .chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+      .chip.paid { background: var(--ok-bg); color: var(--ok-ink); }
+      .chip.pending { background: var(--warn-bg); color: var(--warn-ink); }
+      .row-action { min-height: 34px; padding: 0 10px; }
+      .empty {
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty h2 { color: var(--text); font-size: 19px; margin: 0 0 6px; }
+      .detail {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(420px, 100%);
+        background: var(--surface);
+        border-left: 1px solid var(--line);
+        padding: 22px;
+        box-shadow: -20px 0 50px rgba(24, 32, 47, 0.16);
+        overflow: auto;
+      }
+      .detail h2 { margin-top: 0; }
+      dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px 10px; }
+      dt { color: var(--muted); font-weight: 600; }
+      dd { margin: 0; }
+      .mobile-note { color: var(--muted); font-size: 13px; }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        nav.desktop { display: none; }
+        .menu-button { display: inline-block; }
+        .stats { grid-template-columns: 1fr; }
+        .field input, .field select { min-width: 100%; }
+        .toolbar { align-items: stretch; }
+        .toolbar .field { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#orders">Skip to orders</a>
+    <div class="shell">
+      <header class="top">
+        <div class="brand">Northwind Ops</div>
+        <nav class="desktop" aria-label="Primary">
+          <a href="#overview">Overview</a>
+          <a href="#orders">Orders</a>
+          <a href="#activity">Activity</a>
+        </nav>
+        <button class="menu-button" type="button" data-testid="menu-button" aria-expanded="false" aria-controls="mobile-menu">
+          Menu
+        </button>
+        <nav id="mobile-menu" class="mobile-menu" data-testid="mobile-menu" aria-label="Mobile" hidden>
+          <a href="#overview">Overview</a>
+          <a href="#orders">Orders</a>
+          <a href="#activity">Activity</a>
+        </nav>
+      </header>
+
+      <main>
+        <section id="overview" aria-labelledby="overview-heading">
+          <h1 id="overview-heading">Orders</h1>
+          <p class="lede">Find an order, check its status, and open the row for the full record. Search is case-insensitive.</p>
+          <div class="stats">
+            <div class="card stat"><div class="label">Open orders</div><div class="value">3</div></div>
+            <div class="card stat"><div class="label">Awaiting payment</div><div class="value">2</div></div>
+            <div class="card stat"><div class="label">Shipped today</div><div class="value">1</div></div>
+          </div>
+        </section>
+
+        <section id="orders" aria-labelledby="orders-heading">
+          <div class="toolbar">
+            <div class="field">
+              <label for="order-search">Search orders</label>
+              <input id="order-search" data-testid="search" type="search" placeholder="Order or customer" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="status-filter">Status</label>
+              <select id="status-filter" data-testid="status-filter">
+                <option value="">All statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+            <button type="button" data-testid="clear-filters">Clear filters</button>
+          </div>
+
+          <div class="card">
+            <table data-testid="orders-table">
+              <caption id="orders-heading">Recent orders</caption>
+              <thead>
+                <tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col">Total</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                <tr data-row data-search="1042 acme supply" data-status="Paid">
+                  <td>1042</td><td>Acme Supply</td><td><span class="chip paid">Paid</span></td><td>$1,240.00</td>
+                  <td><button class="row-action" type="button" data-testid="row-open" data-order="1042" data-customer="Acme Supply" data-status-label="Paid" data-total="$1,240.00" aria-label="Open order 1042">Open</button></td>
+                </tr>
+                <tr data-row data-search="1043 blue fin" data-status="Pending">
+                  <td>1043</td><td>Blue Fin</td><td><span class="chip pending">Pending</span></td><td>$380.50</td>
+                  <td><button class="row-action" type="button" data-testid="row-open" data-order="1043" data-customer="Blue Fin" data-status-label="Pending" data-total="$380.50" aria-label="Open order 1043">Open</button></td>
+                </tr>
+                <tr data-row data-search="1044 cedar works" data-status="Paid">
+                  <td>1044</td><td>Cedar Works</td><td><span class="chip paid">Paid</span></td><td>$2,010.00</td>
+                  <td><button class="row-action" type="button" data-testid="row-open" data-order="1044" data-customer="Cedar Works" data-status-label="Paid" data-total="$2,010.00" aria-label="Open order 1044">Open</button></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="empty" data-testid="empty-state" hidden>
+              <h2>No orders match</h2>
+              <p>Try a different order number or customer, or clear the filters.</p>
+              <button type="button" data-testid="empty-clear">Clear filters</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="activity" aria-labelledby="activity-heading">
+          <div class="card">
+            <h2 id="activity-heading">Activity</h2>
+            <p class="mobile-note">Order 1042 was paid 12 minutes ago. Order 1043 is waiting on the customer's bank.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <aside id="row-detail" class="detail" data-testid="detail-panel" role="dialog" aria-modal="false" aria-labelledby="detail-title" hidden>
+      <h2 id="detail-title">Order detail</h2>
+      <dl>
+        <dt>Order</dt><dd data-testid="detail-order"></dd>
+        <dt>Customer</dt><dd data-testid="detail-customer"></dd>
+        <dt>Status</dt><dd data-testid="detail-status"></dd>
+        <dt>Total</dt><dd data-testid="detail-total"></dd>
+      </dl>
+      <p><button type="button" data-testid="detail-close">Close detail</button></p>
+    </aside>
+
+    <script>
+      const rows = [...document.querySelectorAll("[data-row]")];
+      const search = document.querySelector("[data-testid=search]");
+      const status = document.querySelector("[data-testid=status-filter]");
+      const table = document.querySelector("[data-testid=orders-table]");
+      const empty = document.querySelector("[data-testid=empty-state]");
+      const menuButton = document.querySelector("[data-testid=menu-button]");
+      const mobileMenu = document.querySelector("[data-testid=mobile-menu]");
+      const detail = document.querySelector("[data-testid=detail-panel]");
+      const detailOrder = document.querySelector("[data-testid=detail-order]");
+      const detailCustomer = document.querySelector("[data-testid=detail-customer]");
+      const detailStatus = document.querySelector("[data-testid=detail-status]");
+      const detailTotal = document.querySelector("[data-testid=detail-total]");
+      const detailClose = document.querySelector("[data-testid=detail-close]");
+      let lastRowButton = null;
+
+      function applyFilters() {
+        const query = search.value.trim().toLowerCase();
+        const wanted = status.value;
+        let visible = 0;
+        for (const row of rows) {
+          const matchesQuery = !query || row.dataset.search.includes(query);
+          const matchesStatus = !wanted || row.dataset.status === wanted;
+          const show = matchesQuery && matchesStatus;
+          row.hidden = !show;
+          if (show) visible += 1;
+        }
+        table.hidden = visible === 0;
+        empty.hidden = visible !== 0;
+      }
+
+      function clearFilters() {
+        search.value = "";
+        status.value = "";
+        applyFilters();
+        search.focus();
+      }
+
+      search.addEventListener("input", applyFilters);
+      status.addEventListener("change", applyFilters);
+      document.querySelector("[data-testid=clear-filters]").addEventListener("click", clearFilters);
+      document.querySelector("[data-testid=empty-clear]").addEventListener("click", clearFilters);
+
+      menuButton.addEventListener("click", () => {
+        const open = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!open));
+        mobileMenu.hidden = open;
+      });
+
+      for (const link of mobileMenu.querySelectorAll("a")) {
+        link.addEventListener("click", () => {
+          menuButton.setAttribute("aria-expanded", "false");
+          mobileMenu.hidden = true;
+        });
+      }
+
+      for (const button of document.querySelectorAll("[data-testid=row-open]")) {
+        button.addEventListener("click", () => {
+          lastRowButton = button;
+          detailOrder.textContent = button.dataset.order;
+          detailCustomer.textContent = button.dataset.customer;
+          detailStatus.textContent = button.dataset.statusLabel;
+          detailTotal.textContent = button.dataset.total;
+          detail.hidden = false;
+          detailClose.focus();
+        });
+      }
+
+      detailClose.addEventListener("click", () => {
+        detail.hidden = true;
+        if (lastRowButton) lastRowButton.focus();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!detail.hidden) {
+          detail.hidden = true;
+          if (lastRowButton) lastRowButton.focus();
+        }
+        if (!mobileMenu.hidden) {
+          mobileMenu.hidden = true;
+          menuButton.setAttribute("aria-expanded", "false");
+          menuButton.focus();
+        }
+      });
+    </script>
+  </body>
+</html>
