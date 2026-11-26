@@ -140,6 +140,34 @@ export default function Page() {
     expect(result.passed, result.issues.map((issue) => issue.message).join("; ")).toBe(true);
   });
 
+  it("reports relative imports that do not resolve to supplied files", () => {
+    const page = `
+import { Orders } from "./orders";
+export default function Page() {
+  return <main><Orders /></main>;
+}
+`;
+    const result = verifyPage({
+      code: page,
+      files: [{ filename: "order-row.tsx", code: "export function OrderRow() { return null; }" }],
+    });
+    expect(result.issues.map((issue) => issue.code)).toContain("UNRESOLVED_IMPORT");
+  });
+
+  it("checks conflicts in an external CSS asset", () => {
+    const page = `
+import "./page.css";
+export default function Page() {
+  return <main><section className="page-x" id="orders" /></main>;
+}
+`;
+    const result = verifyPage({
+      code: page,
+      files: [{ filename: "page.css", code: ".page-x { display: flex; display: block; }" }],
+    });
+    expect(result.issues.map((issue) => issue.code)).toContain("DUPLICATE_DISPLAY_UTILITY");
+  });
+
   it("resolves ids and imports across related files", () => {
     const page = `
 import { Orders } from "./orders";

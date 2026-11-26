@@ -21,6 +21,7 @@ export interface VerifyPageIssue {
     | "MISSING_REGION_ID"
     | "DUPLICATE_ID"
     | "UNUSED_IMPORT"
+    | "UNRESOLVED_IMPORT"
     | "MISSING_ALT"
     | "UNLABELED_CONTROL"
     | "MISSING_MAIN"
@@ -48,25 +49,33 @@ interface Source {
 
 /** Read-only page verification. Nothing here writes, renders or installs. */
 export function verifyPage(input: VerifyPageInput): VerifyPageResult {
-  const sources: Source[] = [
+  const allFiles = [
     { filename: input.filename ?? "Page.tsx", code: input.code },
     ...(input.files ?? []),
-  ].map((file) => {
-    const parsed = parseScaffold(file.code);
-    return {
-      ...file,
-      jsx: parsed.jsx,
-      imports: parsed.imports,
-      ok: parsed.ok,
-      syntax_errors: parsed.syntax_errors,
-    };
-  });
+  ];
+  const cssFiles = allFiles.filter((file) => /\.css$/i.test(file.filename));
+  const hasRelatedSources = (input.files ?? []).some((file) => !/\.css$/i.test(file.filename));
+  const sources: Source[] = allFiles
+    .filter((file) => !/\.css$/i.test(file.filename))
+    .map((file) => {
+      const parsed = parseScaffold(file.code);
+      return {
+        ...file,
+        jsx: parsed.jsx,
+        imports: parsed.imports,
+        ok: parsed.ok,
+        syntax_errors: parsed.syntax_errors,
+      };
+    });
 
   const issues: VerifyPageIssue[] = [];
   for (const source of sources) {
     for (const error of source.syntax_errors) {
       issues.push({ code: "SYNTAX_ERROR", message: error, file: source.filename });
     }
+  }
+  for (const file of cssFiles) {
+    issues.push(...cssResponsiveIssues(file.code, file.filename));
   }
 
   const ids = new Map<string, string[]>();
@@ -149,6 +158,13 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
           });
         }
       }
+      if (hasRelatedSources && !resolvesImport(source.filename, spec.module, sources)) {
+        issues.push({
+          code: "UNRESOLVED_IMPORT",
+          message: `import "${spec.module}" does not resolve to a file passed to verify_page`,
+          file: source.filename,
+        });
+      }
     }
   }
 
@@ -216,8 +232,11 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
     },
     {
       name: "imports",
-      passed: byCode(["UNUSED_IMPORT"]).length === 0,
-      detail: byCode(["UNUSED_IMPORT"]).map((issue) => issue.message).join("; ") || "imports used",
+      passed: byCode(["UNUSED_IMPORT", "UNRESOLVED_IMPORT"]).length === 0,
+      detail:
+        byCode(["UNUSED_IMPORT", "UNRESOLVED_IMPORT"])
+          .map((issue) => issue.message)
+          .join("; ") || "imports used and resolved",
     },
     {
       name: "responsive",
@@ -506,6 +525,40 @@ function cssEntries(selector: string, breakpoint: string, declarations: string):
     });
   }
   return entries;
+}
+
+function resolvesImport(source: string, module: string, sources: Source[]): boolean {
+  if (!module.startsWith(".")) return true;
+  if (/\.(css|scss|sass|less)$/.test(module)) return true;
+  const sourceDir = source.includes("/") ? source.slice(0, source.lastIndexOf("/")) : "";
+  const joined = sourceDir ? `${sourceDir}/${module}` : module;
+  const base = normalizePath(joined);
+  const candidates = [
+    base,
+    `${base}.tsx`,
+    `${base}.ts`,
+    `${base}.jsx`,
+    `${base}.js`,
+    `${base}/index.tsx`,
+    `${base}/index.ts`,
+    `${base}/index.jsx`,
+    `${base}/index.js`,
+  ].map(normalizePath);
+  const filenames = new Set(sources.map((candidate) => normalizePath(candidate.filename)));
+  return candidates.some((candidate) => filenames.has(candidate));
+}
+
+function normalizePath(value: string): string {
+  const parts: string[] = [];
+  for (const segment of value.replace(/\\/g, "/").split("/")) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
+      parts.pop();
+      continue;
+    }
+    parts.push(segment);
+  }
+  return parts.join("/");
 }
 
 function stringAttribute(node: ParsedJsxNode, name: string): string | undefined {
