@@ -36,7 +36,8 @@ npm run eval:agent      # build -> validate -> submit contract over the golden s
 npm run eval:claude     # real Claude three-arm run (requires ANTHROPIC_API_KEY)
 npm run eval:groq       # OpenAI-compatible/Groq run (requires GROQ_API_KEY)
 npm run eval:site       # Playwright site eval over the dashboard fixture
-npm run eval:page       # generated page shell: axe, keyboard, landmarks, mobile
+npm run eval:page       # generated page shell: axe, keyboard, states, disclosure
+npm run eval:page:real  # actual MUI/Chakra/Mantine scaffolds and themes
 npm run calibration     # reliability curve -> docs/calibration.svg
 ```
 
@@ -264,9 +265,13 @@ if (response.ok) {
   detail, mobile navigation and console errors. It is not part of `npm test`.
 - `npm run eval:page` composes the page shell for every responsive mode,
   bundles it with stub intent components, and runs axe WCAG A/AA, landmark,
-  anchor, keyboard, focus, mobile-overflow and console checks in Chrome. It
-  checks the shell, not the real library components. It is not part of
-  `npm test`.
+  anchor, keyboard, focus, required-state, disclosure, mobile-overflow and
+  console checks in Chrome. It checks the shell, not the real library
+  components. It is not part of `npm test`.
+- `npm run eval:page:real` submits page-mode handoffs for the MUI, Chakra and
+  Mantine fixtures, writes the actual generated scaffolds plus the projected
+  native theme, bundles against the installed packages, and runs the same
+  browser checks. It is not part of `npm test`.
 - `--local-llm` supports Ollama; `--simulatedBehavior` supports deterministic
   stand-ins. See `docs/metrics.md`.
 - For API-backed evals, copy `.env.example` to `.env` and fill in the key.

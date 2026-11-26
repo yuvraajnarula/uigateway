@@ -56,9 +56,18 @@ Page mode translates each rule into the target library's styling surface:
 
 A region-specific rule overrides the page-wide default for that region. Use a
 page-wide rule for the default behavior, then add a region override only when
-that region genuinely differs. `collapse` renders a native
-`<details open><summary>…</summary>` disclosure instead of hiding the region;
-replace the summary copy if the region label is not the right disclosure text.
+that region genuinely differs. `collapse` renders a checkbox/label disclosure:
+collapsed below its breakpoint, expanded at and above it. Keep the label text
+meaningful when you adapt the page.
+
+Required states are rendered by the composed page: the generated `Page`
+accepts `state="ready" | "loading" | "empty" | "error"` (plus any other
+states in the plan), shows a status/alert message, and hides the regions for
+the blocking states.
+
+Mixed-library pages choose one responsive mode per region from that region's
+mapped components. Keep every library provider used by a region in the page
+tree; the shell does not flatten MUI and Chakra regions into one provider.
 
 ## Dashboard pattern
 
@@ -112,7 +121,7 @@ scaffolds as `files`, and the same `page_plan`. It reports:
 - `img` without `alt`, links/buttons without an accessible name;
 - a missing `<main>` landmark;
 - duplicate display utilities and conflicting responsive utilities at the
-  same breakpoint.
+  same breakpoint, including MUI `sx`, Chakra props and scoped CSS.
 
 `verify_page` is read-only. It does not run a browser, evaluate JavaScript or
 proofread copy. Use the site eval for rendered behavior.

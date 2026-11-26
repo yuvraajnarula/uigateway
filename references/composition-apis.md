@@ -63,15 +63,19 @@ does not exist in the next one.
 - local/project adapters -> `design-tokens.json` when they advertise token
   mapping.
 
-The gateway describes the projection; it does not write or install it. If the
-project already has a theme file, merge the projected values into it rather
-than replacing the file, and keep the project's existing breakpoints.
+The gateway describes the projection; it does not write or install it. MUI
+emits `createTheme`; Chakra emits `extendTheme`; Mantine emits `createTheme`
+with color tuples preserved as arrays and `white`/`black` promoted to the
+theme root. If the project already has a theme file, merge the projected
+values into it rather than replacing the file, and keep the project's
+existing breakpoints.
 
 ## Page composition
 
 `scaffold_mode: "page"` returns `page` with:
 
-- `code` for `Page.tsx` using semantic `main`/`header`/`nav`/`section`;
+- `code` for `Page.tsx` using semantic `main`/`header`/`nav`/`section` and a
+  `state` prop for the plan's required states;
 - responsive code translated for the mapped library: Tailwind classes for
   shadcn, `Box` + `sx` for MUI, Chakra responsive props, or scoped CSS for
   Mantine/local projects;
@@ -80,9 +84,13 @@ than replacing the file, and keep the project's existing breakpoints.
 - `missing_intents` for regions that could not be composed.
 
 Region-specific responsive rules override page-wide defaults. `collapse` is
-emitted as a native `<details open>` / `<summary>` disclosure, so the content
-stays reachable instead of disappearing below a breakpoint. Keep the summary
-label meaningful when you adapt the page.
+emitted as a checkbox/label disclosure: collapsed below its breakpoint and
+expanded above it, so content stays reachable without hiding it permanently.
+Keep the label text meaningful when you adapt the page.
+
+Mixed-library pages select the responsive mode per region from that region's
+mapped components. Keep each provider (`MantineProvider`, `ChakraProvider`,
+`ThemeProvider`) in the page tree when regions use different libraries.
 
 Check the installed library's layout component before swapping the shell. If a
 project layout component drops the `main` landmark or the section ids, keep the

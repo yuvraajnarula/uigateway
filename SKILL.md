@@ -98,6 +98,9 @@ Read `references/tools.md` for the tool contract and
      silently drop an unmapped region. Responsive rules are already translated
      to the mapped library (Tailwind classes, MUI `sx`, Chakra props or scoped
      CSS); keep the generated breakpoints unless the project requires others.
+     The generated page accepts a `state` prop for the plan's required states;
+     `collapse` is a checkbox/label disclosure that is collapsed below its
+     breakpoint and expanded above it.
    - Call `verify_page` on the page source (pass the intent scaffolds as
      `files` and the same `page_plan`). Fix broken anchors, missing ids,
      unused imports and missing accessible names before claiming done.

@@ -159,8 +159,9 @@ Read-only check of a page source. Reports `issues` with `code`, `message` and
 `landmarks`. It catches dead (`href="#"`) and broken anchors, missing page-plan
 region ids, duplicate ids, unused imports, missing `img` alt, links/buttons
 without an accessible name, a missing `<main>`, duplicate display utilities
-and conflicting responsive utilities at the same breakpoint. It does not run a
-browser or write files.
+and conflicting responsive utilities at the same breakpoint. Responsive checks
+cover Tailwind `className`, MUI `sx`, Chakra responsive props and scoped CSS
+declarations. It does not run a browser or write files.
 
 ### `get_handoff`
 
