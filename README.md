@@ -91,7 +91,8 @@ The MCP server exposes nine tools over stdio:
   plus `page_plan`, `page`, `token_projection` and `warnings` when present.
 - `verify_page` — read-only page check for anchors, ids, unused imports, basic
   a11y, the main landmark, duplicate display utilities and responsive
-  breakpoint conflicts.
+  breakpoint conflicts; can optionally compile the page and its related
+  scaffolds in a throwaway TypeScript project.
 - `get_handoff` — state, ownership, lease and result from the event log.
 
 It also serves the references and examples as MCP resources
@@ -167,6 +168,18 @@ Before any matching, the gateway checks:
    profile;
 5. adapter capability for the detected framework;
 6. KB freshness against the pinned `kb_version`.
+
+In page mode the composed page is a multi-file scaffold. `Page.tsx` imports the
+intent components from `page_import_prefix` (explicit, or auto-inferred from the
+project's `tsconfig.json` `paths`: first `@/*`, then `~/`, then the first
+non-relative alias), the required-states return type and helper live in a
+separate `page-state.ts`, scoped CSS lives in `page.css` and imports via
+`import "./page.css";` (no inline `<style>`), and a typed `PageProviders`
+wrapper is emitted as `PageProviders.tsx` when the plan has providers. Token
+projections emit per-library theme files (`theme.mui.ts`, `theme.chakra.ts`,
+`theme.mantine.ts`) plus a per-library merge helper (`theme.mui.merge.ts`,
+`theme.chakra.merge.ts`, `theme.mantine.merge.ts`); the merge helper is the
+recommended entry point when the project already has a theme.
 
 Then each intent is filtered, ranked, selected, scaffolded, verified and scored
 independently. Verification runs the schema check, KB existence, import roots,

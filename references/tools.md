@@ -155,9 +155,38 @@ Extra result fields when present:
 - `token_projection`: Design MD tokens projected to each target adapter
   (`css-variables`, `theme-object` or `project-tokens`).
 
+### Page file artifacts, page-state wiring, provider wrapper, and TypeScript compile
+
+When `build_handoff` is given a `page_import_prefix`, the generated `Page` file imports the page components from that prefix (for example `"@/components/intents"`). If no prefix is set, the gateway infers one from the project's `tsconfig.json` `paths`: first `@/*`, then `~/`, then the first non-relative path alias; if inference succeeds it writes `${alias}/components/intents` into the page plan.
+
+When the page plan includes `required_states`, the composed page writes two generated files in the returned scaffold:
+
+- `page-state.ts` — the `PageState` union and `resolvePageState` helper. The page's `Page.tsx` imports `import type { PageState } from "./page-state";`; it no longer inlines `type PageState = ...`.
+- `page.css` — the page's scoped CSS. When states are present, this is emitted as the second file so the order stays predictable; tests should locate `page.css` by filename, not by index.
+
+The generated page no longer contains inline `<style>` blocks. It imports the CSS file with `import "./page.css";`. If an existing project page uses an external CSS file, `verify_page` now checks that file too when its relative path is given alongside the page code.
+
+When the handoff's page plan includes providers, the scaffold can return a typed provider wrapper:
+
+- `PageProviders.tsx` — a `PageProviders({ children, ...themes, ...props })` wrapper built from the scaffold's `providers` hint. Each provider contributes its `library`, `module`, and `component`; when the related token projection emits a per-library theme file (for the supported libraries: `theme.mui.ts`, `theme.chakra.ts`, `theme.mantine.ts`), the provider hint can include `theme_file`.
+- `provider_filename` / `provider_code` on the scaffold tell the caller the wrapper file name and source.
+
+Token projections now emit per-library theme files and a merge helper:
+
+- MUI: `theme.mui.ts` exports `designThemeOverrides` and `designTheme = createTheme(designThemeOverrides)`. The accompanying file `theme.mui.merge.ts` exports `mergeDesignTheme(existing: Theme)`.
+- Chakra: `theme.chakra.ts` exports `designThemeOverrides` and `designTheme = extendTheme(designThemeOverrides)`. Merge file: `theme.chakra.merge.ts` → `mergeDesignTheme(existing: Theme)`.
+- Mantine: `theme.mantine.ts` exports `designThemeOverrides` and `designTheme = createTheme(designThemeOverrides)`. Merge file: `theme.mantine.merge.ts` → `mergeDesignTheme(existing: MantineThemeOverride)` using `mergeThemeOverrides(existing, designThemeOverrides)`.
+
+If the app already has a theme, the merge helper is the recommended entry point: pass the project's existing theme object to `mergeDesignTheme(existing)`. Tokens that must be parsed to numbers (for example `shape.borderRadius`) remain numbers in the override; Mantine color tuples are preserved as arrays; white/black are promoted to the theme root.
+
+`verify_page` now has two more typed failures:
+
+- `UNRESOLVED_IMPORT` — the verifier could not resolve a relative import the scaffold used.
+- `COMPILE_ERROR` — when `compile` is enabled, the throwaway-project TypeScript compilation returned a non-zero exit, and the verifier reports that along with whichever other conflict it already detected.
+
 ### `verify_page`
 
-Input: `{ code: string, filename?: string, files?: [{ filename, code }], page_plan?: object }`.
+Input: `{ code: string, filename?: string, files?: [{ filename, code }], page_plan?: object, compile?: boolean }`.
 
 Read-only check of a page source. Reports `issues` with `code`, `message` and
 `file`, plus checks named `syntax`, `anchors`, `ids`, `imports`, `responsive`, `a11y` and
@@ -167,8 +196,11 @@ without an accessible name, a missing `<main>`, duplicate display utilities
 and conflicting responsive utilities at the same breakpoint. Responsive checks
 cover Tailwind `className`, MUI `sx`, Chakra responsive props and scoped CSS
 declarations, including a supplied `page.css`. If related JS/TS files are
-passed, relative imports must resolve to one of them. It does not run a browser,
-type-check or write files.
+passed, relative imports must resolve to one of them. When `compile` is `true`,
+the verifier also compiles the scaffolds with the page source against a throwaway
+TypeScript project and reports `COMPILE_ERROR` if that fails (alongside any other
+conflict it already detected). It does not run a browser, type-check or write
+files.
 
 ### `get_handoff`
 

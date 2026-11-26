@@ -63,7 +63,11 @@ meaningful when you adapt the page.
 Required states are rendered by the composed page: the generated `Page`
 accepts `state="ready" | "loading" | "empty" | "error"` (plus any other
 states in the plan), shows a status/alert message, and hides the regions for
-the blocking states.
+the blocking states. When the plan has `required_states`, the return type and
+the `resolvePageState` helper live in a separate `page-state.ts` file, and the
+generated `Page.tsx` imports `import type { PageState } from "./page-state";`
+instead of inlining the union. `page.css` is emitted as a separate file and is
+imported by the page; there is no inline `<style>` block.
 
 Mixed-library pages choose one responsive mode per region from that region's
 mapped components. Keep every library provider used by a region in the page
@@ -126,4 +130,7 @@ scaffolds as `files`, and the same `page_plan`. It reports:
 `verify_page` is read-only. Pass generated `page.files` (including `page.css`)
 in `files` to check external CSS and resolve relative imports; when you supply
 related JS/TS files it reports `UNRESOLVED_IMPORT`. It does not run TypeScript,
-render or proofread copy. Use the site eval for rendered behavior.
+render or proofread copy. Use the site eval for rendered behavior. You can also
+pass `compile: true` to have the verifier compile the page and related scaffolds
+in a throwaway TypeScript project; if that fails it adds a `COMPILE_ERROR`
+issue alongside any other conflict already detected.

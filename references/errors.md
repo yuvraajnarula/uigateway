@@ -42,6 +42,36 @@ that cannot be read.
    deterministic.
 6. Never remove or weaken a constraint just to make a retry pass. Ask the user.
 
+## Component and page verification failures
+
+When `build_handoff` or `submit_handoff` returns scaffolds, the gateway has
+already run the intent verifier. The verifier can also be used directly on a
+composed page via `verify_page`. The page verifier reports typed issues with
+`code`, `message` and optional `file`/`line`:
+
+- `SYNTAX_ERROR`, `DEAD_ANCHOR`, `BROKEN_ANCHOR`, `MISSING_REGION_ID`,
+  `DUPLICATE_ID`, `UNUSED_IMPORT`, `UNRESOLVED_IMPORT`,
+  `MISSING_ALT`, `UNLABELED_CONTROL`, `MISSING_MAIN`,
+  `RESPONSIVE_CONFLICT`, `DUPLICATE_DISPLAY_UTILITY`.
+
+Two of those are new relative to the older page model:
+
+- `UNRESOLVED_IMPORT` — the verifier could not resolve a relative import the
+  scaffold used among the related files you passed to `verify_page`.
+- `COMPILE_ERROR` — only when `verify_page` is called with `compile: true`; the
+  verifier compiled the page and related scaffolds in a throwaway TypeScript
+  project and `tsc` reported an error. The issue arrives alongside any other
+  conflict the verifier already detected.
+
+When a page plan has `required_states`, do not inline a union type in `Page.tsx`;
+the composed page already puts `PageState` and `resolvePageState` in a separate
+`page-state.ts` and imports it as a type. When the plan has providers, the
+scaffold can also return a `PageProviders.tsx` wrapper; keep it in the tree as
+directed by the scaffold's `providers` hint. When you apply token projections,
+use the per-library merge helper (`theme.mui.merge.ts`, `theme.chakra.merge.ts`,
+`theme.mantine.merge.ts`) rather than replacing the project's existing theme
+file.
+
 ## Reporting an error
 
 Include the handoff id, the error code, the message, and the relevant details.

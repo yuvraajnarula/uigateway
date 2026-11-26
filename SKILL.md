@@ -100,10 +100,17 @@ Read `references/tools.md` for the tool contract and
      CSS); keep the generated breakpoints unless the project requires others.
      The generated page accepts a `state` prop for the plan's required states;
      `collapse` is a checkbox/label disclosure that is collapsed below its
-     breakpoint and expanded above it. Write `page.files` (usually `page.css`)
-     next to `Page.tsx`; scoped CSS is not inlined. `page.providers` names the
-     wrappers to keep in the tree, and `page_import_prefix` controls where
-     intent components are imported from.
+     breakpoint and expanded above it. Write `page.files` next to `Page.tsx`;
+     scoped CSS is not inlined. When the plan has required_states the composed
+     page ships two generated files: `page-state.ts` (the `PageState` union and
+     `resolvePageState` helper) comes before `page.css`, and `Page.tsx`
+     imports `import type { PageState } from "./page-state";` instead of
+     inlining the type. When the plan has providers, the scaffold can also emit
+     a typed `PageProviders.tsx` wrapper (`provider_filename` / `provider_code`
+     on the scaffold). `page_import_prefix` controls where intent components are
+     imported from; if no prefix is supplied the gateway infers one from the
+     project's `tsconfig.json` `paths` (first `@/*`, then `~/`, then the first
+     non-relative alias).
    - Call `verify_page` on the page source (pass the intent scaffolds as
      `files` and the same `page_plan`). Fix broken anchors, missing ids,
      unused imports and missing accessible names before claiming done.
