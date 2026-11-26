@@ -1,5 +1,6 @@
 import type { PagePlan, VerificationCheck } from "@uigw/protocol";
 import { parseScaffold, type ParsedAttribute, type ParsedJsxNode } from "./ast";
+import { compileScaffolds } from "./tsc";
 
 export interface VerifyPageFile {
   filename: string;
@@ -11,6 +12,7 @@ export interface VerifyPageInput {
   filename?: string;
   files?: VerifyPageFile[];
   page_plan?: PagePlan;
+  compile?: boolean;
 }
 
 export interface VerifyPageIssue {
@@ -26,7 +28,8 @@ export interface VerifyPageIssue {
     | "UNLABELED_CONTROL"
     | "MISSING_MAIN"
     | "RESPONSIVE_CONFLICT"
-    | "DUPLICATE_DISPLAY_UTILITY";
+    | "DUPLICATE_DISPLAY_UTILITY"
+    | "COMPILE_ERROR";
   message: string;
   file?: string;
   line?: number;
@@ -205,6 +208,24 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
         code: "MISSING_MAIN",
         message: "page is missing a <main> landmark",
       });
+    }
+  }
+
+  if (input.compile) {
+    const compileFiles: Parameters<typeof compileScaffolds>[0] = [
+      { name: stripExtension(input.filename ?? "Page.tsx"), code: input.code },
+      ...((input.files ?? [])
+        .filter((file) => !/\.css$/i.test(file.filename))
+        .map((file) => ({ name: stripExtension(file.filename), code: file.code }))),
+    ];
+    if (compileFiles.length > 0) {
+      const compilation = compileScaffolds(compileFiles);
+      if (compilation.compiled === false) {
+        issues.push({
+          code: "COMPILE_ERROR",
+          message: `${compilation.detail}; first diagnostic: ${compilation.diagnostics[0] ?? "unknown"}`,
+        });
+      }
     }
   }
 
@@ -559,6 +580,11 @@ function normalizePath(value: string): string {
     parts.push(segment);
   }
   return parts.join("/");
+}
+
+function stripExtension(filename: string): string {
+  const dot = filename.lastIndexOf(".");
+  return dot >= 0 ? filename.slice(0, dot) : filename;
 }
 
 function stringAttribute(node: ParsedJsxNode, name: string): string | undefined {

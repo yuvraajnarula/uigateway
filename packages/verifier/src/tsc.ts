@@ -66,19 +66,34 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
     );
 
     const modules = new Map<string, Set<string>>();
+    const usedNames = new Set<string>();
     for (const file of files) {
-      const imports = /^\s*import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/gm;
-      let match: RegExpExecArray | null;
-      while ((match = imports.exec(file.code)) !== null) {
-        const names = match[1]!
-          .split(",")
-          .map((part) => part.trim().split(/\s+as\s+/)[0]!.trim())
-          .filter(Boolean);
-        const set = modules.get(match[2]!) ?? new Set<string>();
-        for (const name of names) set.add(name);
-        modules.set(match[2]!, set);
+      const lower = file.name.toLowerCase();
+      let candidate = file.name;
+      let i = 0;
+      while (usedNames.has(lower)) {
+        candidate = `${file.name}-${i}`;
+        i += 1;
       }
-      writeFileSync(join(dir, `${file.name}.tsx`), file.code);
+      usedNames.add(lower);
+
+      const sourceExtension = /\.(tsx?|jsx?)$/i.exec(file.name);
+      const isSourceFile = sourceExtension !== null;
+      if (isSourceFile) {
+        const imports = /^\s*import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/gm;
+        let match: RegExpExecArray | null;
+        while ((match = imports.exec(file.code)) !== null) {
+          const names = match[1]!
+            .split(",")
+            .map((part) => part.trim().split(/\s+as\s+/)[0]!.trim())
+            .filter(Boolean);
+          const set = modules.get(match[2]!) ?? new Set<string>();
+          for (const name of names) set.add(name);
+          modules.set(match[2]!, set);
+        }
+        const ext = sourceExtension[0]!;
+        writeFileSync(join(dir, `${candidate}${ext}`), file.code);
+      }
     }
 
     const declarations = [

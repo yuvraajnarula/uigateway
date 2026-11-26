@@ -192,4 +192,44 @@ export function Orders() {
     });
     expect(result.passed, result.issues.map((issue) => issue.message).join("; ")).toBe(true);
   });
+
+  it("compiles the page and related scaffolds when compile is true and reports COMPILE_ERROR on failure", () => {
+    const page = `import "./page.css";
+export default function Page() {
+  return (
+    <main>
+      <section id="orders" className="flex">Orders</section>
+    </main>
+  );
+}
+`;
+    const result = verifyPage({
+      code: page,
+      files: [{ filename: "page.css", code: ".orders { display: flex; }" }],
+      page_plan: plan,
+      compile: true,
+    });
+    expect(result.passed).toBe(true);
+    expect(result.issues.map((issue) => issue.code)).not.toContain("COMPILE_ERROR");
+  });
+
+  it("reports COMPILE_ERROR when the compiled scaffolds fail tsc", () => {
+    const bad = `
+const _compile_bomb: number = "not a number";
+export default function Page() {
+  return (
+    <main>
+      <section id="orders" className="flex">Orders</section>
+    </main>
+  );
+}
+`;
+    const result = verifyPage({
+      code: bad,
+      page_plan: plan,
+      compile: true,
+    });
+    expect(result.passed).toBe(false);
+    expect(result.issues.map((issue) => issue.code)).toContain("COMPILE_ERROR");
+  });
 });
