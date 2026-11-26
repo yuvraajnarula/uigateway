@@ -155,7 +155,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/account-tabs"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -178,7 +179,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/top-nav"
       },
       "acceptable": [
         "shadcn/navigation-menu"
@@ -1081,7 +1083,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-41"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -1105,7 +1108,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-42"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -1129,7 +1133,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-43"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -1153,7 +1158,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-44"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -1177,7 +1183,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-45"
       },
       "acceptable": [
         "shadcn/navigation-menu"
@@ -1201,7 +1208,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-46"
       },
       "acceptable": [
         "shadcn/navigation-menu"
@@ -1225,7 +1233,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-47"
       },
       "acceptable": [
         "shadcn/navigation-menu"
@@ -2187,7 +2196,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/test-12"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -2211,7 +2221,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/test-13"
       },
       "acceptable": [
         "shadcn/navigation-menu"
@@ -2465,7 +2476,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/test-24"
       },
       "acceptable": [],
       "expected_outcome": "FAILED",
@@ -2761,7 +2773,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/test-28"
       },
       "acceptable": [
         "shadcn/tabs"
@@ -3092,7 +3105,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-97"
       },
       "acceptable": [
         "mui/app-bar"
@@ -3118,7 +3132,8 @@
         ],
         "attributes": {
           "interaction": "navigation"
-        }
+        },
+        "target": "/dev-98"
       },
       "acceptable": [
         "mui/tabs"

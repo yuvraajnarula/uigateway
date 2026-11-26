@@ -24,6 +24,7 @@ export interface IntentInput {
   attributes?: Partial<Intent["attributes"]>;
   preferred_components?: string[];
   wireframe_node_id?: string;
+  target?: string;
 }
 
 export interface ProjectInput {
@@ -100,6 +101,7 @@ function normalizeIntent(input: IntentInput, nodeId: string): Intent {
       required: input.attributes?.required ?? true,
     },
     ...(input.preferred_components ? { preferred_components: input.preferred_components } : {}),
+    ...(input.target ? { target: input.target } : {}),
   };
 }
 
