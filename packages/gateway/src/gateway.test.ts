@@ -233,6 +233,27 @@ describe("gateway", () => {
     );
   });
 
+  it("selects responsive modes per region for mixed-library pages", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({ scaffold_mode: "page" });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    const mixed = response.result.intents.map((intent, index) => ({
+      ...intent,
+      mappings: intent.mappings.map((mapping) => ({
+        ...mapping,
+        library: index === 0 ? "mui" : "chakra",
+      })),
+    }));
+    const page = composePage(handoff, mixed, {
+      responsiveModeFor: (libraries) => (libraries[0] === "mui" ? "mui" : "chakra"),
+    });
+    expect(page?.code).toContain('import { Box } from "@mui/material";');
+    expect(page?.code).toContain('import { Box } from "@chakra-ui/react";');
+    expect(page?.notes.join(" ")).toContain("Mixed-library page");
+  });
+
   it("translates page responsive rules to MUI sx", async () => {
     const profile = detectProject(projectDir("existing-mui"));
     const gateway = makeGateway({ kb: defaultKb(profile) });
@@ -311,11 +332,11 @@ describe("gateway", () => {
     expect(response.ok).toBe(true);
     if (!response.ok) return;
     const code = response.result.page?.code ?? "";
-    expect(code).toContain("<details>");
-    expect(code).toContain(">Orders</summary>");
-    expect(code).toContain("display: block !important");
+    expect(code).toContain('<input type="checkbox"');
+    expect(code).toContain(">Orders</label>");
+    expect(code).toContain(":checked ~ .page-disclosure");
     expect(code).not.toContain('className="hidden md:block"');
-    expect(response.result.page?.notes.join(" ")).toContain("native <details>");
+    expect(response.result.page?.notes.join(" ")).toContain("checkbox/label");
   });
 
   it("translates page responsive rules to Chakra props through the real adapter", async () => {

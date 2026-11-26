@@ -2,6 +2,8 @@ import type {
   Handoff,
   ImportSpec,
   IntentResult,
+  PageAsset,
+  PageProvider,
   PageRegionComposition,
   PageResponsiveBehavior,
   PageScaffold,
@@ -83,7 +85,7 @@ export function composePage(
         return `        {/* ${intentId}: ${result?.status ?? "missing"} */}`;
       }
       const name = componentName(intentId);
-      addImport(imports, `./${fileBase(intentId)}`, name);
+      addImport(imports, importModule(handoff.page_import_prefix, fileBase(intentId)), name);
       return `        <${name} />`;
     });
 
@@ -112,14 +114,12 @@ export function composePage(
     const collapse = rules.some((rule) => rule.strategy === "collapse");
     const collapseRule = rules.find((rule) => rule.strategy === "collapse");
     const disclosureClass = `page-disclosure-${safeClassName(region.id)}`;
-    let contentAttributes = shell.attributes;
     if (collapse) {
       const breakpoint = collapseRule?.breakpoint ?? "md";
       css.push(disclosureCss(disclosureClass, breakpoint));
-      contentAttributes = appendClassAttribute(shell.attributes, `${disclosureClass}-content`);
       if (!notes.some((note) => note.startsWith('"collapse"'))) {
         notes.push(
-          '"collapse" renders a native <details> disclosure: collapsed below its breakpoint, expanded at and above it. Keep or replace the summary text when you adapt the page.',
+          '"collapse" renders a checkbox/label disclosure: collapsed below its breakpoint, expanded at and above it. Keep or replace the label text when you adapt the page.',
         );
       }
     }
@@ -128,15 +128,16 @@ export function composePage(
       [
         ...(collapse
           ? [
-              "      <details>",
-              `        <summary className="page-disclosure-summary ${disclosureClass}-summary">${escapeText(region.label)}</summary>`,
+              `      <input type="checkbox" id="${disclosureClass}-toggle" aria-controls="${disclosureClass}-content" className="page-disclosure-toggle ${disclosureClass}-toggle" />`,
+              `      <label htmlFor="${disclosureClass}-toggle" className="page-disclosure-label ${disclosureClass}-label">${escapeText(region.label)}</label>`,
+              `      <div id="${disclosureClass}-content" className="page-disclosure-content ${disclosureClass}-content">`,
             ]
           : []),
-        `      <${shell.tag} id="${escapeAttribute(region.id)}" aria-labelledby="${escapeAttribute(region.id)}-heading"${contentAttributes}>`,
+        `      <${shell.tag} id="${escapeAttribute(region.id)}" aria-labelledby="${escapeAttribute(region.id)}-heading"${shell.attributes}>`,
         `        <h2 id="${escapeAttribute(region.id)}-heading">${escapeText(region.label)}</h2>`,
         ...children,
         `      </${shell.tag}>`,
-        ...(collapse ? ["      </details>"] : []),
+        ...(collapse ? ["      </div>"] : []),
       ].join("\n"),
     );
   }
@@ -149,14 +150,17 @@ export function composePage(
   const importSpecs: ImportSpec[] = [...imports.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([module, names]) => ({ module, names: [...names].sort() }));
-  const importLines = importSpecs.map(
-    (spec) => `import { ${spec.names.join(", ")} } from "${spec.module}";`,
-  );
-
-  const styleBlock =
+  const cssFile: PageAsset[] =
     css.length > 0
-      ? ["      <style>{`", ...css.join("\n").split("\n").map((line) => `        ${line}`), "      `}</style>"]
+      ? [{ filename: "page.css", language: "css", code: `${css.join("\n")}\n` }]
       : [];
+  const importLines = [
+    ...(cssFile.length > 0 ? ['import "./page.css";', ""] : []),
+    ...importSpecs.map(
+      (spec) => `import { ${spec.names.join(", ")} } from "${spec.module}";`,
+    ),
+  ];
+  const providers = usedModes.size > 0 ? providerHints(usedModes) : [];
 
   const states = [...new Set(handoff.page_plan.required_states)];
   const hideStates = states.filter((state) =>
@@ -184,7 +188,6 @@ export function composePage(
     `export default function Page${pageSignature} {`,
     "  return (",
     ...mainOpen,
-    ...(styleBlock.length > 0 ? styleBlock : []),
     ...stateMessages,
     ...(navLinks.length > 0
       ? [
@@ -205,8 +208,18 @@ export function composePage(
   ].join("\n");
 
   notes.push(
-    "Write this file next to the intent scaffolds and adjust relative imports if your project uses a different folder.",
+    handoff.page_import_prefix
+      ? `Page imports use the configured prefix "${handoff.page_import_prefix}"; write the intent scaffolds at that location.`
+      : "Write this file next to the intent scaffolds and adjust relative imports if your project uses a different folder.",
     "The page shell uses semantic main/header/nav/section elements; replace them with the project's layout component only if it preserves the same landmarks.",
+    ...(cssFile.length > 0
+      ? ["Scoped page CSS is returned in page.css; import it from Page.tsx instead of inlining a <style> block."]
+      : []),
+    ...(providers.length > 0
+      ? [
+          `Page providers: wrap the page in ${providers.map((provider) => provider.component).join(", ")} when the app does not already provide them.`,
+        ]
+      : []),
     ...(usedModes.size > 1
       ? [
           `Mixed-library page: responsive modes are selected per region (${[...usedModes]
@@ -223,6 +236,8 @@ export function composePage(
     imports: importSpecs,
     missing_intents: [...missing].sort(),
     notes,
+    files: cssFile,
+    providers,
   };
 }
 
@@ -449,6 +464,28 @@ function breakpointPx(breakpoint: string): number {
   return breakpoints[breakpoint] ?? 768;
 }
 
+function importModule(prefix: string | undefined, base: string): string {
+  if (!prefix) return `./${base}`;
+  const normalized = prefix.replace(/\/+$/, "");
+  return normalized ? `${normalized}/${base}` : `./${base}`;
+}
+
+function providerHints(modes: Set<PageResponsiveMode>): PageProvider[] {
+  const providers: PageProvider[] = [];
+  for (const mode of [...modes].sort()) {
+    if (mode === "mui") {
+      providers.push({ library: "mui", module: "@mui/material/styles", component: "ThemeProvider" });
+    }
+    if (mode === "chakra") {
+      providers.push({ library: "chakra", module: "@chakra-ui/react", component: "ChakraProvider" });
+    }
+    if (mode === "mantine") {
+      providers.push({ library: "mantine", module: "@mantine/core", component: "MantineProvider" });
+    }
+  }
+  return providers;
+}
+
 function boxImport(mode: PageResponsiveMode): string | undefined {
   if (mode === "mui") return "@mui/material";
   if (mode === "chakra") return "@chakra-ui/react";
@@ -469,17 +506,13 @@ function safeClassName(id: string): string {
 function disclosureCss(className: string, breakpoint: string): string {
   const px = breakpointPx(breakpoint);
   return [
-    `.${className}-summary { cursor: pointer; }`,
-    `@media (min-width: ${px}px) { .${className}-summary { display: none; } .${className}-content { display: block !important; } }`,
+    `.${className}-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }`,
+    `.${className}-label { display: inline-block; cursor: pointer; }`,
+    `.${className}-content { display: none; }`,
+    `.${className}-toggle:checked ~ .${className}-content { display: block; }`,
+    `.${className}-toggle:focus-visible ~ .${className}-label { outline: 2px solid currentColor; outline-offset: 2px; }`,
+    `@media (min-width: ${px}px) { .${className}-toggle { display: none; } .${className}-label { display: none; } .${className}-content { display: block; } }`,
   ].join("\n");
-}
-
-function appendClassAttribute(attributes: string, className: string): string {
-  const match = attributes.match(/className="([^"]*)"/);
-  if (match) {
-    return attributes.replace(match[0], `className="${match[1]} ${className}"`);
-  }
-  return `${attributes} className="${className}"`;
 }
 
 function stateMessagesFor(states: string[]): string[] {
