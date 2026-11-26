@@ -232,4 +232,24 @@ export default function Page() {
     expect(result.issues.map((issue) => issue.code)).toContain("COMPILE_ERROR");
     expect(result.issues.map((issue) => issue.code)).not.toContain("SYNTAX_ERROR");
   });
+
+  it("compiles a multi-dot stem (for example my.page.tsx -> my.page) as .tsx rather than dropping it", () => {
+    const page = `import "./my.page.css";
+export default function Page() {
+  return (
+    <main>
+      <section id="orders" className="flex">Orders</section>
+    </main>
+  );
+}
+`;
+    const result = verifyPage({
+      code: page,
+      files: [{ filename: "my.page.css", code: ".orders { display: flex; }" }],
+      page_plan: plan,
+      compile: true,
+    });
+    expect(result.passed).toBe(true);
+    expect(result.issues.map((issue) => issue.code)).not.toContain("COMPILE_ERROR");
+  });
 });

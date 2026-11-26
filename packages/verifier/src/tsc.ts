@@ -23,6 +23,11 @@ export interface CompileOptions {
   workDir?: string;
 }
 
+// Recognized non-source asset extensions that must never be written as .tsx.
+// Maintained as callers start passing new asset classes; content is untrusted data,
+// so we match by extension, not by sniffing content.
+const NON_SOURCE_EXTENSIONS = /\.css$|\.json$|\.svg$|\.png$|\.jpg$|\.jpeg$|\.gif$|\.ico$|\.webp$|\.avif$|\.woff$|\.woff2$|\.ttf$|\.eot$|\.otf$|\.mp3$|\.mp4$|\.webm$|\.ogg$|\.pdf$|\.xml$|\.yaml$|\.yml$|\.toml$|\.geojson$|\.md$|\.txt$|\.html$|\.htm$/im;
+
 /**
  * Type-check generated scaffolds in a throwaway project. Library types are
  * stubbed because the KB is the pinned surface; this catches syntax errors and
@@ -77,13 +82,21 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
       }
       usedNames.add(lower);
 
+      // A CompileFile.name is a bare stem (for example "Page" from "Page.tsx")
+      // or a source-suffixed name supplied by the caller (for example "my.page.tsx").
+      // Recognized source extensions are preserved; recognized non-source assets
+      // (CSS, JSON, images, …) are skipped; everything else defaults to .tsx so a
+      // stem that happens to contain a dot in the middle (for example "my.page")
+      // is still compiled as my.page.tsx rather than silently dropped.
       const sourceMatch = /\.(tsx?|jsx?)$/i.exec(file.name);
-      const ext = sourceMatch
-        ? sourceMatch[0]!
-        : file.name.includes(".")
-          ? null // non-source asset (for example CSS) — skip it
-          : ".tsx"; // bare stem supplied by the caller → default to .tsx
-      if (ext === null) continue;
+      let ext: string;
+      if (sourceMatch) {
+        ext = sourceMatch[0]!;
+      } else if (NON_SOURCE_EXTENSIONS.test(file.name)) {
+        continue; // skip known non-source assets — do not write them as .tsx
+      } else {
+        ext = ".tsx"; // bare stem, or stem with an unrecognized dot (for example "my.page")
+      }
 
       const imports = /^\s*import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/gm;
       let match: RegExpExecArray | null;
