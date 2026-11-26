@@ -190,7 +190,7 @@ async function main(): Promise<void> {
         writeFileSync(join(root, filename), intent.scaffold!);
       }
       writeFileSync(join(root, "Page.tsx"), pageCode);
-      for (const file of submitted.result.page?.files ?? []) {
+      for (const file of response.result.page?.files ?? []) {
         writeFileSync(join(root, file.filename), file.code);
       }
       writeFileSync(join(root, "main.tsx"), mainEntry(testCase.provider));

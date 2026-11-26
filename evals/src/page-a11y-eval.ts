@@ -100,6 +100,7 @@ async function main(): Promise<void> {
       '    <meta charset="utf-8" />',
       '    <meta name="viewport" content="width=device-width, initial-scale=1" />',
       "    <title>Generated page accessibility</title>",
+      '    <link rel="stylesheet" href="/bundle.css" />',
       "  </head>",
       '  <body><div id="root"></div><script src="/bundle.js"></script></body>',
       "</html>",
@@ -142,6 +143,11 @@ async function main(): Promise<void> {
       response.end(readFileSync(join(root, "bundle.js")));
       return;
     }
+    if (path === "/bundle.css") {
+      response.writeHead(200, { ...headers, "content-type": "text/css; charset=utf-8" });
+      response.end(readFileSync(join(root, "bundle.css")));
+      return;
+    }
     if (path === "/favicon.ico") {
       response.writeHead(204, headers);
       response.end();
@@ -161,7 +167,11 @@ async function main(): Promise<void> {
     for (const mode of MODES) {
       const page = composePage(handoff, submitted.result.intents, { responsiveMode: mode });
       if (!page) throw new Error(`no page for mode ${mode}`);
-      const staticCheck = verifyPage({ code: page.code, page_plan: handoff.page_plan });
+      const staticCheck = verifyPage({
+        code: page.code,
+        files: page.files.map((file) => ({ filename: file.filename, code: file.code })),
+        page_plan: handoff.page_plan,
+      });
       checks.push({
         name: `${mode}: static verify_page`,
         passed: staticCheck.passed,
