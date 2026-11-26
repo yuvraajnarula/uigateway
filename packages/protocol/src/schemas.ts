@@ -349,6 +349,82 @@ export const AcceptanceCriterionSchema = z.discriminatedUnion("type", [
 export type AcceptanceCriterion = z.infer<typeof AcceptanceCriterionSchema>;
 
 // ---------------------------------------------------------------------------
+// Page plan / composition
+// ---------------------------------------------------------------------------
+
+export const PageRequiredStateSchema = z.enum([
+  "loading",
+  "empty",
+  "error",
+  "success",
+  "disabled",
+]);
+export type PageRequiredState = z.infer<typeof PageRequiredStateSchema>;
+
+export const PagePlanRegionSchema = z.object({
+  id: z.string().min(1).max(128),
+  label: z.string().min(1).max(200),
+  intent_ids: z.array(z.string().min(1).max(128)).min(1).max(50),
+  order: z.number().int().min(0),
+  required: z.boolean().default(true),
+});
+export type PagePlanRegion = z.infer<typeof PagePlanRegionSchema>;
+
+export const PagePlanNavTargetSchema = z.object({
+  label: z.string().min(1).max(200),
+  target: z.string().min(1).max(2000),
+  intent_id: z.string().min(1).max(128).optional(),
+});
+export type PagePlanNavTarget = z.infer<typeof PagePlanNavTargetSchema>;
+
+export const PageResponsiveStrategySchema = z.enum([
+  "stack",
+  "cards",
+  "scroll",
+  "collapse",
+  "hide",
+  "reflow",
+]);
+export type PageResponsiveStrategy = z.infer<typeof PageResponsiveStrategySchema>;
+
+export const PageResponsiveBehaviorSchema = z.object({
+  region_id: z.string().min(1).max(128).optional(),
+  breakpoint: z.enum(["sm", "md", "lg", "xl"]).optional(),
+  strategy: PageResponsiveStrategySchema,
+  detail: z.string().min(1).max(500),
+});
+export type PageResponsiveBehavior = z.infer<typeof PageResponsiveBehaviorSchema>;
+
+export const PagePlanSchema = z.object({
+  primary_task: z.string().min(1).max(500),
+  regions: z.array(PagePlanRegionSchema).min(1).max(50),
+  nav_targets: z.array(PagePlanNavTargetSchema).max(50).default([]),
+  responsive: z.array(PageResponsiveBehaviorSchema).max(50).default([]),
+  required_states: z.array(PageRequiredStateSchema).max(10).default([]),
+});
+export type PagePlan = z.infer<typeof PagePlanSchema>;
+
+export const ScaffoldModeSchema = z.enum(["component", "page"]);
+export type ScaffoldMode = z.infer<typeof ScaffoldModeSchema>;
+
+// ---------------------------------------------------------------------------
+// Warnings
+// ---------------------------------------------------------------------------
+
+export const WarningCodeSchema = z.enum(["PREFERRED_COMPONENT_NOT_RETRIEVED"]);
+export type WarningCode = z.infer<typeof WarningCodeSchema>;
+
+export const WarningPayloadSchema = z.object({
+  code: WarningCodeSchema,
+  message: z.string().min(1),
+  reason: z.string().min(1),
+  suggested_fix: z.string().min(1),
+  intent_id: z.string().min(1).max(128).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
+});
+export type WarningPayload = z.infer<typeof WarningPayloadSchema>;
+
+// ---------------------------------------------------------------------------
 // Handoff
 // ---------------------------------------------------------------------------
 
@@ -366,6 +442,8 @@ export const HandoffSchema = z.object({
   intents: z.array(IntentSchema).min(1).max(50),
   acceptance_criteria: z.array(AcceptanceCriterionSchema).min(1),
   strict: z.boolean().default(false),
+  scaffold_mode: ScaffoldModeSchema.optional(),
+  page_plan: PagePlanSchema.optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type Handoff = z.infer<typeof HandoffSchema>;
@@ -454,6 +532,7 @@ export const IntentResultSchema = z.object({
   confidence: z.number().min(0).max(1),
   confidence_signals: ConfidenceSignalsSchema,
   verification: VerificationReportSchema.nullable(),
+  warnings: z.array(WarningPayloadSchema).optional(),
   error: ErrorPayloadSchema.optional(),
 });
 
@@ -476,6 +555,42 @@ export const AcceptanceReportSchema = z.object({
   passed: z.boolean(),
 });
 export type AcceptanceReport = z.infer<typeof AcceptanceReportSchema>;
+
+export const TokenProjectionFileSchema = z.object({
+  filename: z.string().min(1),
+  language: z.string().min(1),
+  code: z.string().min(1),
+});
+export type TokenProjectionFile = z.infer<typeof TokenProjectionFileSchema>;
+
+export const TokenProjectionSchema = z.object({
+  library: z.string().min(1),
+  strategy: z.enum(["css-variables", "theme-object", "project-tokens"]),
+  tokens: z.record(z.string(), z.string()),
+  files: z.array(TokenProjectionFileSchema).min(1),
+  notes: z.array(z.string()).max(20).default([]),
+});
+export type TokenProjection = z.infer<typeof TokenProjectionSchema>;
+
+export const PageRegionCompositionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  intent_ids: z.array(z.string().min(1)),
+  order: z.number().int().min(0),
+  status: z.enum(["mapped", "partial", "unmapped", "error"]),
+  component_ids: z.array(z.string().min(1)),
+});
+export type PageRegionComposition = z.infer<typeof PageRegionCompositionSchema>;
+
+export const PageScaffoldSchema = z.object({
+  filename: z.string().min(1),
+  code: z.string().min(1),
+  region_order: z.array(PageRegionCompositionSchema).min(1),
+  imports: z.array(ImportSpecSchema),
+  missing_intents: z.array(z.string()),
+  notes: z.array(z.string()).default([]),
+});
+export type PageScaffold = z.infer<typeof PageScaffoldSchema>;
 
 export const GatewayResultSchema = z.object({
   schema_version: z.string(),
@@ -503,6 +618,10 @@ export const GatewayResultSchema = z.object({
   }),
   layerTree: LayerTreeSchema.optional(),
   componentInstances: z.array(ComponentInstanceSchema).optional(),
+  page_plan: PagePlanSchema.optional(),
+  page: PageScaffoldSchema.optional(),
+  token_projection: z.array(TokenProjectionSchema).optional(),
+  warnings: z.array(WarningPayloadSchema).optional(),
   result_hash: HashSchema,
 });
 export type GatewayResult = z.infer<typeof GatewayResultSchema>;
