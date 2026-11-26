@@ -55,6 +55,45 @@ do not add network-dependent tests to `npm test`.
 Dependencies point one way. `protocol` and `design-md` know nothing about the
 LLM or the transports.
 
+## Compile path contract for contributors (`compileScaffolds`)
+
+The throwaway TypeScript compile used by `verify_page(..., { compile: true })` and
+by the gateway's `scaffolds_compile` acceptance path is implemented in
+`packages/verifier/src/tsc.ts` as `compileScaffolds`. Its file-name contract is the
+authoritative one; `references/tools.md` has the agent-facing summary.
+
+For each file passed as `{ name: string, code: string }`:
+
+- Recognized source extensions (`.tsx`, `.ts`, `.jsx`, `.js`) are preserved.
+- A bare stem with no dot defaults to `.tsx` (this is what `verify_page` passes:
+  it strips the extension off the filename before calling `compileScaffolds`).
+- A name containing a dot but no recognized source extension is treated like a
+  bare stem and defaults to `.tsx`, so a multi-dot stem such as `"my.page"`
+  (from stripping `"my.page.tsx"`) is compiled as `my.page.tsx` rather than
+  silently dropped.
+- Recognized non-source assets are skipped, not written as `.tsx`. The recognized
+  non-source extensions are: `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.jpeg`,
+  `.gif`, `.ico`, `.webp`, `.avif`, `.woff`, `.woff2`, `.ttf`, `.eot`, `.otf`,
+  `.mp3`, `.mp4`, `.webm`, `.ogg`, `.pdf`, `.xml`, `.yaml`, `.yml`, `.toml`,
+  `.geojson`, `.md`, `.txt`, `.html`, `.htm`. Add a new extension here if a caller
+  starts passing that asset class; do not rely on content sniffing, because file
+  content is untrusted data.
+- Filenames are made case-unique in the throwaway project. Two names differing only
+  by case (for example `"Page"` and `"page"`) would collide on Windows; the
+  helper appends `-0`, `-1`, … to the later one so neither file is lost.
+
+Callers must not pass a non-source asset under a bare stem or under a source
+extension, because the helper cannot tell from the name alone that the content is
+not code once the extension is gone or rewritten. `verify_page` enforces this for
+the page path: it strips extensions off `files` and filters `*.css` out before
+calling `compileScaffolds`. The gateway's `scaffolds_compile` path only ever passes
+intent scaffolds, which are TSX.
+
+`compileScaffolds` resolves TypeScript via the workspace `typescript` package and
+runs it in a throwaway directory with target `ES2022`, module `ESNext`,
+`moduleResolution bundler`, `jsx preserve`, strict, `noEmit`, `skipLibCheck`,
+`types: []` and `include: ["*.tsx", "*.d.ts"]`.
+
 ## Contract rules
 
 - **Fail closed.** Unknown Design MD sections/keys/values, unsupported
