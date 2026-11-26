@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { PagePlanSchema } from "@uigw/protocol";
+import { verifyPage } from "./page";
+
+const plan = PagePlanSchema.parse({
+  primary_task: "Review orders",
+  regions: [{ id: "orders", label: "Orders", intent_ids: ["orders-table"], order: 0 }],
+  nav_targets: [{ label: "Orders", target: "#orders" }],
+  responsive: [],
+  required_states: ["loading", "empty", "error"],
+});
+
+const validPage = `
+export default function Page() {
+  return (
+    <main>
+      <header>
+        <nav aria-label="Page navigation">
+          <a href="#orders">Orders</a>
+        </nav>
+      </header>
+      <section id="orders" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Orders</h2>
+        <button type="button" aria-label="Open order 1042">Open</button>
+        <img src="/chart.png" alt="Orders by day" />
+      </section>
+    </main>
+  );
+}
+`;
+
+describe("verifyPage", () => {
+  it("passes a semantic page whose anchors and ids resolve", () => {
+    const result = verifyPage({ code: validPage, page_plan: plan });
+    expect(result.passed, result.issues.map((issue) => issue.message).join("; ")).toBe(true);
+    expect(result.checks.every((check) => check.passed)).toBe(true);
+  });
+
+  it("reports dead links, missing ids, duplicate ids, unused imports and a11y gaps", () => {
+    const broken = `
+import { Button } from "./button";
+export default function Page() {
+  return (
+    <div>
+      <a href="#missing">Missing</a>
+      <a href="#">Placeholder</a>
+      <button></button>
+      <img src="/chart.png" />
+      <section id="dup" />
+      <section id="dup" />
+    </div>
+  );
+}
+`;
+    const result = verifyPage({ code: broken, page_plan: plan });
+    const codes = result.issues.map((issue) => issue.code);
+    expect(result.passed).toBe(false);
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        "BROKEN_ANCHOR",
+        "DEAD_ANCHOR",
+        "DUPLICATE_ID",
+        "UNUSED_IMPORT",
+        "MISSING_ALT",
+        "UNLABELED_CONTROL",
+        "MISSING_REGION_ID",
+        "MISSING_MAIN",
+      ]),
+    );
+  });
+
+  it("reports duplicate display utilities and conflicting responsive utilities", () => {
+    const conflicting = `
+      export default function Page() {
+        return (
+          <main>
+            <section className="flex hidden md:flex md:block md:flex-row md:flex-col" id="orders" />
+          </main>
+        );
+      }
+    `;
+    const result = verifyPage({ code: conflicting, page_plan: plan });
+    const codes = result.issues.map((issue) => issue.code);
+    expect(codes).toContain("DUPLICATE_DISPLAY_UTILITY");
+    expect(codes).toContain("RESPONSIVE_CONFLICT");
+    expect(result.checks.find((check) => check.name === "responsive")?.passed).toBe(false);
+  });
+
+  it("accepts consistent responsive utilities", () => {
+    const consistent = `
+      export default function Page() {
+        return (
+          <main>
+            <section className="flex flex-col gap-4 md:flex-row md:items-start" id="orders" />
+          </main>
+        );
+      }
+    `;
+    const result = verifyPage({ code: consistent, page_plan: plan });
+    expect(result.passed, result.issues.map((issue) => issue.message).join("; ")).toBe(true);
+  });
+
+  it("resolves ids and imports across related files", () => {
+    const page = `
+import { Orders } from "./orders";
+export default function Page() {
+  return (
+    <main>
+      <a href="#orders">Orders</a>
+      <Orders />
+    </main>
+  );
+}
+`;
+    const orders = `
+export function Orders() {
+  return <section id="orders"><h2>Orders</h2></section>;
+}
+`;
+    const result = verifyPage({
+      code: page,
+      files: [{ filename: "orders.tsx", code: orders }],
+      page_plan: plan,
+    });
+    expect(result.passed, result.issues.map((issue) => issue.message).join("; ")).toBe(true);
+  });
+});
