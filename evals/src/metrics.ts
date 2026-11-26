@@ -148,7 +148,11 @@ export function computeMetrics(records: EvalRecord[], knownComponentIds: Set<str
   const predicted = records.flatMap((record) => record.predicted);
   const hallucinations = predicted.filter((id) => !knownComponentIds.has(id)).length;
   const hits = records.filter(
-    (record) => record.predicted.length > 0 && record.acceptable.includes(record.predicted[0]!),
+    (record) =>
+      (record.acceptable.length === 0 &&
+        record.predicted.length === 0 &&
+        record.outcome !== "FAILED") ||
+      (record.predicted.length > 0 && record.acceptable.includes(record.predicted[0]!)),
   ).length;
   const silentWrong = records.filter(
     (record) =>
