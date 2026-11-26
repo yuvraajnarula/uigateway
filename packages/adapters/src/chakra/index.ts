@@ -11,7 +11,7 @@ import {
 import { chakraManifest } from "./manifest";
 
 const TOKEN_MAP: Record<string, string> = {
-  "color.primary": "colors.primary.500",
+  "color.primary": "colors.blue.500",
   "color.surface": "colors.white",
   "color.text": "colors.gray.900",
   "color.muted": "colors.gray.500",

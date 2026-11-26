@@ -42,7 +42,23 @@ describe("projectDesignTokens", () => {
     const mantine = projectDesignTokens(design, mantineAdapter ? [mantineAdapter] : []).find(
       (projection) => projection.library === "mantine",
     );
+    expect(mantine?.files[0]?.code).toContain('from "@mantine/core"');
+    expect(mantine?.files[0]?.code).toContain("createTheme(");
     expect(mantine?.files[0]?.code).toContain('"blue": [');
     expect(mantine?.files[0]?.code).toMatch(/"blue": \[\s*(null,\s*)*"#0f172a"/);
+    expect(mantine?.files[0]?.code).toMatch(/"white": "#ffffff"/);
+  });
+
+  it("emits a native Chakra extendTheme override", () => {
+    const chakraAdapter = createDefaultAdapters().find(
+      (adapter) => adapter.capabilities.library === "chakra",
+    );
+    const chakra = projectDesignTokens(design, chakraAdapter ? [chakraAdapter] : []).find(
+      (projection) => projection.library === "chakra",
+    );
+    expect(chakra?.files[0]?.code).toContain('from "@chakra-ui/react"');
+    expect(chakra?.files[0]?.code).toContain("extendTheme(");
+    expect(chakra?.files[0]?.code).toContain('"blue": {');
+    expect(chakra?.files[0]?.code).toMatch(/"500": "#0f172a"/);
   });
 });
