@@ -10,8 +10,10 @@ import type {
 export type PageResponsiveMode = "tailwind" | "mui" | "chakra" | "mantine" | "html";
 
 export interface ComposePageOptions {
-  /** Styling surface of the library that produced the mapped components. */
+  /** Styling surface used when per-region inference is not provided. */
   responsiveMode?: PageResponsiveMode;
+  /** Choose a mode from the libraries mapped inside one region. */
+  responsiveModeFor?: (libraries: string[]) => PageResponsiveMode;
 }
 
 interface RegionShell {
@@ -37,7 +39,8 @@ export function composePage(
 ): PageScaffold | undefined {
   if (handoff.scaffold_mode !== "page" || !handoff.page_plan) return undefined;
 
-  const mode = options.responsiveMode ?? "html";
+  const fallbackMode = options.responsiveMode ?? "html";
+  const usedModes = new Set<PageResponsiveMode>();
   const byIntent = new Map(intents.map((intent) => [intent.intent_id, intent]));
   const regions = [...handoff.page_plan.regions].sort((a, b) => a.order - b.order);
   const imports = new Map<string, Set<string>>();
@@ -91,6 +94,13 @@ export function composePage(
       specificRules.length > 0
         ? specificRules
         : handoff.page_plan.responsive.filter((rule) => !rule.region_id);
+    const regionLibraries = mapped.flatMap((result) =>
+      result.mappings.map((mapping) => mapping.library),
+    );
+    const mode = options.responsiveModeFor
+      ? options.responsiveModeFor(regionLibraries)
+      : fallbackMode;
+    usedModes.add(mode);
     const shell = renderShell(region, rules, mode);
     if (shell.usesBox) {
       const boxModule = boxImport(mode);
@@ -100,21 +110,29 @@ export function composePage(
     notes.push(...shell.notes);
 
     const collapse = rules.some((rule) => rule.strategy === "collapse");
-    if (collapse && !notes.some((note) => note.startsWith('"collapse"'))) {
-      notes.push(
-        '"collapse" renders as a native <details>/<summary> disclosure, open by default; keep or replace the summary text when you adapt the page.',
-      );
+    const collapseRule = rules.find((rule) => rule.strategy === "collapse");
+    const disclosureClass = `page-disclosure-${safeClassName(region.id)}`;
+    let contentAttributes = shell.attributes;
+    if (collapse) {
+      const breakpoint = collapseRule?.breakpoint ?? "md";
+      css.push(disclosureCss(disclosureClass, breakpoint));
+      contentAttributes = appendClassAttribute(shell.attributes, `${disclosureClass}-content`);
+      if (!notes.some((note) => note.startsWith('"collapse"'))) {
+        notes.push(
+          '"collapse" renders a native <details> disclosure: collapsed below its breakpoint, expanded at and above it. Keep or replace the summary text when you adapt the page.',
+        );
+      }
     }
 
     sections.push(
       [
         ...(collapse
           ? [
-              "      <details open>",
-              `        <summary>${escapeText(region.label)}</summary>`,
+              "      <details>",
+              `        <summary className="page-disclosure-summary ${disclosureClass}-summary">${escapeText(region.label)}</summary>`,
             ]
           : []),
-        `      <${shell.tag} id="${escapeAttribute(region.id)}" aria-labelledby="${escapeAttribute(region.id)}-heading"${shell.attributes}>`,
+        `      <${shell.tag} id="${escapeAttribute(region.id)}" aria-labelledby="${escapeAttribute(region.id)}-heading"${contentAttributes}>`,
         `        <h2 id="${escapeAttribute(region.id)}-heading">${escapeText(region.label)}</h2>`,
         ...children,
         `      </${shell.tag}>`,
@@ -140,13 +158,34 @@ export function composePage(
       ? ["      <style>{`", ...css.join("\n").split("\n").map((line) => `        ${line}`), "      `}</style>"]
       : [];
 
+  const states = [...new Set(handoff.page_plan.required_states)];
+  const hideStates = states.filter((state) =>
+    ["loading", "empty", "error"].includes(state),
+  );
+  const stateAlias = states.length > 0
+    ? [`type PageState = ${["ready", ...states].map((state) => `"${state}"`).join(" | ")};`, ""]
+    : [];
+  const pageSignature = states.length > 0
+    ? '({ state = "ready" }: { state?: PageState })'
+    : "()";
+  const stateMessages = stateMessagesFor(states);
+  const contentOpen = hideStates.length > 0
+    ? [`      <div hidden={${hideStates.map((state) => `state === "${state}"`).join(" || ")}}>`]
+    : [];
+  const contentClose = hideStates.length > 0 ? ["      </div>"] : [];
+  const mainOpen = hideStates.includes("loading")
+    ? ['    <main aria-busy={state === "loading"}>']
+    : ["    <main>"];
+
   const code = [
     ...importLines,
     "",
-    "export default function Page() {",
+    ...stateAlias,
+    `export default function Page${pageSignature} {`,
     "  return (",
-    "    <main>",
+    ...mainOpen,
     ...(styleBlock.length > 0 ? styleBlock : []),
+    ...stateMessages,
     ...(navLinks.length > 0
       ? [
           "      <header>",
@@ -156,7 +195,9 @@ export function composePage(
           "      </header>",
         ]
       : []),
+    ...contentOpen,
     ...sections,
+    ...contentClose,
     "    </main>",
     "  );",
     "}",
@@ -166,6 +207,13 @@ export function composePage(
   notes.push(
     "Write this file next to the intent scaffolds and adjust relative imports if your project uses a different folder.",
     "The page shell uses semantic main/header/nav/section elements; replace them with the project's layout component only if it preserves the same landmarks.",
+    ...(usedModes.size > 1
+      ? [
+          `Mixed-library page: responsive modes are selected per region (${[...usedModes]
+            .sort()
+            .join(", ")}); keep each region's library provider in the page tree.`,
+        ]
+      : []),
   );
 
   return {
@@ -416,6 +464,39 @@ function addImport(imports: Map<string, Set<string>>, module: string, name: stri
 
 function safeClassName(id: string): string {
   return id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "region";
+}
+
+function disclosureCss(className: string, breakpoint: string): string {
+  const px = breakpointPx(breakpoint);
+  return [
+    `.${className}-summary { cursor: pointer; }`,
+    `@media (min-width: ${px}px) { .${className}-summary { display: none; } .${className}-content { display: block !important; } }`,
+  ].join("\n");
+}
+
+function appendClassAttribute(attributes: string, className: string): string {
+  const match = attributes.match(/className="([^"]*)"/);
+  if (match) {
+    return attributes.replace(match[0], `className="${match[1]} ${className}"`);
+  }
+  return `${attributes} className="${className}"`;
+}
+
+function stateMessagesFor(states: string[]): string[] {
+  const messages: string[] = [];
+  if (states.includes("loading")) {
+    messages.push('      {state === "loading" && <p role="status">Loading page…</p>}');
+  }
+  if (states.includes("empty")) {
+    messages.push('      {state === "empty" && <p role="status">Nothing to show yet.</p>}');
+  }
+  if (states.includes("error")) {
+    messages.push('      {state === "error" && <p role="alert">Could not load this page. Try again.</p>}');
+  }
+  if (states.includes("disabled")) {
+    messages.push('      {state === "disabled" && <p role="status">This page is not available.</p>}');
+  }
+  return messages;
 }
 
 function componentName(intentId: string): string {
