@@ -66,10 +66,14 @@ Read `references/tools.md` for the tool contract and
      `description`, `elements`, and attributes;
    - `project: { dir: "." }` (or omit to use `--project`);
    - optional `acceptance_criteria` (defaults to `all_intents_mapped`);
-   - optional `strict`, `metadata`, `handoff_id`.
+   - optional `strict`, `metadata`, `handoff_id`;
+   - for a whole screen, `scaffold_mode: "page"` and optionally a
+     `page_plan` (primary task, ordered regions, nav targets, responsive
+     behavior, required states). `build_handoff` derives a plan when omitted
+     and returns it as `composition_plan`.
    `build_handoff` generates the wireframe, pins the profile and hash, and
-   returns `{ handoff, validation }`. If `validation.ok` is false, fix the
-   input and rebuild. Do not hand-write the JSON.
+   returns `{ handoff, validation, composition_plan }`. If `validation.ok` is
+   false, fix the input and rebuild. Do not hand-write the JSON.
 
 5. **Validate.** Call `validate_handoff` on the returned `handoff`. It runs the
    gateway's pre-flight checks plus a strict semantic gate: schema and version,
@@ -89,6 +93,14 @@ Read `references/tools.md` for the tool contract and
    - The gateway never writes files; you do.
    - If `dependency_changes` contains `requires_approval: true`, ask before
      installing anything.
+   - In page mode, write the composed `page` as `Page.tsx` after its mapped
+     intent scaffolds. Check `region_order` and `missing_intents`; do not
+     silently drop an unmapped region. Responsive rules are already translated
+     to the mapped library (Tailwind classes, MUI `sx`, Chakra props or scoped
+     CSS); keep the generated breakpoints unless the project requires others.
+   - Call `verify_page` on the page source (pass the intent scaffolds as
+     `files` and the same `page_plan`). Fix broken anchors, missing ids,
+     unused imports and missing accessible names before claiming done.
    - Run the project's typecheck/lint after writing. If a scaffold fails in the
      real project, report the exact error; do not substitute a different
      component.
@@ -174,6 +186,9 @@ applied and ask the exact questions. Do not dump the full gateway JSON.
 - `references/outcomes.md` — outcome table, result fields, reporting and
   file-writing policy.
 - `references/errors.md` — error codes and retry policy.
+- `references/patterns.md` — page plan, dashboard pattern and page checks.
+- `references/composition-apis.md` — version-sensitive library APIs and token
+  projection.
 - `references/tools.md` — tool order, inputs, resources and MCP setup.
 - `examples/design-md.md`, `examples/handoff.json` — complete examples.
 

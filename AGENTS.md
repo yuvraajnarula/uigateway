@@ -23,6 +23,8 @@ npm run eval           # golden set + stand-in arms
 npm run eval:agent     # agent tool contract (build -> validate -> submit)
 npm run eval:claude    # requires ANTHROPIC_API_KEY
 npm run eval:groq      # requires GROQ_API_KEY
+npm run eval:site      # Playwright site eval (installed Chrome)
+npm run eval:page      # generated page shell accessibility eval (installed Chrome)
 npm run calibration    # writes docs/calibration.svg
 npm run cli -- <args>
 npm run mcp:config -- --project <target>

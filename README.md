@@ -35,6 +35,8 @@ npm run eval            # pre-registered eval harness (offline stand-in arms)
 npm run eval:agent      # build -> validate -> submit contract over the golden set
 npm run eval:claude     # real Claude three-arm run (requires ANTHROPIC_API_KEY)
 npm run eval:groq       # OpenAI-compatible/Groq run (requires GROQ_API_KEY)
+npm run eval:site       # Playwright site eval over the dashboard fixture
+npm run eval:page       # generated page shell: axe, keyboard, landmarks, mobile
 npm run calibration     # reliability curve -> docs/calibration.svg
 ```
 
@@ -52,6 +54,8 @@ references and examples:
 | `references/handoff.md` | Handoff fields, wireframe convention, hashing, idempotency. |
 | `references/outcomes.md` | Outcome table, result fields, reporting, file-writing policy. |
 | `references/errors.md` | Error codes and retry policy. |
+| `references/patterns.md` | Page plan, dashboard pattern, required states and page checks. |
+| `references/composition-apis.md` | Version-sensitive library APIs and token projection. |
 | `references/tools.md` | Tool order, inputs, MCP resources and setup. |
 | `examples/design-md.md` | Valid example Design MD. |
 | `examples/handoff-input.json` | Builder input for regenerating the example handoff. |
@@ -71,7 +75,7 @@ repository.
 
 ## MCP
 
-The MCP server exposes eight tools over stdio:
+The MCP server exposes nine tools over stdio:
 
 - `detect_project` — profile, provenance, confidence, `needs_input`.
 - `describe_kb` — supported libraries, entries, `kb_version`.
@@ -82,7 +86,11 @@ The MCP server exposes eight tools over stdio:
 - `validate_handoff` — the gateway's pre-flight checks plus a strict semantic
   gate, including Design MD compilation, schema version, KB freshness and
   satisfiability.
-- `submit_handoff` — returns the result, `state` and `ownership_returned`.
+- `submit_handoff` — returns the result, `state` and `ownership_returned`,
+  plus `page_plan`, `page`, `token_projection` and `warnings` when present.
+- `verify_page` — read-only page check for anchors, ids, unused imports, basic
+  a11y, the main landmark, duplicate display utilities and responsive
+  breakpoint conflicts.
 - `get_handoff` — state, ownership, lease and result from the event log.
 
 It also serves the references and examples as MCP resources
@@ -94,7 +102,8 @@ Agent order:
 
 ```text
 detect_project -> describe_kb -> validate_design_md -> build_handoff
-  -> validate_handoff -> submit_handoff -> get_handoff
+  -> validate_handoff -> submit_handoff -> (write files) -> verify_page
+  -> get_handoff
 ```
 
 Do not skip `build_handoff`; it generates the wireframe and hash that the
@@ -250,6 +259,14 @@ if (response.ok) {
   or submitted, or if the positive mapped rate drops below 70%.
 - `npm run eval:claude` runs the real Claude arms (`ANTHROPIC_API_KEY`).
 - `npm run eval:groq` runs the OpenAI-compatible/Groq arms (`GROQ_API_KEY`).
+- `npm run eval:site` serves the dashboard fixture and drives it in installed
+  Chrome with `playwright-core`; it checks anchors, search/empty state, row
+  detail, mobile navigation and console errors. It is not part of `npm test`.
+- `npm run eval:page` composes the page shell for every responsive mode,
+  bundles it with stub intent components, and runs axe WCAG A/AA, landmark,
+  anchor, keyboard, focus, mobile-overflow and console checks in Chrome. It
+  checks the shell, not the real library components. It is not part of
+  `npm test`.
 - `--local-llm` supports Ollama; `--simulatedBehavior` supports deterministic
   stand-ins. See `docs/metrics.md`.
 - For API-backed evals, copy `.env.example` to `.env` and fill in the key.
