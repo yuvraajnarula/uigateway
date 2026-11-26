@@ -251,7 +251,25 @@ describe("gateway", () => {
     });
     expect(page?.code).toContain('import { Box } from "@mui/material";');
     expect(page?.code).toContain('import { Box } from "@chakra-ui/react";');
+    expect(page?.providers.map((provider) => provider.component)).toEqual(
+      expect.arrayContaining(["ThemeProvider", "ChakraProvider"]),
+    );
     expect(page?.notes.join(" ")).toContain("Mixed-library page");
+  });
+
+  it("uses a configured import prefix for page components", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      scaffold_mode: "page",
+      page_import_prefix: "@/components/intents",
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    expect(response.result.page?.code).toContain(
+      'from "@/components/intents/submit-order"',
+    );
+    expect(response.result.page?.notes.join(" ")).toContain("@/components/intents");
   });
 
   it("translates page responsive rules to MUI sx", async () => {
@@ -334,8 +352,11 @@ describe("gateway", () => {
     const code = response.result.page?.code ?? "";
     expect(code).toContain('<input type="checkbox"');
     expect(code).toContain(">Orders</label>");
-    expect(code).toContain(":checked ~ .page-disclosure");
     expect(code).not.toContain('className="hidden md:block"');
+    expect(code).toContain('import "./page.css";');
+    expect(code).not.toContain("<style>");
+    expect(response.result.page?.files[0]?.filename).toBe("page.css");
+    expect(response.result.page?.files[0]?.code).toContain(":checked ~ .page-disclosure");
     expect(response.result.page?.notes.join(" ")).toContain("checkbox/label");
   });
 
@@ -372,9 +393,18 @@ describe("gateway", () => {
     if (!response.ok) return;
     const code = response.result.page?.code ?? "";
     expect(code).toContain('import { Box } from "@mantine/core";');
-    expect(code).toContain("<style>{`");
-    expect(code).toContain("@media (min-width: 768px)");
-    expect(verifyPage({ code, page_plan: handoff.page_plan }).passed).toBe(true);
+    expect(code).toContain('import "./page.css";');
+    expect(response.result.page?.files[0]?.code).toContain("@media (min-width: 768px)");
+    expect(
+      verifyPage({
+        code,
+        files: (response.result.page?.files ?? []).map((file) => ({
+          filename: file.filename,
+          code: file.code,
+        })),
+        page_plan: handoff.page_plan,
+      }).passed,
+    ).toBe(true);
   });
 
   it("emits scoped responsive CSS for Mantine", async () => {
@@ -385,9 +415,9 @@ describe("gateway", () => {
     if (!response.ok) return;
     const page = composePage(handoff, response.result.intents, { responsiveMode: "mantine" });
     expect(page?.code).toContain('import { Box } from "@mantine/core";');
-    expect(page?.code).toContain("<style>{`");
-    expect(page?.code).toContain("@media (min-width: 768px)");
-    expect(page?.code).toContain("flex-direction: row");
+    expect(page?.code).toContain('import "./page.css";');
+    expect(page?.files[0]?.code).toContain("@media (min-width: 768px)");
+    expect(page?.files[0]?.code).toContain("flex-direction: row");
   });
 
   it("does not return a page unless page mode is requested", async () => {
