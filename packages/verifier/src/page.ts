@@ -154,8 +154,7 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
 
   for (const source of sources) {
     for (const node of source.jsx) {
-      const className = stringAttribute(node, "className");
-      if (className) issues.push(...responsiveUtilityIssues(className, source.filename));
+      issues.push(...responsiveNodeIssues(node, source.filename));
       const tag = node.tag.toLowerCase();
       if (tag === "img" && stringAttribute(node, "alt") === undefined) {
         issues.push({
@@ -271,32 +270,98 @@ const DISPLAY_UTILITIES = new Set([
   "table-row-group",
 ]);
 
-interface UtilityGroup {
+interface ResponsiveEntry {
+  scope: string;
+  breakpoint: string;
+  family: string;
+  value: string;
+  token: string;
+}
+
+interface ConflictGroup {
   breakpoint: string;
   family: string;
   values: Map<string, string[]>;
 }
 
-function responsiveUtilityIssues(className: string, file: string): VerifyPageIssue[] {
-  const groups = new Map<string, UtilityGroup>();
-  const displayByBreakpoint = new Map<string, string[]>();
+function responsiveNodeIssues(node: ParsedJsxNode, file: string): VerifyPageIssue[] {
+  const entries: ResponsiveEntry[] = [];
+  const className = stringAttribute(node, "className");
+  if (className) {
+    for (const token of className.split(/\s+/).filter(Boolean)) {
+      const [breakpoint, utility] = splitUtility(token);
+      const family = utilityFamily(utility);
+      if (!family) continue;
+      entries.push({ scope: "element", breakpoint, family, value: utility, token });
+    }
+  }
 
-  for (const token of className.split(/\s+/).filter(Boolean)) {
-    const [breakpoint, utility] = splitUtility(token);
-    const family = utilityFamily(utility);
+  for (const attribute of node.attributes) {
+    if (attribute.name === "className") continue;
+    if (attribute.name === "sx" && attribute.kind === "expression") {
+      for (const value of parseResponsiveObject(attribute.expression ?? "")) {
+        const family = propertyFamily(value.key);
+        if (family) {
+          entries.push({
+            scope: "element",
+            breakpoint: normalizeBreakpoint(value.breakpoint),
+            family,
+            value: value.value,
+            token: value.value,
+          });
+        }
+      }
+      continue;
+    }
+    const family = propertyFamily(attribute.name);
     if (!family) continue;
+    if (attribute.kind === "string" && typeof attribute.value === "string") {
+      entries.push({
+        scope: "element",
+        breakpoint: "base",
+        family,
+        value: attribute.value,
+        token: attribute.value,
+      });
+    } else if (attribute.kind === "expression") {
+      for (const value of parseBreakpointValues(attribute.expression ?? "")) {
+        entries.push({
+          scope: "element",
+          breakpoint: normalizeBreakpoint(value.breakpoint),
+          family,
+          value: value.value,
+          token: value.value,
+        });
+      }
+    }
+  }
 
-    const key = `${breakpoint}:${family}`;
-    const group = groups.get(key) ?? { breakpoint, family, values: new Map() };
-    const values = group.values.get(utility) ?? [];
-    values.push(token);
-    group.values.set(utility, values);
+  const issues = conflictIssues(entries, file);
+  if (node.tag.toLowerCase() === "style" && node.text_content) {
+    issues.push(...cssResponsiveIssues(node.text_content, file));
+  }
+  return issues;
+}
+
+function conflictIssues(entries: ResponsiveEntry[], file: string): VerifyPageIssue[] {
+  const groups = new Map<string, ConflictGroup>();
+  const displays = new Map<string, string[]>();
+  for (const entry of entries) {
+    const key = `${entry.scope}:${entry.breakpoint}:${entry.family}`;
+    const group = groups.get(key) ?? {
+      breakpoint: entry.breakpoint,
+      family: entry.family,
+      values: new Map(),
+    };
+    const values = group.values.get(entry.value) ?? [];
+    values.push(entry.token);
+    group.values.set(entry.value, values);
     groups.set(key, group);
-
-    if (family === "display") {
-      const displays = displayByBreakpoint.get(breakpoint) ?? [];
-      displays.push(token);
-      displayByBreakpoint.set(breakpoint, displays);
+    if (entry.family === "display") {
+      const displayKey = `${entry.scope}:${entry.breakpoint}`;
+      const list = displays.get(displayKey) ?? [];
+      list.push(entry.token);
+      displays.set(displayKey, list);
     }
   }
 
@@ -305,18 +370,19 @@ function responsiveUtilityIssues(className: string, file: string): VerifyPageIss
     if (group.values.size > 1) {
       issues.push({
         code: "RESPONSIVE_CONFLICT",
-        message: `${group.breakpoint} has conflicting ${group.family} utilities: ${[...group.values.values()]
+        message: `${group.breakpoint} has conflicting ${group.family} values: ${[...group.values.values()]
           .flat()
           .join(", ")}`,
         file,
       });
     }
   }
-  for (const [breakpoint, tokens] of displayByBreakpoint) {
+  for (const [key, tokens] of displays) {
     if (tokens.length > 1) {
+      const breakpoint = key.slice(key.lastIndexOf(":") + 1);
       issues.push({
         code: "DUPLICATE_DISPLAY_UTILITY",
-        message: `${breakpoint} contains more than one display utility: ${tokens.join(", ")}`,
+        message: `${breakpoint} contains more than one display value: ${tokens.join(", ")}`,
         file,
       });
     }
@@ -340,6 +406,104 @@ function utilityFamily(utility: string): string | undefined {
   if (/^items-/.test(utility)) return "align-items";
   if (/^justify-/.test(utility)) return "justify-content";
   return undefined;
+}
+
+function propertyFamily(property: string): string | undefined {
+  const normalized = property.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+  if (normalized === "display") return "display";
+  if (normalized === "flex-direction") return "flex-direction";
+  if (normalized === "grid-template-columns") return "grid-template-columns";
+  if (normalized === "overflow-x") return "overflow-x";
+  if (normalized === "flex-wrap") return "flex-wrap";
+  if (normalized === "align-items") return "align-items";
+  if (normalized === "justify-content") return "justify-content";
+  return undefined;
+}
+
+function normalizeBreakpoint(breakpoint: string): string {
+  if (breakpoint === "base" || breakpoint === "xs") return "base";
+  if (BREAKPOINTS.has(breakpoint)) return breakpoint;
+  if (/^\d+px$/.test(breakpoint)) return breakpoint;
+  return "base";
+}
+
+function parseResponsiveObject(expression: string): Array<{ key: string; breakpoint: string; value: string }> {
+  const properties: Array<{ key: string; breakpoint: string; value: string }> = [];
+  const propertyPattern = /([A-Za-z][\w-]*)\s*:\s*(\{[^{}]*\}|"[^"]*"|'[^']*'|[^,}]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = propertyPattern.exec(expression))) {
+    const key = match[1]!;
+    const raw = match[2]!.trim();
+    if (raw.startsWith("{")) {
+      const innerPattern = /([A-Za-z][\w-]*)\s*:\s*("[^"]*"|'[^']*'|[^,}]+)/g;
+      let inner: RegExpExecArray | null;
+      while ((inner = innerPattern.exec(raw))) {
+        properties.push({
+          key,
+          breakpoint: inner[1]!,
+          value: cleanValue(inner[2]!),
+        });
+      }
+    } else {
+      properties.push({ key, breakpoint: "base", value: cleanValue(raw) });
+    }
+  }
+  return properties;
+}
+
+function parseBreakpointValues(
+  expression: string,
+): Array<{ breakpoint: string; value: string }> {
+  const values: Array<{ breakpoint: string; value: string }> = [];
+  const pattern = /([A-Za-z][\w-]*)\s*:\s*("[^"]*"|'[^']*'|[^,}]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(expression))) {
+    values.push({
+      breakpoint: match[1]!,
+      value: cleanValue(match[2]!),
+    });
+  }
+  if (values.length === 0) {
+    values.push({ breakpoint: "base", value: cleanValue(expression) });
+  }
+  return values;
+}
+
+function cleanValue(value: string): string {
+  return value.trim().replace(/^["']|["']$/g, "").replace(/\s*!important\s*$/, "");
+}
+
+function cssResponsiveIssues(css: string, file: string): VerifyPageIssue[] {
+  const entries: ResponsiveEntry[] = [];
+  for (const line of css.split(/\r?\n/)) {
+    const media = line.match(/@media\s*\(min-width:\s*(\d+px)\)\s*\{\s*([^{}]+)\{\s*([^{}]*)\}\s*\}/);
+    if (media) {
+      entries.push(...cssEntries(media[2]!, media[1]!, media[3]!));
+      continue;
+    }
+    const block = line.match(/^\s*([^{}]+)\{\s*([^{}]*)\}\s*$/);
+    if (block) entries.push(...cssEntries(block[1]!, "base", block[2]!));
+  }
+  return conflictIssues(entries, file);
+}
+
+function cssEntries(selector: string, breakpoint: string, declarations: string): ResponsiveEntry[] {
+  const entries: ResponsiveEntry[] = [];
+  for (const declaration of declarations.split(";")) {
+    const match = declaration.match(/^\s*([A-Za-z-]+)\s*:\s*(.+?)\s*$/);
+    if (!match) continue;
+    const family = propertyFamily(match[1]!);
+    if (!family) continue;
+    const value = cleanValue(match[2]!);
+    entries.push({
+      scope: `css:${selector.trim()}`,
+      breakpoint,
+      family,
+      value,
+      token: `${match[1]}: ${value}`,
+    });
+  }
+  return entries;
 }
 
 function stringAttribute(node: ParsedJsxNode, name: string): string | undefined {

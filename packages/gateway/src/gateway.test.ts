@@ -225,7 +225,9 @@ describe("gateway", () => {
     expect(response.result.page?.missing_intents).toEqual([]);
     expect(response.result.page?.code).toContain('from "./submit-order"');
     expect(response.result.page?.code).toContain('id="region-orders-table"');
-    expect(response.result.page?.code).toContain("<main>");
+    expect(response.result.page?.code).toContain("<main");
+    expect(response.result.page?.code).toContain('type PageState = "ready" | "loading" | "empty" | "error";');
+    expect(response.result.page?.code).toContain('{state === "loading" && <p role="status">Loading page…</p>}');
     expect(response.result.page?.code).toContain(
       'className="flex flex-col gap-4 md:flex-row md:items-start"',
     );
@@ -309,8 +311,9 @@ describe("gateway", () => {
     expect(response.ok).toBe(true);
     if (!response.ok) return;
     const code = response.result.page?.code ?? "";
-    expect(code).toContain("<details open>");
-    expect(code).toContain("<summary>Orders</summary>");
+    expect(code).toContain("<details>");
+    expect(code).toContain(">Orders</summary>");
+    expect(code).toContain("display: block !important");
     expect(code).not.toContain('className="hidden md:block"');
     expect(response.result.page?.notes.join(" ")).toContain("native <details>");
   });

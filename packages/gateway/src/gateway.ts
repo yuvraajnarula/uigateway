@@ -438,7 +438,7 @@ export class Gateway {
     }
 
     const page = composePage(handoff, intentResults, {
-      responsiveMode: pageResponsiveMode(intentResults, targetAdapters),
+      responsiveModeFor: (libraries) => pageResponsiveModeForLibraries(libraries, targetAdapters),
     });
     const warnings = intentResults.flatMap((intent) => intent.warnings ?? []);
     const completedAt = iso(this.clock.now());
@@ -980,15 +980,13 @@ function mergePolicy(design: ReturnType<typeof compileDesignMd>, contextPolicy: 
   });
 }
 
-function pageResponsiveMode(
-  intents: IntentResult[],
+function pageResponsiveModeForLibraries(
+  libraries: string[],
   adapters: LibraryAdapter[],
 ): PageResponsiveMode {
   const counts = new Map<string, number>();
-  for (const intent of intents) {
-    for (const mapping of intent.mappings) {
-      counts.set(mapping.library, (counts.get(mapping.library) ?? 0) + 1);
-    }
+  for (const library of libraries) {
+    counts.set(library, (counts.get(library) ?? 0) + 1);
   }
   const library = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   if (!library) return "html";
