@@ -172,17 +172,31 @@ async function main(): Promise<void> {
         } else if (page.files.length === 1) {
           writeFileSync(join(root, "page-state.tsx"), page.files[0].code);
         }
-      const staticCheck = verifyPage({
-        code: page.code,
-        files: page.files.map((file) => ({ filename: file.filename, code: file.code })),
-        page_plan: handoff.page_plan,
-      });
-      checks.push({
-        name: `${mode}: static verify_page`,
-        passed: staticCheck.passed,
-        detail: staticCheck.passed
-          ? "syntax, anchors, ids, imports and responsive utilities pass"
-          : staticCheck.issues.map((issue) => issue.message).join("; "),
+            const staticCheck = verifyPage({
+        code: page.code,
+        files: page.files.map((file) => ({ filename: file.filename, code: file.code })),
+        page_plan: handoff.page_plan,
+      });
+      checks.push({
+        name: `${mode}: static verify_page`,
+        passed: staticCheck.passed,
+        detail: staticCheck.passed
+          ? "syntax, anchors, ids, imports and responsive utilities pass"
+          : staticCheck.issues.map((issue) => issue.message).join("; "),
+      });
+
+      const compileCheck = verifyPage({
+        code: page.code,
+        files: page.files.map((file) => ({ filename: file.filename, code: file.code })),
+        page_plan: handoff.page_plan,
+        compile: true,
+      });
+      checks.push({
+        name: `${mode}: compiled verify_page`,
+        passed: compileCheck.passed,
+        detail: compileCheck.passed
+          ? "tsc found no errors in the generated page and related scaffolds"
+          : compileCheck.issues.map((issue) => issue.message).join("; "),
       });
 
       writeFileSync(join(root, "Page.tsx"), page.code);
