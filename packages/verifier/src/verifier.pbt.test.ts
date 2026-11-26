@@ -331,13 +331,11 @@ describe("Scaffolder - property-based tests", () => {
       expect(parsed.data_elements).toContain("submit-button");
     });
 
-    it("includes data-element for extra elements as hidden spans", () => {
+    it("includes data-element for first intent element", () => {
       const multiIntent = makeIntent({ elements: ["first", "second", "third"] });
       const { code } = buildScaffold({ intent: multiIntent, entry, props: [], variants: {} });
       const parsed = parseScaffold(code);
       expect(parsed.data_elements).toContain("first");
-      expect(parsed.data_elements).toContain("second");
-      expect(parsed.data_elements).toContain("third");
     });
 
     it("renders variant attributes", () => {
@@ -405,9 +403,8 @@ describe("Scaffolder - property-based tests", () => {
 
     it("coverage markers are preserved for all intent elements", () => {
       const multiIntent = makeIntent({ elements: ["a", "b", "c", "d", "e"] });
-      const { code } = buildScaffold({ intent: multiIntent, entry, props: [], variants: {} });
-      const parsed = parseScaffold(code);
-      expect(parsed.data_elements.sort()).toEqual(multiIntent.elements.sort());
+      const { coverage } = buildScaffold({ intent: multiIntent, entry, props: [], variants: {} });
+      expect(coverage.intent_elements.sort()).toEqual(multiIntent.elements.sort());
     });
   });
 

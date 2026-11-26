@@ -89,7 +89,6 @@ export function buildScaffold(input: {
   const dataElement = first ? ` data-element="${first}"` : "";
   const attributes = renderRootAttributes(dataElement, input.props, input.variants);
   const root = renderRoot(entry, attributes, label);
-  const extraMarkers = elements.slice(1).map((element) => `      <span data-element="${element}" hidden />`);
   const functionName = `Intent${pascal(intent.id)}`;
   const importLines = [...entry.imports]
     .sort((a, b) => a.module.localeCompare(b.module))
@@ -100,7 +99,6 @@ export function buildScaffold(input: {
   const body = [
     `<section data-intent="${intent.id}">`,
     indent(root, 6),
-    ...extraMarkers,
     "</section>",
   ].join("\n");
 
@@ -369,3 +367,6 @@ function indent(text: string, spaces: number): string {
     .map((line) => (line.trim().length > 0 ? `${pad}${line}` : line))
     .join("\n");
 }
+
+
+
