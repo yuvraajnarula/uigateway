@@ -564,11 +564,20 @@ export const TokenProjectionFileSchema = z.object({
 });
 export type TokenProjectionFile = z.infer<typeof TokenProjectionFileSchema>;
 
+export const TokenProjectionMergeSchema = z.object({
+  filename: z.string().min(1),
+  language: z.string().min(1),
+  code: z.string().min(1),
+  target: z.string().min(1),
+});
+export type TokenProjectionMerge = z.infer<typeof TokenProjectionMergeSchema>;
+
 export const TokenProjectionSchema = z.object({
   library: z.string().min(1),
   strategy: z.enum(["css-variables", "theme-object", "project-tokens"]),
   tokens: z.record(z.string(), z.string()),
   files: z.array(TokenProjectionFileSchema).min(1),
+  merge: TokenProjectionMergeSchema.optional(),
   notes: z.array(z.string()).max(20).default([]),
 });
 export type TokenProjection = z.infer<typeof TokenProjectionSchema>;
