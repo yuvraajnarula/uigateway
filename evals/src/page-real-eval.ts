@@ -50,10 +50,11 @@ function mainEntry(provider: Case["provider"]): string {
   if (provider === "mui") {
     return [
       'import { createRoot } from "react-dom/client";',
-      'import { ThemeProvider, createTheme } from "@mui/material/styles";',
+      'import { ThemeProvider } from "@mui/material/styles";',
       'import CssBaseline from "@mui/material/CssBaseline";',
+      'import { designTheme } from "./theme.tokens";',
       'import Page from "./Page";',
-      'createRoot(document.getElementById("root")!).render(<ThemeProvider theme={createTheme()}><CssBaseline /><Page /></ThemeProvider>);',
+      'createRoot(document.getElementById("root")!).render(<ThemeProvider theme={designTheme}><CssBaseline /><Page /></ThemeProvider>);',
       "",
     ].join("\n");
   }
@@ -61,8 +62,9 @@ function mainEntry(provider: Case["provider"]): string {
     return [
       'import { createRoot } from "react-dom/client";',
       'import { ChakraProvider } from "@chakra-ui/react";',
+      'import { designTheme } from "./theme.tokens";',
       'import Page from "./Page";',
-      'createRoot(document.getElementById("root")!).render(<ChakraProvider><Page /></ChakraProvider>);',
+      'createRoot(document.getElementById("root")!).render(<ChakraProvider theme={designTheme}><Page /></ChakraProvider>);',
       "",
     ].join("\n");
   }
@@ -70,8 +72,9 @@ function mainEntry(provider: Case["provider"]): string {
     'import { createRoot } from "react-dom/client";',
     'import { MantineProvider } from "@mantine/core";',
     'import "@mantine/core/styles.css";',
+    'import { designTheme } from "./theme.tokens";',
     'import Page from "./Page";',
-    'createRoot(document.getElementById("root")!).render(<MantineProvider><Page /></MantineProvider>);',
+    'createRoot(document.getElementById("root")!).render(<MantineProvider theme={designTheme}><Page /></MantineProvider>);',
     "",
   ].join("\n");
 }
@@ -173,6 +176,11 @@ async function main(): Promise<void> {
       if (unmapped.length > 0) {
         throw new Error(`${testCase.name}: unmapped intents ${unmapped.map((intent) => intent.intent_id).join(", ")}`);
       }
+      const theme = response.result.token_projection?.find(
+        (projection) => projection.library === testCase.provider,
+      );
+      if (!theme?.files[0]) throw new Error(`${testCase.name}: no native theme projection`);
+      writeFileSync(join(root, "theme.tokens.ts"), theme.files[0].code);
 
       for (const intent of response.result.intents) {
         const filename = `${intent.intent_id
@@ -182,6 +190,9 @@ async function main(): Promise<void> {
         writeFileSync(join(root, filename), intent.scaffold!);
       }
       writeFileSync(join(root, "Page.tsx"), pageCode);
+      for (const file of submitted.result.page?.files ?? []) {
+        writeFileSync(join(root, file.filename), file.code);
+      }
       writeFileSync(join(root, "main.tsx"), mainEntry(testCase.provider));
       await build({
         entryPoints: [join(root, "main.tsx")],

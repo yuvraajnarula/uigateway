@@ -86,7 +86,8 @@ async function main(): Promise<void> {
     [
       'import { createRoot } from "react-dom/client";',
       'import Page from "./Page";',
-      'createRoot(document.getElementById("root")!).render(<Page />);',
+      'const requestedState = new URLSearchParams(location.search).get("state");',
+      'createRoot(document.getElementById("root")!).render(<Page {...(requestedState ? { state: requestedState as any } : {})} />);',
       "",
     ].join("\n"),
   );
@@ -170,6 +171,7 @@ async function main(): Promise<void> {
       });
 
       writeFileSync(join(root, "Page.tsx"), page.code);
+      for (const file of page.files) writeFileSync(join(root, file.filename), file.code);
       await build({
         entryPoints: [join(root, "main.tsx")],
         outfile: join(root, "bundle.js"),
@@ -260,11 +262,14 @@ async function main(): Promise<void> {
         detail: duplicateIds.length === 0 ? "no duplicate ids" : duplicateIds.join(", "),
       });
 
-      const interactiveCount = await browserPage.locator(INTERACTIVE).count();
-      await browserPage.evaluate((selector) => {
-        document.querySelectorAll<HTMLElement>(selector).forEach((element, index) => {
-          element.dataset.a11yIndex = String(index);
+      const interactiveCount = await browserPage.evaluate((selector) => {
+        let visible = 0;
+        document.querySelectorAll<HTMLElement>(selector).forEach((element) => {
+          if (element.getClientRects().length === 0) return;
+          element.dataset.a11yIndex = String(visible);
+          visible += 1;
         });
+        return visible;
       }, INTERACTIVE);
       const focused = new Set<string>();
       for (let index = 0; index < interactiveCount + 4; index += 1) {
@@ -298,6 +303,19 @@ async function main(): Promise<void> {
         detail: `${focusStyle.tag} outline: ${focusStyle.outlineStyle} ${focusStyle.outlineWidth}`,
       });
 
+      const collapseId = "page-disclosure-region-summary-card";
+      const collapseContent = browserPage.locator(`[id="${collapseId}-content"]`);
+      const collapseToggle = browserPage.locator(`[id="${collapseId}-toggle"]`);
+      const collapseLabel = browserPage.locator(`label[for="${collapseId}-toggle"]`);
+      checks.push({
+        name: `${mode}: collapse expanded above breakpoint`,
+        passed:
+          (await collapseContent.isVisible()) &&
+          (await collapseToggle.isHidden()) &&
+          (await collapseLabel.isHidden()),
+        detail: "content visible; toggle and label hidden above md",
+      });
+
       await browserPage.setViewportSize({ width: 390, height: 844 });
       const mobile = await browserPage.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
@@ -308,6 +326,34 @@ async function main(): Promise<void> {
         passed: mobile.scrollWidth <= mobile.innerWidth + 1,
         detail: `scrollWidth=${mobile.scrollWidth}, viewport=${mobile.innerWidth}`,
       });
+
+      const collapsedAtMobile =
+        (await collapseContent.isHidden()) && (await collapseLabel.isVisible());
+      await collapseLabel.click();
+      const openedAtMobile = await collapseContent.isVisible();
+      await collapseLabel.click();
+      const reclosedAtMobile = await collapseContent.isHidden();
+      checks.push({
+        name: `${mode}: collapse is a disclosure below breakpoint`,
+        passed: collapsedAtMobile && openedAtMobile && reclosedAtMobile,
+        detail: `collapsed=${collapsedAtMobile}, opens=${openedAtMobile}, recloses=${reclosedAtMobile}`,
+      });
+
+      for (const state of ["loading", "empty", "error"] as const) {
+        await browserPage.goto(`${url}?state=${state}`, { waitUntil: "networkidle" });
+        const status = browserPage.getByRole(state === "error" ? "alert" : "status").first();
+        const statusText = (await status.textContent()) ?? "";
+        const contentHidden = await browserPage.locator('[id="region-submit-order"]').isHidden();
+        const busy = await browserPage.getAttribute("main", "aria-busy");
+        checks.push({
+          name: `${mode}: required state ${state}`,
+          passed:
+            (await status.isVisible()) &&
+            contentHidden &&
+            (state !== "loading" || busy === "true"),
+          detail: `${statusText.trim()} (content hidden=${contentHidden}, aria-busy=${busy})`,
+        });
+      }
 
       checks.push({
         name: `${mode}: no console errors`,

@@ -1,7 +1,7 @@
 # Design MD: Mantine Console
 
 ## Tokens
-- color.primary: #1c7ed6
+- color.primary: #1864ab
 - color.surface: #ffffff
 - color.text: #212529
 - radius.md: 6px
