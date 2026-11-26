@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Orchestrator, buildHandoff } from "@uigw/orchestrator";
 import type { Gateway } from "@uigw/gateway";
 import { attachResultHash, type GatewayResult, type Handoff, type SubmitResponse } from "@uigw/protocol";
-import { defaultDesign, makeGateway, projectDir, sampleHandoff } from "../../../test/helpers";
+import { defaultDesign, makeGateway, projectDir, SAMPLE_INTENTS, sampleHandoff } from "../../../test/helpers";
 
 function resultFor(handoff: Handoff, source: GatewayResult): GatewayResult {
   const { result_hash: _ignored, ...body } = source;
@@ -109,5 +109,60 @@ describe("orchestrator", () => {
     expect(handoff.wireframe.root.children).toHaveLength(2);
     expect(handoff.intents[0]?.wireframe_node_id).toBe("node-one");
     expect(handoff.design_md_hash).toHaveLength(64);
+  });
+
+  it("derives a page plan in intent order and accepts an explicit plan", () => {
+    const handoff = sampleHandoff({ scaffold_mode: "page" });
+    expect(handoff.scaffold_mode).toBe("page");
+    expect(handoff.page_plan?.regions.map((region) => region.intent_ids)).toEqual([
+      ["submit-order"],
+      ["orders-table"],
+      ["summary-card"],
+    ]);
+    expect(handoff.page_plan?.regions.map((region) => region.order)).toEqual([0, 1, 2]);
+    expect(handoff.page_plan?.required_states).toEqual(["loading", "empty", "error"]);
+
+    const custom = sampleHandoff({
+      scaffold_mode: "page",
+      page_plan: {
+        primary_task: "Review orders",
+        regions: [
+          { id: "summary", label: "Summary", intent_ids: ["summary-card", "submit-order"] },
+          { id: "table", label: "Orders", intent_ids: ["orders-table"] },
+        ],
+        required_states: ["loading", "empty"],
+      },
+    });
+    expect(custom.page_plan?.regions.map((region) => region.id)).toEqual(["summary", "table"]);
+    expect(custom.page_plan?.required_states).toEqual(["loading", "empty"]);
+
+    const withNav = buildHandoff({
+      design_md: defaultDesign(),
+      intents: [
+        ...SAMPLE_INTENTS,
+        {
+          id: "page-nav",
+          intent_type: "navigation",
+          elements: ["orders-link"],
+          labels: { "orders-link": "Orders" },
+          target: "#orders",
+        },
+      ],
+      project: { dir: projectDir("greenfield-react") },
+    });
+    expect(withNav.page_plan?.nav_targets).toEqual([
+      { label: "Orders", target: "#region-page-nav", intent_id: "page-nav" },
+    ]);
+  });
+
+  it("rejects a page plan that drops or duplicates an intent", () => {
+    expect(() =>
+      sampleHandoff({
+        scaffold_mode: "page",
+        page_plan: {
+          regions: [{ id: "only", intent_ids: ["submit-order", "submit-order"] }],
+        },
+      }),
+    ).toThrow(/invalid page_plan/);
   });
 });

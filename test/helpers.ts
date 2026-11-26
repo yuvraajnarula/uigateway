@@ -31,8 +31,21 @@ export function existingMuiDesign(): string {
   return fixtureText("design-md", "existing-mui.md");
 }
 
+export function existingChakraDesign(): string {
+  return fixtureText("design-md", "existing-chakra.md");
+}
+
+export function existingMantineDesign(): string {
+  return fixtureText("design-md", "existing-mantine.md");
+}
+
 export function projectDir(
-  name: "greenfield-react" | "existing-mui" | "existing-shadcn" | "existing-chakra",
+  name:
+    | "greenfield-react"
+    | "existing-mui"
+    | "existing-shadcn"
+    | "existing-chakra"
+    | "existing-mantine",
 ): string {
   return join(fixturesDir, "projects", name);
 }
@@ -52,6 +65,8 @@ export interface SampleHandoffOptions {
   handoff_id?: string;
   kb_version?: string;
   policy?: Partial<Policy>;
+  scaffold_mode?: HandoffInput["scaffold_mode"];
+  page_plan?: HandoffInput["page_plan"];
 }
 
 export const SAMPLE_INTENTS: HandoffInput["intents"] = [
@@ -89,6 +104,8 @@ export function sampleHandoff(options: SampleHandoffOptions = {}): Handoff {
     ...(options.strict !== undefined ? { strict: options.strict } : {}),
     ...(options.handoff_id ? { handoff_id: options.handoff_id } : {}),
     ...(options.kb_version ? { kb_version: options.kb_version } : {}),
+    ...(options.scaffold_mode ? { scaffold_mode: options.scaffold_mode } : {}),
+    ...(options.page_plan ? { page_plan: options.page_plan } : {}),
   });
 }
 
