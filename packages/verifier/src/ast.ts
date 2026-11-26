@@ -131,7 +131,7 @@ function jsxText(node: ts.Node, source: ts.SourceFile): string {
     ts.forEachChild(child, visit);
   };
   ts.forEachChild(node, visit);
-  return parts.join(" ").replace(/\s+/g, " ").trim();
+  return parts.join(" ").replace(/[ \t]+/g, " ").trim();
 }
 
 function hasExportModifier(node: ts.Node): boolean {

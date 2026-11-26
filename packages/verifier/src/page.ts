@@ -476,9 +476,11 @@ function cleanValue(value: string): string {
 function cssResponsiveIssues(css: string, file: string): VerifyPageIssue[] {
   const entries: ResponsiveEntry[] = [];
   for (const line of css.split(/\r?\n/)) {
-    const media = line.match(/@media\s*\(min-width:\s*(\d+px)\)\s*\{\s*([^{}]+)\{\s*([^{}]*)\}\s*\}/);
+    const media = line.match(/@media\s*\(min-width:\s*(\d+px)\)\s*\{(.*)\}\s*$/);
     if (media) {
-      entries.push(...cssEntries(media[2]!, media[1]!, media[3]!));
+      for (const block of media[2]!.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        entries.push(...cssEntries(block[1]!, media[1]!, block[2]!));
+      }
       continue;
     }
     const block = line.match(/^\s*([^{}]+)\{\s*([^{}]*)\}\s*$/);

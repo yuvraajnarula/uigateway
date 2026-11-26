@@ -86,6 +86,46 @@ export default function Page() {
     expect(result.checks.find((check) => check.name === "responsive")?.passed).toBe(false);
   });
 
+  it("checks sx and Chakra responsive prop conflicts", () => {
+    const conflicting = `
+      export default function Page() {
+        return (
+          <main>
+            <Box
+              className="hidden"
+              display="flex"
+              display={{ base: "block" }}
+              sx={{ flexDirection: { xs: "column", md: "row" } }}
+            >
+              <section id="orders" />
+            </Box>
+          </main>
+        );
+      }
+    `;
+    const result = verifyPage({ code: conflicting, page_plan: plan });
+    expect(result.issues.map((issue) => issue.code)).toEqual(
+      expect.arrayContaining(["RESPONSIVE_CONFLICT", "DUPLICATE_DISPLAY_UTILITY"]),
+    );
+  });
+
+  it("checks scoped CSS display conflicts", () => {
+    const conflicting = `
+      export default function Page() {
+        return (
+          <main>
+            <style>{\`
+              .page-x { display: flex; display: block; }
+            \`}</style>
+            <section className="page-x" id="orders" />
+          </main>
+        );
+      }
+    `;
+    const result = verifyPage({ code: conflicting, page_plan: plan });
+    expect(result.issues.map((issue) => issue.code)).toContain("DUPLICATE_DISPLAY_UTILITY");
+  });
+
   it("accepts consistent responsive utilities", () => {
     const consistent = `
       export default function Page() {
