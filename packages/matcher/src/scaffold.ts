@@ -19,10 +19,14 @@ export interface ScaffoldBuild {
   code: string;
   coverage: Coverage;
   imports: ImportSpec[];
-  /** Suggested filename for the scaffold (kebab-case from intent id). */
   suggested_filename: string;
-  /** Component name for the scaffold (PascalCase from intent id). */
   component_name: string;
+  /** Required props derived from the KB entry and intent. */
+  required_props: string[];
+  /** Example composition showing how to use the component. */
+  example_composition: string;
+  /** Cleanup notes for the agent. */
+  cleanup_notes: string[];
 }
 
 export function deriveProps(entry: ComponentEntry, intent: Intent, design: CompiledDesign): DerivedProps {
@@ -55,7 +59,8 @@ export function deriveProps(entry: ComponentEntry, intent: Intent, design: Compi
     set("type", "submit", "intent");
   }
 
-  const label = humanize(intent.elements[0] ?? "");
+  const firstElement = intent.elements[0] ?? "";
+  const label = intent.labels?.[firstElement] ?? humanize(firstElement);
   if (label) {
     for (const name of ["label", "placeholder", "title", "alt"]) {
       if (entry.props.some((prop) => prop.name === name)) set(name, label, "intent");
@@ -85,7 +90,7 @@ export function buildScaffold(input: {
   const { intent, entry } = input;
   const elements = intent.elements ?? [];
   const first = elements[0];
-  const label = humanize(first ?? "");
+  const label = input.intent.labels?.[first ?? ""] ?? humanize(first ?? "");
   const dataElement = first ? ` data-element="${first}"` : "";
   const attributes = renderRootAttributes(dataElement, input.props, input.variants);
   const root = renderRoot(entry, attributes, label);
@@ -122,6 +127,13 @@ export function buildScaffold(input: {
     imports: entry.imports.map((spec) => ({ module: spec.module, names: [...spec.names] })),
     suggested_filename: suggestedFilename,
     component_name: functionName,
+    required_props: input.props.map((p) => p.name),
+    example_composition: `import { ${functionName} } from "./${suggestedFilename.replace(".tsx", "")}";\n\nexport default function Page() {\n  return <${functionName} />;\n}`,
+    cleanup_notes: [
+      "Remove unused imports if any props are optional",
+      "Verify TypeScript compiles with strict mode",
+      "Add loading, empty, and error states as needed",
+    ],
   };
 }
 
