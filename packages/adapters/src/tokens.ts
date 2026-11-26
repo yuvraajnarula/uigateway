@@ -1,5 +1,9 @@
 import type { CompiledDesign } from "@uigw/design-md";
-import type { TokenProjection, TokenProjectionFile } from "@uigw/protocol";
+import type {
+  TokenProjection,
+  TokenProjectionFile,
+  TokenProjectionMerge,
+} from "@uigw/protocol";
 import type { LibraryAdapter, TokenMapping } from "./types";
 
 /**
@@ -27,9 +31,11 @@ function projectOne(library: string, mapping: TokenMapping): TokenProjection {
       strategy: mapping.strategy,
       tokens: mapping.tokens,
       files: [muiThemeFile(mapping)],
+      merge: muiMergeFile(),
       notes: [
         "Wrap the app in <ThemeProvider theme={designTheme}> and keep CssBaseline.",
-        "The gateway returns this file; write it where the project keeps its theme.",
+        "If the app already has a theme, use mergeDesignTheme(existing) from theme.mui.merge.ts.",
+        "The gateway returns these files; write them where the project keeps its theme.",
       ],
     };
   }
@@ -40,9 +46,11 @@ function projectOne(library: string, mapping: TokenMapping): TokenProjection {
       strategy: mapping.strategy,
       tokens: mapping.tokens,
       files: [chakraThemeFile(mapping)],
+      merge: chakraMergeFile(),
       notes: [
-        'Pass designTheme to <ChakraProvider theme={designTheme}>; it is an extendTheme override.',
-        "The gateway returns this file; write it where the project keeps its theme.",
+        "Pass designTheme to <ChakraProvider theme={designTheme}>; it is an extendTheme override.",
+        "If the app already has a theme, use mergeDesignTheme(existing) from theme.chakra.merge.ts.",
+        "The gateway returns these files; write them where the project keeps its theme.",
       ],
     };
   }
@@ -53,8 +61,10 @@ function projectOne(library: string, mapping: TokenMapping): TokenProjection {
       strategy: mapping.strategy,
       tokens: mapping.tokens,
       files: [mantineThemeFile(mapping)],
+      merge: mantineMergeFile(),
       notes: [
-        'Pass designTheme to <MantineProvider theme={designTheme}>; it is a createTheme object.',
+        "Pass designTheme to <MantineProvider theme={designTheme}>; it is a createTheme object.",
+        "If the app already has a theme, use mergeDesignTheme(existing) from theme.mantine.merge.ts.",
         "Mantine color tuples are preserved as arrays; white/black are promoted to the theme root.",
       ],
     };
@@ -82,7 +92,9 @@ function projectOne(library: string, mapping: TokenMapping): TokenProjection {
           code: `${JSON.stringify(mapping.tokens, null, 2)}\n`,
         },
       ],
-      notes: ["Project-token strategy: consume these keys from the project's own token layer."],
+      notes: [
+        "Project-token strategy: consume these keys from the project's own token layer.",
+      ],
     };
   }
 
@@ -100,19 +112,48 @@ function projectOne(library: string, mapping: TokenMapping): TokenProjection {
 function muiThemeFile(mapping: TokenMapping): TokenProjectionFile {
   const theme: Record<string, unknown> = {};
   for (const [path, value] of Object.entries(mapping.tokens)) {
-    const numeric = path === "shape.borderRadius" ? Number.parseFloat(value) : undefined;
-    setPath(theme, path, numeric !== undefined && Number.isFinite(numeric) ? numeric : value);
+    const numeric = path === "shape.borderRadius"
+      ? Number.parseFloat(value)
+      : undefined;
+    setPath(
+      theme,
+      path,
+      numeric !== undefined && Number.isFinite(numeric)
+        ? numeric
+        : value,
+    );
   }
   return {
-    filename: "theme.tokens.ts",
+    filename: "theme.mui.ts",
     language: "ts",
     code: [
       'import { createTheme } from "@mui/material/styles";',
       "",
-      `export const designTheme = createTheme(${JSON.stringify(theme, null, 2)});`,
+      `export const designThemeOverrides = ${JSON.stringify(
+        theme,
+        null,
+        2,
+      )};`,
+      "",
+      "export const designTheme = createTheme(designThemeOverrides);",
       "",
     ].join("\n"),
   };
+}
+
+function muiMergeFile(): TokenProjectionMerge {
+  return mergeFile(
+    "theme.mui.merge.ts",
+    [
+      'import { createTheme, type Theme } from "@mui/material/styles";',
+      'import { designThemeOverrides } from "./theme.mui";',
+      "",
+      "export function mergeDesignTheme(existing: Theme): Theme {",
+      "  return createTheme(existing, designThemeOverrides);",
+      "}",
+      "",
+    ].join("\n"),
+  );
 }
 
 function chakraThemeFile(mapping: TokenMapping): TokenProjectionFile {
@@ -121,15 +162,36 @@ function chakraThemeFile(mapping: TokenMapping): TokenProjectionFile {
     setPath(theme, path, value);
   }
   return {
-    filename: "theme.tokens.ts",
+    filename: "theme.chakra.ts",
     language: "ts",
     code: [
       'import { extendTheme } from "@chakra-ui/react";',
       "",
-      `export const designTheme = extendTheme(${JSON.stringify(theme, null, 2)});`,
+      `export const designThemeOverrides = ${JSON.stringify(
+        theme,
+        null,
+        2,
+      )};`,
+      "",
+      "export const designTheme = extendTheme(designThemeOverrides);",
       "",
     ].join("\n"),
   };
+}
+
+function chakraMergeFile(): TokenProjectionMerge {
+  return mergeFile(
+    "theme.chakra.merge.ts",
+    [
+      'import { extendTheme, type Theme } from "@chakra-ui/react";',
+      'import { designThemeOverrides } from "./theme.chakra";',
+      "",
+      "export function mergeDesignTheme(existing: Theme): Theme {",
+      "  return extendTheme(existing, designThemeOverrides);",
+      "}",
+      "",
+    ].join("\n"),
+  );
 }
 
 function mantineThemeFile(mapping: TokenMapping): TokenProjectionFile {
@@ -148,19 +210,54 @@ function mantineThemeFile(mapping: TokenMapping): TokenProjectionFile {
     }
   }
   return {
-    filename: "theme.tokens.ts",
+    filename: "theme.mantine.ts",
     language: "ts",
     code: [
       'import { createTheme } from "@mantine/core";',
       "",
-      `export const designTheme = createTheme(${JSON.stringify(theme, null, 2)});`,
+      `export const designThemeOverrides = ${JSON.stringify(
+        theme,
+        null,
+        2,
+      )};`,
+      "",
+      "export const designTheme = createTheme(designThemeOverrides);",
       "",
     ].join("\n"),
   };
 }
 
+function mantineMergeFile(): TokenProjectionMerge {
+  return mergeFile(
+    "theme.mantine.merge.ts",
+    [
+      'import { mergeThemeOverrides, type MantineThemeOverride } from "@mantine/core";',
+      'import { designThemeOverrides } from "./theme.mantine";',
+      "",
+      "export function mergeDesignTheme(",
+      "  existing: MantineThemeOverride,",
+      "): MantineThemeOverride {",
+      "  return mergeThemeOverrides(existing, designThemeOverrides);",
+      "}",
+      "",
+    ].join("\n"),
+  );
+}
+
+function mergeFile(filename: string, code: string): TokenProjectionMerge {
+  return {
+    filename,
+    language: "ts",
+    code,
+    target:
+      "Pass the project's existing theme object to mergeDesignTheme(existing).",
+  };
+}
+
 function cssVariablesFile(mapping: TokenMapping): TokenProjectionFile {
-  const lines = Object.entries(mapping.tokens).map(([name, value]) => `  ${name}: ${value};`);
+  const lines = Object.entries(mapping.tokens).map(
+    ([name, value]) => `  ${name}: ${value};`,
+  );
   return {
     filename: "design-tokens.css",
     language: "css",
@@ -168,13 +265,16 @@ function cssVariablesFile(mapping: TokenMapping): TokenProjectionFile {
   };
 }
 
-function themeObjectFile(library: string, mapping: TokenMapping): TokenProjectionFile {
+function themeObjectFile(
+  library: string,
+  mapping: TokenMapping,
+): TokenProjectionFile {
   const theme: Record<string, unknown> = {};
   for (const [path, value] of Object.entries(mapping.tokens)) {
     setPath(theme, path, value, library === "mantine");
   }
   return {
-    filename: "theme.tokens.ts",
+    filename: `theme.${library.replace(/[^a-z0-9-]/gi, "-")}.ts`,
     language: "ts",
     code: [
       `// Design MD tokens projected for ${library}.`,
@@ -191,24 +291,27 @@ function setPath(
   bracketIndexes = false,
 ): void {
   const parts = bracketIndexes
-    ? path.replace(/\[(\d+)\]/g, ".__index__$1").split(".")
+    ? path.replace(/\[(\d+)\]/g, `.__index__$1`).split(".")
     : path.split(".");
   let cursor: Record<string, unknown> = target;
   for (let index = 0; index < parts.length; index += 1) {
     const part = parts[index]!;
-    const key = bracketIndexes && part.startsWith("__index__")
-      ? Number(part.slice("__index__".length))
-      : part;
+    const key =
+      bracketIndexes && part.startsWith("__index__")
+        ? Number(part.slice("__index__".length))
+        : part;
     if (index === parts.length - 1) {
       (cursor as Record<string | number, unknown>)[key] = value;
       break;
     }
-    const nextIsIndex = bracketIndexes && parts[index + 1]!.startsWith("__index__");
+    const nextIsIndex =
+      bracketIndexes && parts[index + 1]!.startsWith("__index__");
     const next = (cursor as Record<string | number, unknown>)[key];
     if (next && typeof next === "object") {
       cursor = next as Record<string, unknown>;
     } else {
-      const created: Record<string, unknown> | unknown[] = nextIsIndex ? [] : {};
+      const created: Record<string, unknown> | unknown[] =
+        nextIsIndex ? [] : {};
       (cursor as Record<string | number, unknown>)[key] = created;
       cursor = created as Record<string, unknown>;
     }

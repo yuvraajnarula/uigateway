@@ -18,11 +18,13 @@ describe("projectDesignTokens", () => {
   it("emits a createTheme file with a numeric shape radius", () => {
     const mui = projectDesignTokens(design, adapters).find((projection) => projection.library === "mui");
     expect(mui?.strategy).toBe("theme-object");
-    expect(mui?.files[0]?.filename).toBe("theme.tokens.ts");
-    expect(mui?.files[0]?.code).toContain('from "@mui/material/styles"');
-    expect(mui?.files[0]?.code).toContain("createTheme(");
+    expect(mui?.files[0]?.filename).toBe("theme.mui.ts");
+    expect(mui?.files[0]?.code).toContain('export const designThemeOverrides =');
+    expect(mui?.files[0]?.code).toContain("createTheme(designThemeOverrides);");
     expect(mui?.tokens["shape.borderRadius"]).toMatch(/^\d/);
     expect(mui?.files[0]?.code).toContain('"borderRadius": 8');
+    expect(mui?.merge?.filename).toBe("theme.mui.merge.ts");
+    expect(mui?.merge?.code).toContain("mergeDesignTheme(existing: Theme)");
   });
 
   it("emits CSS variables for shadcn", () => {
