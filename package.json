@@ -21,6 +21,9 @@
     "eval:agent": "tsx evals/src/run-agent-evals.ts",
     "eval:claude": "tsx evals/src/run-claude-evals.ts",
     "eval:groq": "tsx evals/src/run-groq-evals.ts",
+    "eval:site": "tsx evals/src/site-eval.ts",
+    "eval:page": "tsx evals/src/page-a11y-eval.ts",
+    "eval:page:real": "tsx evals/src/page-real-eval.ts",
     "calibration": "tsx scripts/calibration.ts"
   },
   "dependencies": {
@@ -28,11 +31,22 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@chakra-ui/react": "^2.10.10",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mantine/core": "^7.17.8",
+    "@mantine/hooks": "^7.17.8",
+    "@mui/material": "^6.5.0",
     "@types/jsdom": "^21.1.7",
     "@types/node": "^24.0.0",
     "axe-core": "^4.10.2",
+    "esbuild": "^0.28.2",
     "fast-check": "^3.23.2",
+    "framer-motion": "^11.18.2",
     "jsdom": "^25.0.1",
+    "playwright-core": "^1.65.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
