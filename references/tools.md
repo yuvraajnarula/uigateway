@@ -145,8 +145,9 @@ Extra result fields when present:
   with `reason`, `suggested_fix` and the per-id `checks`.
 - `page_plan`: the contract the result was built against.
 - `page`: composed page shell (page mode only), with `region_order`,
-  `missing_intents`, import wiring and responsive code in the mapped library's
-  styling surface (Tailwind, MUI `sx`, Chakra props or scoped CSS).
+  `missing_intents`, import wiring, `files` (`page.css`) and `providers` for
+  mixed-library wrappers. Responsive code uses the mapped library's surface
+  (Tailwind, MUI `sx`, Chakra props or external CSS).
 - `token_projection`: Design MD tokens projected to each target adapter
   (`css-variables`, `theme-object` or `project-tokens`).
 
@@ -161,7 +162,9 @@ region ids, duplicate ids, unused imports, missing `img` alt, links/buttons
 without an accessible name, a missing `<main>`, duplicate display utilities
 and conflicting responsive utilities at the same breakpoint. Responsive checks
 cover Tailwind `className`, MUI `sx`, Chakra responsive props and scoped CSS
-declarations. It does not run a browser or write files.
+declarations, including a supplied `page.css`. If related JS/TS files are
+passed, relative imports must resolve to one of them. It does not run a browser,
+type-check or write files.
 
 ### `get_handoff`
 

@@ -77,8 +77,11 @@ existing breakpoints.
 - `code` for `Page.tsx` using semantic `main`/`header`/`nav`/`section` and a
   `state` prop for the plan's required states;
 - responsive code translated for the mapped library: Tailwind classes for
-  shadcn, `Box` + `sx` for MUI, Chakra responsive props, or scoped CSS for
-  Mantine/local projects;
+  shadcn, `Box` + `sx` for MUI, Chakra responsive props, or external `page.css`
+  for Mantine/local projects and collapse disclosures;
+- `files` with the `page.css` asset when scoped CSS is needed;
+- `providers` naming the wrappers the page expects (`ThemeProvider`,
+  `ChakraProvider`, `MantineProvider`), so mixed-library pages are explicit;
 - `region_order` (status `mapped`, `partial`, `unmapped` or `error`);
 - `imports` that match the intent scaffold filenames;
 - `missing_intents` for regions that could not be composed.
@@ -86,7 +89,13 @@ existing breakpoints.
 Region-specific responsive rules override page-wide defaults. `collapse` is
 emitted as a checkbox/label disclosure: collapsed below its breakpoint and
 expanded above it, so content stays reachable without hiding it permanently.
-Keep the label text meaningful when you adapt the page.
+Keep the label text meaningful when you adapt the page. Scoped CSS is returned
+as `page.files` (`page.css`), not inlined in a `<style>` block, so strict CSP
+projects can serve it normally.
+
+`page_import_prefix` on the handoff changes the generated component imports
+from `./intent-id` to e.g. `@/components/intents/intent-id`. Write the intent
+scaffolds at that location.
 
 Mixed-library pages select the responsive mode per region from that region's
 mapped components. Keep each provider (`MantineProvider`, `ChakraProvider`,

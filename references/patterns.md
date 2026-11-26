@@ -51,8 +51,8 @@ Page mode translates each rule into the target library's styling surface:
 | shadcn / Tailwind | utility classes such as `flex flex-col gap-4 md:flex-row` |
 | MUI | `<Box component="section" sx={{ ... }}>` with `xs`/breakpoint values |
 | Chakra v2 | `<Box as="section" ...>` with `base`/breakpoint object props |
-| Mantine | `<Box component="section">` plus scoped CSS in a `<style>` block |
-| local / unknown | semantic section plus scoped CSS with the same responses |
+| Mantine | `<Box component="section">` plus scoped CSS in `page.css` |
+| local / unknown | semantic section plus scoped CSS in `page.css` |
 
 A region-specific rule overrides the page-wide default for that region. Use a
 page-wide rule for the default behavior, then add a region override only when
@@ -123,5 +123,7 @@ scaffolds as `files`, and the same `page_plan`. It reports:
 - duplicate display utilities and conflicting responsive utilities at the
   same breakpoint, including MUI `sx`, Chakra props and scoped CSS.
 
-`verify_page` is read-only. It does not run a browser, evaluate JavaScript or
-proofread copy. Use the site eval for rendered behavior.
+`verify_page` is read-only. Pass generated `page.files` (including `page.css`)
+in `files` to check external CSS and resolve relative imports; when you supply
+related JS/TS files it reports `UNRESOLVED_IMPORT`. It does not run TypeScript,
+render or proofread copy. Use the site eval for rendered behavior.
