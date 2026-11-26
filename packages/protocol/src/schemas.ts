@@ -228,6 +228,10 @@ export const IntentSchema = z.object({
   elements: z.array(z.string().min(1).max(100)).max(50).default([]),
   attributes: IntentAttributesSchema,
   preferred_components: z.array(z.string().min(1)).max(20).optional(),
+  // Navigation/link contract: navigation intents require a target (href/route)
+  target: z.string().min(1).max(2000).optional(),
+  // Element labels: separate display content from element identifiers
+  labels: z.record(z.string().min(1).max(100), z.string().max(200)).optional(),
 });
 
 // ---------------------------------------------------------------------------

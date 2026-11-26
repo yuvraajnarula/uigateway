@@ -165,6 +165,17 @@ function validateIntent(intent: Intent): SemanticIssue[] {
     });
   }
 
+  // Navigation/link contract: navigation intents require a target
+  if (intent.intent_type === "navigation" && !intent.target) {
+    issues.push({
+      code: "MISSING_INFORMATION",
+      severity: "error",
+      disposition: "needs_input",
+      message: `intent "${intent.id}" is a navigation intent but has no target (href/route); add a "target" field`,
+      intent_id: intent.id,
+    });
+  }
+
   if (intent.attributes.content_size === "none" && elements.length > 0) {
     issues.push({
       code: "CROSS_FIELD_CONTRADICTION",
