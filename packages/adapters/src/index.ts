@@ -10,4 +10,5 @@ export { muiManifest } from "./mui/manifest";
 export * from "./registry";
 export { shadcnManifest } from "./shadcn/manifest";
 export * from "./shadcn";
+export * from "./tokens";
 export * from "./types";
