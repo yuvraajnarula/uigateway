@@ -176,3 +176,14 @@ applied and ask the exact questions. Do not dump the full gateway JSON.
 - `references/errors.md` — error codes and retry policy.
 - `references/tools.md` — tool order, inputs, resources and MCP setup.
 - `examples/design-md.md`, `examples/handoff.json` — complete examples.
+
+## Definition of done
+
+Before submitting, verify:
+
+- Every navigation item has a target (href/route).
+- Every button/link does something (action or navigation).
+- Empty, loading, and error states exist.
+- Keyboard and mobile paths work.
+- No hidden-only labels.
+- Typecheck, lint, and browser smoke test pass.
