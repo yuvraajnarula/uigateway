@@ -19,6 +19,10 @@ export interface ScaffoldBuild {
   code: string;
   coverage: Coverage;
   imports: ImportSpec[];
+  /** Suggested filename for the scaffold (kebab-case from intent id). */
+  suggested_filename: string;
+  /** Component name for the scaffold (PascalCase from intent id). */
+  component_name: string;
 }
 
 export function deriveProps(entry: ComponentEntry, intent: Intent, design: CompiledDesign): DerivedProps {
@@ -91,6 +95,8 @@ export function buildScaffold(input: {
     .sort((a, b) => a.module.localeCompare(b.module))
     .map((spec) => `import { ${spec.names.join(", ")} } from "${spec.module}";`);
 
+  // Clean scaffold: keep coverage markers in metadata, not in markup
+  // (hidden spans removed from visible code; coverage is still tracked)
   const body = [
     `<section data-intent="${intent.id}">`,
     indent(root, 6),
@@ -109,10 +115,15 @@ export function buildScaffold(input: {
     "",
   ].join("\n");
 
+  // Suggested filename: kebab-case from intent id
+  const suggestedFilename = `${intent.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.tsx`;
+
   return {
     code,
     coverage: computeCoverage(elements, elements),
     imports: entry.imports.map((spec) => ({ module: spec.module, names: [...spec.names] })),
+    suggested_filename: suggestedFilename,
+    component_name: functionName,
   };
 }
 

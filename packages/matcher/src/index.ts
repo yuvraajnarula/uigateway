@@ -68,6 +68,10 @@ export interface MatchResult {
   dependency_changes: DependencyChange[];
   missing_information: string[];
   notes?: string;
+  /** Suggested filename for the scaffold. */
+  suggested_filename?: string;
+  /** Component name for the scaffold. */
+  component_name?: string;
 }
 
 export function toAlternatives(
@@ -236,6 +240,8 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
     dependency_changes: dependency ? [dependency] : [],
     missing_information: [],
     ...(selected.notes ? { notes: selected.notes } : {}),
+    suggested_filename: scaffold.suggested_filename,
+    component_name: scaffold.component_name,
   };
 }
 
