@@ -202,6 +202,47 @@ TypeScript project and reports `COMPILE_ERROR` if that fails (alongside any othe
 conflict it already detected). It does not run a browser, type-check or write
 files.
 
+#### How `compile: true` compiles the scaffolds (`compileScaffolds`)
+
+When `compile` is `true`, `verify_page` passes the page source and the related
+source files you supplied to an internal helper, `compileScaffolds`. The same
+helper is also used by the gateway's `scaffolds_compile` acceptance path. Its
+contract for each file's `name` is:
+
+- A `name` with a recognized source extension (`.tsx`, `.ts`, `.jsx`, `.js`)
+  keeps that extension. For example `"orders-table.tsx"` is written as
+  `orders-table.tsx`.
+- A `name` with no dot at all is a bare stem and defaults to `.tsx`. For
+  example `"Page"` is written as `Page.tsx`. This is the form `verify_page` uses
+  for the page code and for every file it receives: it strips the extension off
+  the filename before passing it, so `"Page.tsx"` becomes `"Page"`.
+- A `name` with a recognized non-source extension is skipped and not written at
+  all, so those assets do not silently become `.tsx` files. The recognized
+  non-source extensions are `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.gif`,
+  `.ico`, `.md`, `.txt`, `.html` and `.htm`.
+- A `name` that contains a dot but does not end in a recognized extension
+  (for example `"my.page"`, which would come from stripping `"my.page.tsx"`)
+  is treated like a bare stem and defaults to `.tsx`, so it is compiled as
+  `my.page.tsx` rather than silently dropped.
+- Filenames are made case-unique in the throwaway project. Two files whose names
+  differ only by case (for example `"Page"` and `"page"`) collide on Windows;
+  the helper appends `-0`, `-1`, … to the later one so neither file is lost.
+  Callers do not need to de-duplicate names themselves.
+
+Because of these rules, a caller does not need to pass a file's extension at all
+for source files — bare stems are enough — but the caller **must not** pass a
+non-source asset (CSS, JSON, images, …) under a bare stem or under a source
+extension, because the helper cannot tell that the content is not code once the
+extension is gone or rewritten. `verify_page` enforces this: it filters `*.css`
+out of `files` before passing anything to `compileScaffolds`, and the gateway's
+`scaffolds_compile` path only ever passes intent scaffolds, which are TSX.
+
+`compileScaffolds` resolves TypeScript via the workspace `typescript` package and
+runs it in a throwaway directory with `target ES2022`, `module ESNext`,
+`moduleResolution bundler`, `jsx preserve`, `strict`, `noEmit`, `skipLibCheck`,
+`types: []` and `include: ["*.tsx", "*.d.ts"]`. It returns the tsc stdout/stderr
+and a boolean `compiled` that is false when tsc exited non-zero or timed out.
+
 ### `get_handoff`
 
 Input: `{ handoff_id: string }`.
