@@ -69,6 +69,8 @@ export interface HandoffInput {
   scaffold_mode?: ScaffoldMode;
   /** Explicit page contract; derived from intents when omitted. */
   page_plan?: PagePlanInput;
+  /** Import prefix for generated page components, e.g. "@/components/intents". */
+  page_import_prefix?: string;
   metadata?: Record<string, unknown>;
   clock?: Clock;
 }
@@ -107,6 +109,7 @@ export function buildHandoff(input: HandoffInput): Handoff {
     strict: input.strict ?? false,
     scaffold_mode: input.scaffold_mode ?? "component",
     page_plan,
+    ...(input.page_import_prefix ? { page_import_prefix: input.page_import_prefix } : {}),
     ...(input.metadata ? { metadata: input.metadata } : {}),
   };
 

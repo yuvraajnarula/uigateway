@@ -444,6 +444,7 @@ export const HandoffSchema = z.object({
   strict: z.boolean().default(false),
   scaffold_mode: ScaffoldModeSchema.optional(),
   page_plan: PagePlanSchema.optional(),
+  page_import_prefix: z.string().trim().min(1).max(256).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type Handoff = z.infer<typeof HandoffSchema>;
@@ -582,6 +583,21 @@ export const PageRegionCompositionSchema = z.object({
 });
 export type PageRegionComposition = z.infer<typeof PageRegionCompositionSchema>;
 
+export const PageAssetSchema = z.object({
+  filename: z.string().min(1),
+  language: z.enum(["css", "ts", "tsx"]),
+  code: z.string().min(1),
+});
+export type PageAsset = z.infer<typeof PageAssetSchema>;
+
+export const PageProviderSchema = z.object({
+  library: z.enum(["shadcn", "mui", "chakra", "mantine"]),
+  module: z.string().min(1),
+  component: z.string().min(1),
+  theme_file: z.string().min(1).optional(),
+});
+export type PageProvider = z.infer<typeof PageProviderSchema>;
+
 export const PageScaffoldSchema = z.object({
   filename: z.string().min(1),
   code: z.string().min(1),
@@ -589,6 +605,8 @@ export const PageScaffoldSchema = z.object({
   imports: z.array(ImportSpecSchema),
   missing_intents: z.array(z.string()),
   notes: z.array(z.string()).default([]),
+  files: z.array(PageAssetSchema).default([]),
+  providers: z.array(PageProviderSchema).default([]),
 });
 export type PageScaffold = z.infer<typeof PageScaffoldSchema>;
 

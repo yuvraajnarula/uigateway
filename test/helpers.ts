@@ -67,6 +67,7 @@ export interface SampleHandoffOptions {
   policy?: Partial<Policy>;
   scaffold_mode?: HandoffInput["scaffold_mode"];
   page_plan?: HandoffInput["page_plan"];
+  page_import_prefix?: string;
 }
 
 export const SAMPLE_INTENTS: HandoffInput["intents"] = [
@@ -106,6 +107,7 @@ export function sampleHandoff(options: SampleHandoffOptions = {}): Handoff {
     ...(options.kb_version ? { kb_version: options.kb_version } : {}),
     ...(options.scaffold_mode ? { scaffold_mode: options.scaffold_mode } : {}),
     ...(options.page_plan ? { page_plan: options.page_plan } : {}),
+    ...(options.page_import_prefix ? { page_import_prefix: options.page_import_prefix } : {}),
   });
 }
 

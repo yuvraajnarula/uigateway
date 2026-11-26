@@ -203,6 +203,7 @@ const HANDOFF_SCHEMA = {
       description: '"component" (default) maps intents separately; "page" also returns a composed page shell.',
     },
     page_plan: PAGE_PLAN_SCHEMA,
+    page_import_prefix: { type: "string" },
     metadata: { type: "object" },
   },
   required: [
@@ -316,6 +317,10 @@ export const TOOLS: ToolDefinition[] = [
             'Defaults to "component". Use "page" to receive a composed page shell in submit results.',
         },
         page_plan: PAGE_PLAN_SCHEMA,
+        page_import_prefix: {
+          type: "string",
+          description: 'Optional import prefix for intent components, e.g. "@/components/intents".',
+        },
         metadata: { type: "object" },
         kb_version: { type: "string", description: "From describe_kb." },
         handoff_id: { type: "string" },
@@ -499,6 +504,9 @@ export async function callTool(
             : {}),
           ...(args.page_plan && typeof args.page_plan === "object"
             ? { page_plan: args.page_plan as HandoffInput["page_plan"] }
+            : {}),
+          ...(typeof args.page_import_prefix === "string" && args.page_import_prefix.trim()
+            ? { page_import_prefix: args.page_import_prefix }
             : {}),
           ...(args.metadata && typeof args.metadata === "object"
             ? { metadata: args.metadata as Record<string, unknown> }
