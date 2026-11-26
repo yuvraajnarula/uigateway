@@ -59,18 +59,12 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
   const tokenSet = new Set(tokens);
   const candidates: RankedCandidate[] = [];
 
-  // Hard constraint: when preferred_components is specified, only those are candidates
-  const preferredComponents = new Set(intent.preferred_components ?? []);
-
   for (const entry of kb.query({ libraries: [...allowedLibraries] })) {
     if (excluded.has(entry.component_id)) continue;
     if (forbidden.has(entry.library)) continue;
     // A component that does not declare this intent type is not a candidate,
     // even when its role words happen to overlap.
     if (!entry.intent_types.includes(intent.intent_type)) continue;
-
-    // Hard constraint: preferred_components filters candidates
-    if (preferredComponents.size > 0 && !preferredComponents.has(entry.component_id)) continue;
 
     const source = sourceOf(entry.availability);
     if (source === "new" && policy.new_dependencies === "forbid") continue;
