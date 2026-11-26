@@ -19,6 +19,8 @@ export interface ParsedJsxNode {
   tag: string;
   attributes: ParsedAttribute[];
   child_count: number;
+  /** Literal text inside the element, used for accessible-name checks. */
+  text_content: string;
 }
 
 export interface ParsedScaffold {
@@ -90,6 +92,7 @@ export function parseScaffold(code: string): ParsedScaffold {
         tag: opening.tagName.getText(source),
         attributes,
         child_count: ts.isJsxElement(node) ? node.children.length : 0,
+        text_content: ts.isJsxElement(node) ? jsxText(node, source) : "",
       });
       for (const attribute of attributes) {
         if (attribute.name === "data-element" && typeof attribute.value === "string") {
@@ -112,6 +115,23 @@ export function parseScaffold(code: string): ParsedScaffold {
     data_elements: [...new Set(dataElements)],
     export_count: exportCount,
   };
+}
+
+function jsxText(node: ts.Node, source: ts.SourceFile): string {
+  const parts: string[] = [];
+  const visit = (child: ts.Node): void => {
+    if (ts.isJsxText(child)) {
+      parts.push(child.text);
+    } else if (ts.isJsxExpression(child) && child.expression) {
+      const expression = child.expression;
+      if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
+        parts.push(expression.text);
+      }
+    }
+    ts.forEachChild(child, visit);
+  };
+  ts.forEachChild(node, visit);
+  return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
 function hasExportModifier(node: ts.Node): boolean {
