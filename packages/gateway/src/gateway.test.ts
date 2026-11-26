@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { createGateway } from "@uigw/gateway";
+import { composePage, createGateway } from "@uigw/gateway";
 import { detectProject } from "@uigw/profile";
+import { verifyPage } from "@uigw/verifier";
 import { FixedClock, InMemoryEventLog, hashDesignMd } from "@uigw/protocol";
 import {
   defaultDesign,
   defaultKb,
+  existingChakraDesign,
+  existingMantineDesign,
   existingMuiDesign,
   greenfieldProfile,
   makeGateway,
   projectDir,
+  SAMPLE_INTENTS,
   sampleHandoff,
   startedHandoff,
 } from "../../../test/helpers";
@@ -201,5 +205,199 @@ describe("gateway", () => {
     if (!response.ok) return;
     expect(response.result.acceptance.checks.map((check) => check.criterion)).toEqual(["all_intents_mapped"]);
     expect(response.result.acceptance.checks[0]?.passed).toBe(true);
+  });
+
+  it("returns the derived page plan and composes a page in page mode", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({ scaffold_mode: "page" });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+
+    expect(response.result.outcome).toBe("COMPLETED");
+    expect(response.result.page_plan?.regions).toHaveLength(3);
+    expect(response.result.page?.filename).toBe("Page.tsx");
+    expect(response.result.page?.region_order.map((region) => region.status)).toEqual([
+      "mapped",
+      "mapped",
+      "mapped",
+    ]);
+    expect(response.result.page?.missing_intents).toEqual([]);
+    expect(response.result.page?.code).toContain('from "./submit-order"');
+    expect(response.result.page?.code).toContain('id="region-orders-table"');
+    expect(response.result.page?.code).toContain("<main>");
+    expect(response.result.page?.code).toContain(
+      'className="flex flex-col gap-4 md:flex-row md:items-start"',
+    );
+  });
+
+  it("translates page responsive rules to MUI sx", async () => {
+    const profile = detectProject(projectDir("existing-mui"));
+    const gateway = makeGateway({ kb: defaultKb(profile) });
+    const handoff = sampleHandoff({
+      design_md: existingMuiDesign(),
+      project: { dir: projectDir("existing-mui") },
+      intents: [sampleHandoff().intents[0]!, sampleHandoff().intents[2]!],
+      scaffold_mode: "page",
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    expect(response.result.page?.code).toContain('import { Box } from "@mui/material";');
+    expect(response.result.page?.code).toContain('<Box id="region-submit-order"');
+    expect(response.result.page?.code).toContain('component="section"');
+    expect(response.result.page?.code).toContain(
+      'sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2 }}',
+    );
+  });
+
+  it("lets region-specific responsive rules override the page default", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      scaffold_mode: "page",
+      page_plan: {
+        primary_task: "Review orders",
+        regions: [
+          { id: "region-submit-order", label: "Submit", intent_ids: ["submit-order"] },
+          { id: "region-orders-table", label: "Orders", intent_ids: ["orders-table"] },
+          { id: "region-summary-card", label: "Summary", intent_ids: ["summary-card"] },
+        ],
+        responsive: [
+          { breakpoint: "md", strategy: "stack", detail: "Stack below md." },
+          {
+            region_id: "region-orders-table",
+            breakpoint: "lg",
+            strategy: "hide",
+            detail: "Hide the table below lg.",
+          },
+        ],
+      },
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    expect(response.result.page?.code).toContain(
+      'id="region-orders-table" aria-labelledby="region-orders-table-heading" className="hidden lg:block"',
+    );
+    expect(response.result.page?.code).toContain(
+      'id="region-submit-order" aria-labelledby="region-submit-order-heading" className="flex flex-col gap-4 md:flex-row md:items-start"',
+    );
+  });
+
+  it("renders collapse rules as a native disclosure instead of hiding the region", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      scaffold_mode: "page",
+      page_plan: {
+        primary_task: "Review orders",
+        regions: [
+          { id: "region-submit-order", label: "Submit", intent_ids: ["submit-order"] },
+          { id: "region-orders-table", label: "Orders", intent_ids: ["orders-table"] },
+          { id: "region-summary-card", label: "Summary", intent_ids: ["summary-card"] },
+        ],
+        responsive: [
+          {
+            region_id: "region-orders-table",
+            breakpoint: "md",
+            strategy: "collapse",
+            detail: "Collapse orders on small screens.",
+          },
+        ],
+      },
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    const code = response.result.page?.code ?? "";
+    expect(code).toContain("<details open>");
+    expect(code).toContain("<summary>Orders</summary>");
+    expect(code).not.toContain('className="hidden md:block"');
+    expect(response.result.page?.notes.join(" ")).toContain("native <details>");
+  });
+
+  it("translates page responsive rules to Chakra props through the real adapter", async () => {
+    const profile = detectProject(projectDir("existing-chakra"));
+    const gateway = makeGateway({ kb: defaultKb(profile) });
+    const handoff = sampleHandoff({
+      design_md: existingChakraDesign(),
+      project: { dir: projectDir("existing-chakra") },
+      intents: [sampleHandoff().intents[0]!, sampleHandoff().intents[2]!],
+      scaffold_mode: "page",
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    const code = response.result.page?.code ?? "";
+    expect(code).toContain('import { Box } from "@chakra-ui/react";');
+    expect(code).toContain('as="section"');
+    expect(code).toContain('flexDirection={{ base: "column", md: "row" }}');
+    expect(verifyPage({ code, page_plan: handoff.page_plan }).passed).toBe(true);
+  });
+
+  it("emits Mantine responsive CSS through the real adapter", async () => {
+    const profile = detectProject(projectDir("existing-mantine"));
+    const gateway = makeGateway({ kb: defaultKb(profile) });
+    const handoff = sampleHandoff({
+      design_md: existingMantineDesign(),
+      project: { dir: projectDir("existing-mantine") },
+      intents: [sampleHandoff().intents[0]!, sampleHandoff().intents[2]!],
+      scaffold_mode: "page",
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    const code = response.result.page?.code ?? "";
+    expect(code).toContain('import { Box } from "@mantine/core";');
+    expect(code).toContain("<style>{`");
+    expect(code).toContain("@media (min-width: 768px)");
+    expect(verifyPage({ code, page_plan: handoff.page_plan }).passed).toBe(true);
+  });
+
+  it("emits scoped responsive CSS for Mantine", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({ scaffold_mode: "page" });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    const page = composePage(handoff, response.result.intents, { responsiveMode: "mantine" });
+    expect(page?.code).toContain('import { Box } from "@mantine/core";');
+    expect(page?.code).toContain("<style>{`");
+    expect(page?.code).toContain("@media (min-width: 768px)");
+    expect(page?.code).toContain("flex-direction: row");
+  });
+
+  it("does not return a page unless page mode is requested", async () => {
+    const gateway = makeGateway();
+    const response = await gateway.submit(sampleHandoff());
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    expect(response.result.page_plan).toBeDefined();
+    expect(response.result.page).toBeUndefined();
+  });
+
+  it("projects Design MD tokens for target adapters", async () => {
+    const gateway = makeGateway();
+    const response = await gateway.submit(sampleHandoff());
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    const shadcn = response.result.token_projection?.find(
+      (projection) => projection.library === "shadcn",
+    );
+    expect(shadcn?.strategy).toBe("css-variables");
+    expect(shadcn?.files[0]?.filename).toBe("design-tokens.css");
+    expect(shadcn?.tokens["--primary"]).toBe("#0f172a");
+  });
+
+  it("propagates preferred-component warnings without failing the mapping", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      intents: [{ ...SAMPLE_INTENTS[0]!, preferred_components: ["shadcn/teleporter"] }],
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) return;
+    expect(response.result.outcome).toBe("COMPLETED");
+    expect(response.result.warnings?.[0]?.code).toBe("PREFERRED_COMPONENT_NOT_RETRIEVED");
+    expect(response.result.intents[0]?.warnings?.[0]?.reason).toContain("not in the pinned knowledge base");
   });
 });

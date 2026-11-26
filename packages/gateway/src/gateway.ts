@@ -1,4 +1,4 @@
-import { adapterFor, buildKnowledgeBase, createDefaultAdapters, libraryAdapters, type LibraryAdapter } from "@uigw/adapters";
+import { adapterFor, buildKnowledgeBase, createDefaultAdapters, libraryAdapters, projectDesignTokens, type LibraryAdapter } from "@uigw/adapters";
 import { checkSatisfiability, compileDesignMd } from "@uigw/design-md";
 import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/profile";
 import { matchIntent, toAlternatives, type MatchResult, type SelectionModel } from "@uigw/matcher";
@@ -42,6 +42,7 @@ import {
   type VerificationReport,
 } from "@uigw/protocol";
 import { evaluateAcceptance } from "./acceptance";
+import { composePage, type PageResponsiveMode } from "./composition";
 import { computeConfidence, toConfidenceSignals } from "./confidence";
 
 export interface GatewayOptions {
@@ -327,6 +328,7 @@ export class Gateway {
       ...(profile?.conflicts ?? []),
       ...(profile ? analyzeDesignConflicts(profile, design) : []),
     ];
+    const tokenProjection = projectDesignTokens(design, targetAdapters);
 
     this.eventLog.append(handoff.handoff_id, [{ type: "ACCEPTED", actor: this.owner }]);
 
@@ -435,6 +437,10 @@ export class Gateway {
       }
     }
 
+    const page = composePage(handoff, intentResults, {
+      responsiveMode: pageResponsiveMode(intentResults, targetAdapters),
+    });
+    const warnings = intentResults.flatMap((intent) => intent.warnings ?? []);
     const completedAt = iso(this.clock.now());
     const outcome = this.aggregateOutcome(handoff, outcomes, intentResults);
     const summary = summarize(intentResults);
@@ -462,6 +468,10 @@ export class Gateway {
       missing_information: missingInformation,
       summary,
       ...(layerResult ? { layerTree: layerResult.layerTree, componentInstances: layerResult.componentInstances } : {}),
+      ...(handoff.page_plan ? { page_plan: handoff.page_plan } : {}),
+      ...(page ? { page } : {}),
+      ...(tokenProjection.length > 0 ? { token_projection: tokenProjection } : {}),
+      ...(warnings.length > 0 ? { warnings } : {}),
     });
 
     const acceptance = evaluateAcceptance(result, handoff.acceptance_criteria);
@@ -565,6 +575,7 @@ export class Gateway {
               confidence,
               confidence_signals: toConfidenceSignals(match.signals, attempts === 1),
               verification: verification.report,
+              ...(match.warnings && match.warnings.length > 0 ? { warnings: match.warnings } : {}),
             },
           };
         }
@@ -673,6 +684,7 @@ export class Gateway {
       confidence: computeConfidence(signals, false),
       confidence_signals: toConfidenceSignals(signals, false),
       verification: null,
+      ...(match?.warnings && match.warnings.length > 0 ? { warnings: match.warnings } : {}),
       ...(issues.length > 0
         ? {
             error: new GatewayError("INVALID_HANDOFF", issues.map((issue) => issue.message).join("; "), {
@@ -966,6 +978,31 @@ function mergePolicy(design: ReturnType<typeof compileDesignMd>, contextPolicy: 
     on_conflict:
       design.policy_sources.on_conflict === "design" ? design.policy.on_conflict : contextPolicy.on_conflict,
   });
+}
+
+function pageResponsiveMode(
+  intents: IntentResult[],
+  adapters: LibraryAdapter[],
+): PageResponsiveMode {
+  const counts = new Map<string, number>();
+  for (const intent of intents) {
+    for (const mapping of intent.mappings) {
+      counts.set(mapping.library, (counts.get(mapping.library) ?? 0) + 1);
+    }
+  }
+  const library = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!library) return "html";
+  const adapter =
+    library === "local"
+      ? adapters.find((entry) => entry.capabilities.library !== "local") ??
+        adapters.find((entry) => entry.capabilities.library === library)
+      : adapters.find((entry) => entry.capabilities.library === library);
+  if (!adapter) return "html";
+  if (adapter.capabilities.library === "mui") return "mui";
+  if (adapter.capabilities.library === "chakra") return "chakra";
+  if (adapter.capabilities.library === "mantine") return "mantine";
+  if (adapter.capabilities.styling.includes("tailwind")) return "tailwind";
+  return "html";
 }
 
 function summarize(intents: IntentResult[]): GatewayResult["summary"] {
