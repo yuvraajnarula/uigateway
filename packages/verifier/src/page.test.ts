@@ -214,8 +214,7 @@ export default function Page() {
   });
 
   it("reports COMPILE_ERROR when the compiled scaffolds fail tsc", () => {
-    const bad = `
-const _compile_bomb: number = "not a number";
+    const bad = `const _compile_bomb: number = "not a number";
 export default function Page() {
   return (
     <main>
@@ -231,5 +230,6 @@ export default function Page() {
     });
     expect(result.passed).toBe(false);
     expect(result.issues.map((issue) => issue.code)).toContain("COMPILE_ERROR");
+    expect(result.issues.map((issue) => issue.code)).not.toContain("SYNTAX_ERROR");
   });
 });
