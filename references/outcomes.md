@@ -45,9 +45,20 @@ to apply. Check `error.code` and `error.details`.
    `requires_approval`.
 6. `result.profile_conflicts` — project-vs-Design-MD conflicts.
 7. Each `intents[]`: `status`, `mappings`, `scaffold`, `verification`,
-   `coverage`, `alternatives`, `confidence`, `confidence_signals`.
-8. `ownership_returned` (or `get_handoff`) — the gateway has released the
-   handoff.
+   `coverage`, `alternatives`, `confidence`, `confidence_signals` and
+   `warnings`.
+8. `result.warnings` — typed non-fatal warnings. A
+   `PREFERRED_COMPONENT_NOT_RETRIEVED` warning means a preferred id was not
+   used; read `reason`, `suggested_fix` and `details.checks`, then either pick
+   a retrieved candidate or fix the KB/policy problem. A warning does not
+   invalidate the mapping, but do not silently ignore it.
+9. `result.page_plan` and, in page mode, `result.page` — check `region_order`,
+   `missing_intents` and `imports` before writing `Page.tsx`. Run
+   `verify_page` on the composed page.
+10. `result.token_projection` — projected tokens for the target adapters.
+    Merge them into the project theme; do not replace an existing theme file.
+11. `ownership_returned` (or `get_handoff`) — the gateway has released the
+    handoff.
 
 ## Reporting template
 

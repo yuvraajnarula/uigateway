@@ -20,7 +20,14 @@ returns a validation report.
 | `acceptance_criteria` | array | At least one. The MCP `build_handoff` tool defaults to `all_intents_mapped`. |
 
 Optional fields: `deadline` (ISO timestamp), `parent_handoff_id`,
-`project_context`, `strict`, `metadata`.
+`project_context`, `strict`, `metadata`, `scaffold_mode` (`"component"` or
+`"page"`) and `page_plan`.
+
+`page_plan` describes the whole page: `primary_task`, ordered `regions` (each
+with `id`, `label`, `intent_ids`, `order` and `required`), `nav_targets`,
+`responsive` rules and `required_states`. Every intent must belong to exactly
+one region. `scaffold_mode: "page"` requires a plan; `build_handoff` derives
+one when omitted. See `references/patterns.md`.
 
 The direct `buildHandoff` TypeScript helper defaults to `all_intents_mapped` plus
 `scaffolds_compile`; pass an explicit array if you want the MCP tool's lighter
@@ -166,6 +173,16 @@ See `examples/handoff.json` for a full, validated handoff and
     }
   ],
   "acceptance_criteria": [{ "type": "all_intents_mapped" }],
-  "strict": false
+  "strict": false,
+  "scaffold_mode": "page",
+  "page_plan": {
+    "primary_task": "Find an order and open its detail.",
+    "regions": [
+      { "id": "region-orders", "label": "Orders", "intent_ids": ["orders"], "order": 0, "required": true }
+    ],
+    "nav_targets": [],
+    "responsive": [],
+    "required_states": ["loading", "empty", "error"]
+  }
 }
 ```

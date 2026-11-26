@@ -12,6 +12,8 @@ detect_project
   -> build_handoff
   -> validate_handoff (must be ok)
   -> submit_handoff
+  -> (write files)
+  -> verify_page (for composed pages)
   -> get_handoff (if ownership/status is unclear)
 ```
 
@@ -72,12 +74,23 @@ Input:
   "design_md": "...",
   "intents": [{ "id": "save", "intent_type": "action", "elements": ["save-button"] }],
   "project": { "dir": "." },
-  "acceptance_criteria": [{ "type": "all_intents_mapped" }]
+  "acceptance_criteria": [{ "type": "all_intents_mapped" }],
+  "scaffold_mode": "page"
 }
 ```
 
-Returns `{ ok: true, handoff, validation }`. `handoff` is complete and
-hash-pinned. `validation` is the same report as `validate_handoff`.
+Returns `{ ok: true, handoff, validation, composition_plan }`. `handoff` is
+complete and hash-pinned. `validation` is the same report as
+`validate_handoff`. `composition_plan` is the derived or explicit
+`page_plan` (or `null`).
+
+`scaffold_mode` is `"component"` (default) or `"page"`. In page mode
+`submit_handoff` also returns a composed `page` shell. `page_plan` is optional;
+when omitted the builder assigns one region per intent in intent order, nav
+targets for navigation intents, a stack-below-`md` rule and
+`loading`/`empty`/`error` required states. A supplied plan must cover every
+intent exactly once, use unique region ids/orders, and reference existing
+regions from responsive rules.
 
 Defaults:
 - `project.dir` is the gateway's `--project` when omitted.
@@ -91,6 +104,8 @@ fix the input or ask the user, then rebuild. Do not submit.
 ### `validate_handoff`
 
 Input: `{ handoff: object, project_dir?: string }`.
+
+A page-mode handoff without a page plan is rejected with `INVALID_HANDOFF`.
 
 Runs the gateway's pre-flight checks plus a strict semantic gate:
 
@@ -125,6 +140,28 @@ Input: `{ handoff: object }`.
 Returns the gateway response plus `state` and `ownership_returned`. Read
 `references/outcomes.md` before applying anything.
 
+Extra result fields when present:
+- `warnings`: typed non-fatal warnings, including `PREFERRED_COMPONENT_NOT_RETRIEVED`
+  with `reason`, `suggested_fix` and the per-id `checks`.
+- `page_plan`: the contract the result was built against.
+- `page`: composed page shell (page mode only), with `region_order`,
+  `missing_intents`, import wiring and responsive code in the mapped library's
+  styling surface (Tailwind, MUI `sx`, Chakra props or scoped CSS).
+- `token_projection`: Design MD tokens projected to each target adapter
+  (`css-variables`, `theme-object` or `project-tokens`).
+
+### `verify_page`
+
+Input: `{ code: string, filename?: string, files?: [{ filename, code }], page_plan?: object }`.
+
+Read-only check of a page source. Reports `issues` with `code`, `message` and
+`file`, plus checks named `syntax`, `anchors`, `ids`, `imports`, `responsive`, `a11y` and
+`landmarks`. It catches dead (`href="#"`) and broken anchors, missing page-plan
+region ids, duplicate ids, unused imports, missing `img` alt, links/buttons
+without an accessible name, a missing `<main>`, duplicate display utilities
+and conflicting responsive utilities at the same breakpoint. It does not run a
+browser or write files.
+
 ### `get_handoff`
 
 Input: `{ handoff_id: string }`.
@@ -144,6 +181,8 @@ MCP clients can read these without calling a tool:
 | `ui-gateway://reference/handoff` | Handoff schema, wireframe and examples. |
 | `ui-gateway://reference/outcomes` | Outcome table, reporting template, writing rules. |
 | `ui-gateway://reference/errors` | Error codes and retry policy. |
+| `ui-gateway://reference/patterns` | Page plan, dashboard pattern, page checks. |
+| `ui-gateway://reference/composition` | Version-sensitive composition and token APIs. |
 | `ui-gateway://reference/tools` | This file. |
 | `ui-gateway://example/design-md` | Example Design MD. |
 | `ui-gateway://example/handoff` | Complete example handoff. |
