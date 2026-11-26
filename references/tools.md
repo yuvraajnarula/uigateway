@@ -75,7 +75,8 @@ Input:
   "intents": [{ "id": "save", "intent_type": "action", "elements": ["save-button"] }],
   "project": { "dir": "." },
   "acceptance_criteria": [{ "type": "all_intents_mapped" }],
-  "scaffold_mode": "page"
+  "scaffold_mode": "page",
+  "page_import_prefix": "@/components/intents"
 }
 ```
 
@@ -91,6 +92,9 @@ targets for navigation intents, a stack-below-`md` rule and
 `loading`/`empty`/`error` required states. A supplied plan must cover every
 intent exactly once, use unique region ids/orders, and reference existing
 regions from responsive rules.
+
+`page_import_prefix` changes generated page component imports from `./intent`
+to that prefix, e.g. `@/components/intents/intent`. Write the scaffolds there.
 
 Defaults:
 - `project.dir` is the gateway's `--project` when omitted.
