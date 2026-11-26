@@ -133,7 +133,13 @@ async function submitCommand(args: string[]): Promise<number> {
     ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
   });
   const response = await gateway.submit(handoff);
-  process.stdout.write(`${JSON.stringify(response, null, 2)}\n`);
+  const outPath = flag(args, "out");
+  const output = `${JSON.stringify(response, null, 2)}\n`;
+  if (outPath) {
+    writeFileSync(outPath, output, "utf8");
+  } else {
+    process.stdout.write(output);
+  }
   return response.ok ? 0 : 1;
 }
 
