@@ -9,7 +9,8 @@ export type SemanticIssueCode =
   | "IMPOSSIBLE_NESTING"
   | "CROSS_FIELD_CONTRADICTION"
   | "MISSING_INFORMATION"
-  | "SHARED_NODE";
+  | "SHARED_NODE"
+  | "INVALID_PAGE_PLAN";
 
 export interface SemanticIssue {
   code: SemanticIssueCode;
@@ -110,6 +111,96 @@ export function validateSemantics(handoff: Handoff): SemanticIssue[] {
         disposition: "quarantine_intent",
         message: `wireframe node "${nodeId}" is claimed by intents ${intentIds.join(", ")}; each intent is mapped independently`,
         node_id: nodeId,
+      });
+    }
+  }
+
+  issues.push(...validatePagePlan(handoff));
+
+  return issues;
+}
+
+function validatePagePlan(handoff: Handoff): SemanticIssue[] {
+  const issues: SemanticIssue[] = [];
+  const plan = handoff.page_plan;
+
+  if (!plan) {
+    if (handoff.scaffold_mode === "page") {
+      issues.push({
+        code: "INVALID_PAGE_PLAN",
+        severity: "error",
+        disposition: "reject_handoff",
+        message: 'scaffold_mode "page" requires a page_plan',
+      });
+    }
+    return issues;
+  }
+
+  const intentIds = new Set(handoff.intents.map((intent) => intent.id));
+  const regionIds = new Set<string>();
+  const orders = new Set<number>();
+  const plannedIntents: string[] = [];
+
+  for (const region of plan.regions) {
+    if (regionIds.has(region.id)) {
+      issues.push({
+        code: "INVALID_PAGE_PLAN",
+        severity: "error",
+        disposition: "reject_handoff",
+        message: `page_plan region id "${region.id}" appears more than once`,
+        node_id: region.id,
+      });
+    }
+    regionIds.add(region.id);
+    if (orders.has(region.order)) {
+      issues.push({
+        code: "INVALID_PAGE_PLAN",
+        severity: "error",
+        disposition: "reject_handoff",
+        message: `page_plan region order ${region.order} is assigned more than once`,
+        node_id: region.id,
+      });
+    }
+    orders.add(region.order);
+    for (const intentId of region.intent_ids) {
+      if (!intentIds.has(intentId)) {
+        issues.push({
+          code: "INVALID_PAGE_PLAN",
+          severity: "error",
+          disposition: "reject_handoff",
+          message: `page_plan region "${region.id}" references unknown intent "${intentId}"`,
+          node_id: region.id,
+          intent_id: intentId,
+        });
+      }
+      plannedIntents.push(intentId);
+    }
+  }
+
+  for (const intent of handoff.intents) {
+    const count = plannedIntents.filter((id) => id === intent.id).length;
+    if (count !== 1) {
+      issues.push({
+        code: "INVALID_PAGE_PLAN",
+        severity: "error",
+        disposition: "reject_handoff",
+        message:
+          count === 0
+            ? `intent "${intent.id}" is not assigned to a page_plan region`
+            : `intent "${intent.id}" is assigned to ${count} page_plan regions`,
+        intent_id: intent.id,
+      });
+    }
+  }
+
+  for (const behavior of plan.responsive) {
+    if (behavior.region_id && !regionIds.has(behavior.region_id)) {
+      issues.push({
+        code: "INVALID_PAGE_PLAN",
+        severity: "error",
+        disposition: "reject_handoff",
+        message: `page_plan responsive rule references unknown region "${behavior.region_id}"`,
+        node_id: behavior.region_id,
       });
     }
   }
