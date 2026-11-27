@@ -3,9 +3,12 @@ import { hashDesignMd, type Handoff } from "@uigw/protocol";
 import {
   defaultDesign,
   projectDir,
+  repoRoot,
   SAMPLE_INTENTS,
   sampleHandoff,
 } from "../../../test/helpers";
+import { readFileSync, writeFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { createRuntime } from "./runtime";
 import { callTool, TOOLS } from "./tools";
 
@@ -122,6 +125,64 @@ describe("agent tool layer", () => {
     const result = (await callTool("validate_design_md", { design_md: bad }, options())) as ValidateResult;
     expect(result.ok).toBe(false);
     expect(result.design_errors.length).toBeGreaterThan(0);
+  });
+
+  it("imports a Design MD file from disk and returns content, hash and validation", async () => {
+    const designMdPath = join(repoRoot, "evals", "fixtures", "design-md", "default.md");
+    const result = (await callTool(
+      "import_design_md",
+      { path: designMdPath },
+      options(),
+    )) as {
+      ok: boolean;
+      design_md: string;
+      hash: string;
+      design_errors: Array<{ line: number; message: string }>;
+      satisfiable: boolean;
+      token_count: number;
+    };
+    expect(result.ok).toBe(true);
+    expect(result.design_md).toContain("## Tokens");
+    expect(result.design_md).toContain("color.primary");
+    expect(result.hash).toBe(hashDesignMd(result.design_md));
+    expect(result.design_errors).toEqual([]);
+    expect(result.satisfiable).toBe(true);
+    expect(result.token_count).toBeGreaterThan(0);
+  });
+
+  it("reports an error when the Design MD file does not exist", async () => {
+    const result = (await callTool(
+      "import_design_md",
+      { path: join(fixture, "nonexistent.md") },
+      options(),
+    )) as { ok: boolean; error: { code: string; message: string } };
+    expect(result.ok).toBe(false);
+    expect(result.error.code).toBe("INVALID_HANDOFF");
+    expect(result.error.message).toContain("nonexistent.md");
+  });
+
+  it("validates errors in an imported Design MD file", async () => {
+    const badPath = join(fixture, "bad-design.md");
+    writeFileSync(badPath, "# Bad\n\n## Tokenss\n- color.primary: #fff\n");
+    try {
+      const result = (await callTool(
+        "import_design_md",
+        { path: badPath },
+        options(),
+      )) as {
+        ok: boolean;
+        design_errors: Array<{ line: number; message: string }>;
+        satisfiable: boolean;
+      };
+      expect(result.ok).toBe(false);
+      expect(result.design_errors.length).toBeGreaterThan(0);
+    } finally {
+      try {
+        rmSync(badPath, { force: true });
+      } catch {
+        // ignore
+      }
+    }
   });
 
   it("builds a handoff and returns a passing validation report", async () => {

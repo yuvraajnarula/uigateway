@@ -8,6 +8,7 @@ MCP. If MCP is unavailable, use the CLI equivalents in `README.md`.
 ```text
 detect_project
   -> describe_kb
+  -> import_design_md   (reads DESIGN.md from disk, validates, returns content + hash)
   -> validate_design_md (repeat until ok)
   -> build_handoff
   -> validate_handoff (must be ok)
@@ -53,6 +54,29 @@ Input: `{ design_md: string }`.
 
 Returns the normalized sha256. `build_handoff` already does this; use it only
 when editing a handoff by hand.
+
+### `import_design_md`
+
+Input: `{ path: string, project_dir?: string, mode?: "greenfield" | "existing" }`.
+
+Reads a Design MD file from the project filesystem, validates it against the
+strict grammar, and returns its raw content, normalized hash, and full
+validation report (`design_errors`, `satisfiable`, `contradictions`,
+`unsupported`, `checks`, etc.). Use this before `build_handoff` so the Design
+MD text and hash are pinned from the file on disk. Returns `ok: false` with
+`design_errors` when the file is missing or the Design MD fails validation.
+
+The workflow becomes:
+
+```text
+detect_project
+  -> describe_kb
+  -> import_design_md   (reads DESIGN.md from disk, validates, returns content + hash)
+  -> build_handoff      (uses the imported design_md)
+  -> validate_handoff
+  -> submit_handoff
+```
+
 
 ### `validate_design_md`
 

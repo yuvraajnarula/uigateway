@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
 import {
@@ -277,6 +278,29 @@ export const TOOLS: ToolDefinition[] = [
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "import_design_md",
+    description:
+      "Read a Design MD file from the project filesystem, validate it against the strict grammar, and return its normalized content, hash and validation report. Use this before build_handoff so the Design MD text and hash are pinned from the file on disk.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: {
+          type: "string",
+          description:
+            "Path to the Design MD file, relative to the gateway's --project or absolute.",
+        },
+        project_dir: {
+          type: "string",
+          description:
+            "Optional project directory for profile-aware satisfiability. Defaults to the gateway's --project.",
+        },
+        mode: { type: "string", enum: ["greenfield", "existing"] },
+      },
+      required: ["path"],
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "validate_design_md",
     description:
       "Validate a Design MD against the strict grammar and the project profile. Returns the hash, errors, normalizations, policy and satisfiability. Call until ok is true before building a handoff.",
@@ -465,6 +489,55 @@ export async function callTool(
       const designMd = asString(args.design_md);
       if (designMd === undefined) return toolError("INVALID_HANDOFF", "design_md is required");
       return { ok: true, hash: hashDesignMd(designMd) };
+    }
+
+    case "import_design_md": {
+      const filePath = asString(args.path);
+      if (filePath === undefined) return toolError("INVALID_HANDOFF", "path is required");
+      const projectDir = resolveProjectDir(asString(args.project_dir), options.projectDir);
+      let absolutePath: string;
+      if (isAbsolute(filePath)) {
+        absolutePath = filePath;
+      } else if (projectDir) {
+        absolutePath = resolve(projectDir, filePath);
+      } else {
+        absolutePath = resolve(process.cwd(), filePath);
+      }
+      let designMd: string;
+      try {
+        designMd = readFileSync(absolutePath, "utf8");
+      } catch (error) {
+        return toolError(
+          "INVALID_HANDOFF",
+          `could not read Design MD file "${filePath}": ${(error as Error).message}`,
+        );
+      }
+      try {
+        const report = validateDesignMd(designMd, {
+          projectDir,
+          ...(args.mode === "greenfield" || args.mode === "existing"
+            ? { mode: args.mode }
+            : {}),
+        });
+        return {
+          ok: report.ok,
+          design_md: designMd,
+          hash: report.hash,
+          design_errors: report.design_errors,
+          normalizations: report.normalizations,
+          warnings: report.warnings,
+          policy: report.policy,
+          preferred_libraries: report.preferred_libraries,
+          token_count: report.token_count,
+          satisfiable: report.satisfiable,
+          contradictions: report.contradictions,
+          unsupported: report.unsupported,
+          checks: report.checks,
+          ...(report.project_error ? { project_error: report.project_error } : {}),
+        };
+      } catch (error) {
+        return toolError("INVALID_HANDOFF", (error as Error).message);
+      }
     }
 
     case "validate_design_md": {

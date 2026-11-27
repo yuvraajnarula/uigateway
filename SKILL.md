@@ -55,7 +55,11 @@ Read `references/tools.md` for the tool contract and
 3. **Write the Design MD.** Use the strict grammar in
    `references/design-md.md`. Author tokens, preferences, policy, and
    hard/soft constraints.
-   - Call `validate_design_md` until `ok: true`.
+   - If the Design MD already exists as a file in the project, call
+     `import_design_md` with its path to read and validate it; the returned
+     `design_md` and `hash` are pinned for `build_handoff`.
+   - Otherwise author the Design MD text and call `validate_design_md`
+     until `ok: true`.
    - Fix every `design_errors` entry and every contradiction. Do not weaken a
      constraint to silence an error; ask the user which one wins.
    - Keep the final text exactly; its normalized hash is pinned by the handoff.
