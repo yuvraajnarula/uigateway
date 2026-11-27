@@ -24,6 +24,7 @@
     "eval:site": "tsx evals/src/site-eval.ts",
     "eval:page": "tsx evals/src/page-a11y-eval.ts",
     "eval:page:real": "tsx evals/src/page-real-eval.ts",
+    "eval:phase9": "tsx evals/src/run-phase9.ts",
     "calibration": "tsx scripts/calibration.ts"
   },
   "dependencies": {

@@ -7,6 +7,18 @@ export interface EvalRecord {
   constraints_ok: boolean;
   confidence: number;
   outcome: string;
+  /** Imports that are unused or unresolved (arm b: vendor MCP + tsc loop). */
+  invalid_imports: string[];
+  /** Props that do not match the library's real types (arm b: vendor MCP + tsc loop). */
+  invalid_props: string[];
+  /** Number of tsc/fix retries before reaching a passing state. 0 = first attempt passed. */
+  turns_to_green: number;
+  /** The gateway refused this item (no mapping returned). */
+  refused: boolean;
+  /** The refusal was correct: no acceptable component exists for this intent. */
+  refusal_correct: boolean;
+  /** The gateway accepted but the prediction is not in the acceptable set. */
+  unsafe_accept: boolean;
 }
 
 export interface MetricsReport {
@@ -18,12 +30,27 @@ export interface MetricsReport {
   acceptable_set_hit_interval: { low: number; high: number; center: number };
   silent_wrong_rate: number;
   abstention_rate: number;
+  /** Rate of predictions with unused or unresolved imports. */
+  invalid_import_rate: number;
+  /** Rate of predictions whose props do not match real library types. */
+  invalid_prop_rate: number;
+  /** Average number of tsc/fix retries to reach a passing state. */
+  turns_to_green: number;
+  /** When the gateway refused, was it correct to refuse? */
+  refusal_precision: number;
+  /** When the gateway accepted, was it wrong to accept (not in acceptable set)? */
+  unsafe_accept_rate: number;
   counts: {
     hits: number;
     hallucinations: number;
     predicted: number;
     silent_wrong: number;
     abstained: number;
+    invalid_imports: number;
+    invalid_props: number;
+    refusals: number;
+    correct_refusals: number;
+    unsafe_accepts: number;
   };
 }
 
@@ -161,6 +188,12 @@ export function computeMetrics(records: EvalRecord[], knownComponentIds: Set<str
       record.confidence >= 0.8,
   ).length;
   const abstained = records.filter((record) => record.predicted.length === 0).length;
+  const invalidImports = records.flatMap((record) => record.invalid_imports).length;
+  const invalidProps = records.flatMap((record) => record.invalid_props).length;
+  const refusals = records.filter((record) => record.refused).length;
+  const correctRefusals = records.filter((record) => record.refusal_correct).length;
+  const unsafeAccepts = records.filter((record) => record.unsafe_accept).length;
+  const turnsToGreen = records.reduce((sum, record) => sum + record.turns_to_green, 0);
 
   return {
     n,
@@ -171,7 +204,23 @@ export function computeMetrics(records: EvalRecord[], knownComponentIds: Set<str
     acceptable_set_hit_interval: wilsonInterval(hits, n),
     silent_wrong_rate: rate(silentWrong, n),
     abstention_rate: rate(abstained, n),
-    counts: { hits, hallucinations, predicted: predicted.length, silent_wrong: silentWrong, abstained },
+    invalid_import_rate: rate(invalidImports, n),
+    invalid_prop_rate: rate(invalidProps, n),
+    turns_to_green: n > 0 ? round(turnsToGreen / n) : 0,
+    refusal_precision: refusals > 0 ? round(correctRefusals / refusals) : 1,
+    unsafe_accept_rate: rate(unsafeAccepts, n),
+    counts: {
+      hits,
+      hallucinations,
+      predicted: predicted.length,
+      silent_wrong: silentWrong,
+      abstained,
+      invalid_imports: invalidImports,
+      invalid_props: invalidProps,
+      refusals,
+      correct_refusals: correctRefusals,
+      unsafe_accepts: unsafeAccepts,
+    },
   };
 }
 

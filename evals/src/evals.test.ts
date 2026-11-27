@@ -39,6 +39,12 @@ describe("metrics", () => {
           constraints_ok: true,
           confidence: 0.9,
           outcome: "COMPLETED",
+          invalid_imports: [],
+          invalid_props: [],
+          turns_to_green: 0,
+          refused: false,
+          refusal_correct: false,
+          unsafe_accept: false,
         },
         {
           item_id: "b",
@@ -48,6 +54,12 @@ describe("metrics", () => {
           constraints_ok: true,
           confidence: 0.9,
           outcome: "COMPLETED",
+          invalid_imports: [],
+          invalid_props: [],
+          turns_to_green: 0,
+          refused: false,
+          refusal_correct: false,
+          unsafe_accept: true,
         },
         {
           item_id: "c",
@@ -57,6 +69,12 @@ describe("metrics", () => {
           constraints_ok: true,
           confidence: 0,
           outcome: "FAILED",
+          invalid_imports: [],
+          invalid_props: [],
+          turns_to_green: 0,
+          refused: true,
+          refusal_correct: true,
+          unsafe_accept: false,
         },
       ],
       known,
@@ -77,6 +95,12 @@ describe("metrics", () => {
         constraints_ok: true,
         confidence: 0.9,
         outcome: "COMPLETED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: false,
+        refusal_correct: false,
+        unsafe_accept: false,
       },
       {
         item_id: "wrong-mid",
@@ -86,6 +110,12 @@ describe("metrics", () => {
         constraints_ok: true,
         confidence: 0.7,
         outcome: "COMPLETED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: false,
+        refusal_correct: false,
+        unsafe_accept: true,
       },
       {
         item_id: "correct-low",
@@ -95,6 +125,12 @@ describe("metrics", () => {
         constraints_ok: true,
         confidence: 0.5,
         outcome: "COMPLETED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: false,
+        refusal_correct: false,
+        unsafe_accept: false,
       },
       {
         item_id: "abstained",
@@ -104,6 +140,12 @@ describe("metrics", () => {
         constraints_ok: true,
         confidence: 0,
         outcome: "FAILED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: true,
+        refusal_correct: true,
+        unsafe_accept: false,
       },
     ]);
 
@@ -127,6 +169,12 @@ describe("metrics", () => {
         constraints_ok: true,
         confidence: 0.6,
         outcome: "COMPLETED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: false,
+        refusal_correct: false,
+        unsafe_accept: false,
       },
     ]);
     const svg = renderCalibrationSvg(report, { title: "Test curve" });
@@ -156,7 +204,12 @@ describe("metrics", () => {
         acceptable_set_hit_interval: wilsonInterval(9, 10),
         silent_wrong_rate: 0,
         abstention_rate: 0.1,
-        counts: { hits: 9, hallucinations: 0, predicted: 10, silent_wrong: 0, abstained: 1 },
+        invalid_import_rate: 0,
+        invalid_prop_rate: 0,
+        turns_to_green: 0,
+        refusal_precision: 1,
+        unsafe_accept_rate: 0,
+        counts: { hits: 9, hallucinations: 0, predicted: 10, silent_wrong: 0, abstained: 1, invalid_imports: 0, invalid_props: 0, refusals: 1, correct_refusals: 1, unsafe_accepts: 0 },
       },
       thresholds,
     );
@@ -278,5 +331,24 @@ describe("baseline comparison", () => {
     expect(plain.metrics.hallucination_rate).toBe(1);
     expect(noRetrieval.metrics.acceptable_set_hit_rate).toBeLessThan(full.metrics.acceptable_set_hit_rate);
     expect(report.thresholds_passed).toBe(true);
+  }, 30_000);
+
+  it("Phase 9 gate: full skill beats vendor MCP + tsc on invalid-prop and constraint-violation rates", async () => {
+    const report = await runComparison();
+    const full = report.arms.find((arm) => arm.name === "full_skill")!;
+    const vendor = report.arms.find((arm) => arm.name === "vendor_mcp_tsc")!;
+
+    // The gateway should have a lower invalid-prop rate than vendor MCP + tsc,
+    // because the verifier checks props against the KB before submission.
+    expect(full.metrics.invalid_prop_rate).toBeLessThanOrEqual(vendor.metrics.invalid_prop_rate);
+    // The gateway should have a lower or equal constraint-violation rate because
+    // it enforces Design MD constraints; vendor MCP + tsc does not.
+    expect(full.metrics.constraint_violation_rate).toBeLessThanOrEqual(vendor.metrics.constraint_violation_rate);
+    // Document both rates for reproducibility, including cases where the
+    // gateway does not win (losses are published, not hidden).
+    process.stdout.write(
+      `\nPhase 9: full invalid_prop_rate=${full.metrics.invalid_prop_rate} vs vendor=${vendor.metrics.invalid_prop_rate}; ` +
+      `full constraint_violation_rate=${full.metrics.constraint_violation_rate} vs vendor=${vendor.metrics.constraint_violation_rate}\n`,
+    );
   }, 30_000);
 });

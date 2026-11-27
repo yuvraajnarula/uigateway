@@ -10,7 +10,7 @@ function parseArgs(): {
   nSamples?: number;
   blindOnly?: boolean;
   limit?: number;
-  modelArms?: "all" | "no-retrieval" | "plain";
+  modelArms?: "all" | "no-retrieval" | "plain" | "vendor-mcp-tsc";
 } {
   const args = process.argv.slice(2);
   const result: {
@@ -19,7 +19,7 @@ function parseArgs(): {
     nSamples?: number;
     blindOnly?: boolean;
     limit?: number;
-    modelArms?: "all" | "no-retrieval" | "plain";
+  modelArms?: "all" | "no-retrieval" | "plain" | "vendor-mcp-tsc";
   } = {};
 
   for (let i = 0; i < args.length; i++) {

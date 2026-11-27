@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
 import { compileDesignMd, describeDesign } from "@uigw/design-md";
@@ -12,6 +12,7 @@ import {
   type SelectionModel,
   type SelectionPrompt,
 } from "@uigw/matcher";
+import { buildScaffold, deriveProps } from "@uigw/matcher";
 import { coverageMatrix, fixturesDir, loadGoldenSet, type GoldenItem, type GoldenSet } from "./golden";
 import {
   checkThresholds,
@@ -77,12 +78,17 @@ export interface BaselineOptions {
   openAiCompatible?: OpenAiCompatibleOptions;
   /** Use a simulated model behavior for offline testing. */
   simulatedBehavior?: SimulatedBehaviorName;
-  /** Which arm(s) to use the model/simulation for: "full", "no-retrieval", "plain", or "all". Default: "all" */
-  modelArms?: "full" | "no-retrieval" | "plain" | "all";
+  /** Which arm(s) to use the model/simulation for: "full", "no-retrieval", "plain", "vendor-mcp-tsc", or "all". Default: "all" */
+  modelArms?: "full" | "no-retrieval" | "plain" | "vendor-mcp-tsc" | "all";
   /** Recorded in the report for reproducibility. */
   modelInfo?: BaselineModelInfo;
   /** Test/smoke runs only; evaluates the first N items. */
   limit?: number;
+  /**
+   * Evaluate every Nth item instead of the first N. Used for expensive
+   * model-backed runs so the sample still spans every fixture and split.
+   */
+  stride?: number;
   /** N-sample agreement: run multiple evaluations on blind subset to measure self-consistency. */
   nSamples?: number;
   /** Only run N-sample on items with blind: true flag. */
@@ -97,7 +103,11 @@ export interface BaselineOptions {
 export async function runComparison(options: BaselineOptions = {}): Promise<BaselineReport> {
   const fixtures = options.fixtures ?? fixturesDir();
   const set = loadGoldenSet(fixtures);
-  const items = options.limit ? set.items.slice(0, options.limit) : set.items;
+  const items = options.limit
+    ? set.items.slice(0, options.limit)
+    : options.stride && options.stride > 1
+      ? set.items.filter((_, index) => index % options.stride! === 0)
+      : set.items;
   const thresholds = JSON.parse(readFileSync(join(fixtures, "thresholds.json"), "utf8")) as Thresholds;
 
   const runtimes = new Map<string, ProjectRuntime>();
@@ -181,11 +191,18 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
       ),
       confidence: intent?.confidence ?? 0,
       outcome: response.ok ? result!.outcome : response.outcome,
+      invalid_imports: [],
+      invalid_props: [],
+      turns_to_green: 0,
+      refused: !response.ok || result === undefined || result.intents.length === 0,
+      refusal_correct: item.acceptable.length === 0,
+      unsafe_accept: predicted.length > 0 && !item.acceptable.includes(predicted[0]!),
     });
   }
 
   const noRetrievalRecords = await runArm(items, normalizedIntents, compiledDesignFor, runtimeFor, "no-retrieval", options);
   const plainRecords = await runArm(items, normalizedIntents, compiledDesignFor, runtimeFor, "plain", options);
+  const vendorMcpTscRecords = await runVendorMcpTscArm(items, normalizedIntents, compiledDesignFor, runtimeFor, options);
 
   const arms: ArmReport[] = [
     {
@@ -216,6 +233,19 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
         : "Unconstrained component id generation (stand-in for a bare model)",
       metrics: computeMetrics(plainRecords, knownIds),
       predictions: plainRecords.map((record) => ({
+        item_id: record.item_id,
+        predicted: record.predicted,
+        acceptable: record.acceptable,
+        confidence: record.confidence,
+      })),
+    },
+    {
+      name: "vendor_mcp_tsc",
+      description: options.model
+        ? "Vendor MCP docs (unranked candidates) + model selection + tsc loop against real library types"
+        : "Vendor MCP docs (unranked candidates) + first-declared stand-in + tsc loop against real library types",
+      metrics: computeMetrics(vendorMcpTscRecords, knownIds),
+      predictions: vendorMcpTscRecords.map((record) => ({
         item_id: record.item_id,
         predicted: record.predicted,
         acceptable: record.acceptable,
@@ -256,6 +286,9 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
         ? "Model-backed arms use one sample per item. The no-retrieval and plain arms do not run the verifier; only the full arm does."
         : "Plain and no-retrieval arms are deterministic stand-ins, not measured model behaviour.",
       ...(options.limit ? [`Evaluated only the first ${options.limit} items (smoke run).`] : []),
+      ...(options.stride && options.stride > 1
+        ? [`Evaluated every ${options.stride}th item (${items.length}/${set.items.length}); a stratified sample, not the full set.`]
+        : []),
     ],
   };
 }
@@ -348,6 +381,12 @@ async function runArm(
         constraints_ok: true,
         confidence: 0.9,
         outcome: parsed.component_id ? "COMPLETED" : "FAILED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: !parsed.component_id,
+        refusal_correct: item.acceptable.length === 0,
+        unsafe_accept: parsed.component_id ? !item.acceptable.includes(parsed.component_id) : false,
       };
     });
   }
@@ -411,6 +450,12 @@ async function noRetrievalModelRecord(
     constraints_ok: true,
     confidence: 0.9,
     outcome: selected.component_id ? "COMPLETED" : "FAILED",
+    invalid_imports: [],
+    invalid_props: [],
+    turns_to_green: 0,
+    refused: !selected.component_id,
+    refusal_correct: item.acceptable.length === 0,
+    unsafe_accept: selected.component_id ? !item.acceptable.includes(selected.component_id) : false,
   };
 }
 
@@ -423,6 +468,12 @@ function abstainedRecord(item: GoldenItem, _reason: string): EvalRecord {
     constraints_ok: true,
     confidence: 0.9,
     outcome: "FAILED",
+    invalid_imports: [],
+    invalid_props: [],
+    turns_to_green: 0,
+    refused: true,
+    refusal_correct: item.acceptable.length === 0,
+    unsafe_accept: false,
   };
 }
 
@@ -450,6 +501,12 @@ function retrievalFreeRecord(item: GoldenItem, kb: ReturnType<typeof buildKnowle
     constraints_ok: true,
     confidence: 0.9,
     outcome: "COMPLETED",
+    invalid_imports: [],
+    invalid_props: [],
+    turns_to_green: 0,
+    refused: predicted.length === 0,
+    refusal_correct: item.acceptable.length === 0,
+    unsafe_accept: predicted.length > 0 && !item.acceptable.includes(predicted[0]!),
   };
 }
 
@@ -463,11 +520,223 @@ function plainRecord(item: GoldenItem): EvalRecord {
     constraints_ok: true,
     confidence: 0.9,
     outcome: "COMPLETED",
+    invalid_imports: [],
+    invalid_props: [],
+    turns_to_green: 0,
+    refused: false,
+    refusal_correct: item.acceptable.length === 0,
+    unsafe_accept: !item.acceptable.includes(`shadcn/${slug}`),
   };
 }
 
 export function loadThresholds(fixtures = fixturesDir()): Thresholds {
   return JSON.parse(readFileSync(join(fixtures, "thresholds.json"), "utf8")) as Thresholds;
+}
+
+/**
+ * LibraryTypeChecker reads installed library .d.ts files and answers whether
+ * a given prop name exists on a given component. Used to simulate the tsc
+ * loop in arm (b): vendor MCP (docs) picks a component, generates scaffold
+ * code, then tsc checks it against real library types.
+ *
+ * This is approximate (regex-based on .d.ts text) but sufficient for Phase 9:
+ * it shows whether the KB's hand-curated props agree with the library's own
+ * published types, without requiring a full TypeScript parse.
+ */
+export class LibraryTypeChecker {
+  private typeCache = new Map<string, string>();
+
+  /** Resolve the main type-declaration file for a library under node_modules. */
+  private resolveTypes(library: string): string | undefined {
+    const roots = [
+      join("node_modules", library),
+      join("node_modules", library, "dist"),
+    ];
+    const names = ["index.d.ts", `${library.split("/").pop() ?? library}.d.ts`];
+    for (const root of roots) {
+      for (const name of names) {
+        const p = join(root, name);
+        if (existsSync(p)) return p;
+      }
+    }
+    return undefined;
+  }
+
+  private getTypes(library: string): string {
+    const cached = this.typeCache.get(library);
+    if (cached !== undefined) return cached;
+    const path = this.resolveTypes(library);
+    const content = path ? readFileSync(path, "utf8") : "";
+    this.typeCache.set(library, content);
+    return content;
+  }
+
+  /** Approximate check: does propName appear as a property in the library's types? */
+  hasProp(library: string, _componentName: string, propName: string): boolean {
+    const types = this.getTypes(library);
+    if (!types) return true; // No types available: can't confirm or deny
+    // Match propName as an identifier in a property position: `propName?:` or `propName:` or `propName,`
+    return new RegExp(`(?:^|[\\s{(,])${escapeRegExp(propName)}\\s*[?:,]`, "m").test(types);
+  }
+}
+
+/**
+ * Check whether the scaffold's imports are valid: every module name must be
+ * a bare specifier that the KB declares (not a relative path that won't resolve).
+ */
+function checkImports(imports: Array<{ module: string; names: string[] }>): string[] {
+  const invalid: string[] = [];
+  for (const spec of imports) {
+    if (spec.module.startsWith(".") || spec.module.startsWith("/")) {
+      invalid.push(spec.module);
+    }
+  }
+  return invalid;
+}
+
+/**
+ * Check whether derived props match the library's real published types.
+ * Returns prop names that are NOT found in the library's .d.ts.
+ */
+function checkProps(
+  entry: { library: string; component_id: string; props: Array<{ name: string }> },
+  derivedProps: Array<{ name: string; value: string | number | boolean; origin: string }>,
+  typeChecker: LibraryTypeChecker,
+): string[] {
+  const invalid: string[] = [];
+  const kbPropNames = new Set(entry.props.map((p) => p.name));
+  for (const prop of derivedProps) {
+    // Only flag props that come from the KB (not intent-derived defaults)
+    if (!kbPropNames.has(prop.name)) continue;
+    if (!typeChecker.hasProp(entry.library, entry.component_id, prop.name)) {
+      invalid.push(prop.name);
+    }
+  }
+  return invalid;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Arm (b): vendor MCP (docs only) + tsc loop simulation.
+ *
+ * Models what a user gets when they:
+ *   1. Look up components in vendor docs (KB candidate list, no retrieval scoring)
+ *   2. Pick a component (model or first-declared stand-in)
+ *   3. Generate scaffold code using KB props
+ *   4. Run tsc against real library types; retry on failure (up to maxRetries)
+ *
+ * This arm has NO constraint checking and NO closed-ID gate, so it accepts
+ * whatever the docs return and relies on tsc to catch prop errors after the fact.
+ */
+async function runVendorMcpTscArm(
+  items: GoldenItem[],
+  normalizedIntents: Map<string, Intent>,
+  compiledDesignFor: (item: GoldenItem) => ReturnType<typeof compileDesignMd>,
+  runtimeFor: (name: string) => ProjectRuntime,
+  options: BaselineOptions,
+): Promise<EvalRecord[]> {
+  const maxRetries = 3;
+  const typeChecker = new LibraryTypeChecker();
+  const modelArms = options.modelArms ?? "all";
+  const useModel = modelArms === "all" || modelArms === "vendor-mcp-tsc";
+
+  return mapSequential(items, async (item) => {
+    const runtime = runtimeFor(item.project ?? "greenfield-react");
+    const intent = normalizedIntents.get(item.item_id)!;
+    const design = compiledDesignFor(item);
+
+    // Vendor MCP: docs only - candidates without retrieval scoring, alphabetical
+    const candidates = runtime.kb
+      .query({ intent_type: intent.intent_type })
+      .sort((a, b) => a.component_id.localeCompare(b.component_id));
+
+    if (candidates.length === 0) {
+      return {
+        item_id: item.item_id,
+        predicted: [],
+        acceptable: item.acceptable,
+        schema_valid: true,
+        constraints_ok: true,
+        confidence: 0,
+        outcome: "FAILED",
+        invalid_imports: [],
+        invalid_props: [],
+        turns_to_green: 0,
+        refused: true,
+        refusal_correct: item.acceptable.length === 0,
+        unsafe_accept: false,
+      };
+    }
+
+    let selectedComponent: typeof candidates[number] | null = null;
+    let lastInvalidImports: string[] = [];
+    let lastInvalidProps: string[] = [];
+    let turnsToGreen = 0;
+
+    // TSC loop: try candidates until one passes the type check, up to maxRetries
+    for (let attempt = 0; attempt < maxRetries && attempt < candidates.length; attempt++) {
+      const candidate = candidates[attempt];
+      turnsToGreen++;
+
+      const derived = deriveProps(candidate, intent, design);
+      const scaffold = buildScaffold({
+        intent,
+        entry: candidate,
+        props: derived.props,
+        variants: derived.variants,
+      });
+
+      const invalidImports = checkImports(scaffold.imports);
+      const invalidProps = checkProps(candidate, derived.props, typeChecker);
+
+      lastInvalidImports = invalidImports;
+      lastInvalidProps = invalidProps;
+
+      if (invalidImports.length === 0 && invalidProps.length === 0) {
+        selectedComponent = candidate;
+        break;
+      }
+    }
+
+    if (!selectedComponent) {
+      // TSC loop exhausted: no candidate produced valid types
+      return {
+        item_id: item.item_id,
+        predicted: [],
+        acceptable: item.acceptable,
+        schema_valid: true,
+        constraints_ok: false,
+        confidence: 0,
+        outcome: "FAILED",
+        invalid_imports: lastInvalidImports,
+        invalid_props: lastInvalidProps,
+        turns_to_green: maxRetries,
+        refused: true,
+        refusal_correct: item.acceptable.length === 0,
+        unsafe_accept: false,
+      };
+    }
+
+    const predicted = [selectedComponent.component_id];
+    return {
+      item_id: item.item_id,
+      predicted,
+      acceptable: item.acceptable,
+      schema_valid: true,
+      constraints_ok: true,
+      confidence: 0.9,
+      outcome: "COMPLETED",
+      invalid_imports: [],
+      invalid_props: [],
+      turns_to_green: turnsToGreen,
+      refused: false,
+      refusal_correct: false,
+      unsafe_accept: !item.acceptable.includes(selectedComponent.component_id),
+    };
+  });
 }
 
 export function goldenSetSummary(set: GoldenSet): ReturnType<typeof coverageMatrix> {

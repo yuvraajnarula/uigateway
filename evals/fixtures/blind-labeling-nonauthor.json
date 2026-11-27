@@ -1,0 +1,194 @@
+[
+  {
+    "item_id": "na-dev-01",
+    "split": "dev",
+    "project": "greenfield-react",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-dev-01",
+      "intent_type": "hero",
+      "description": "Large hero banner with headline, subheadline and primary CTA button, full-width background image with overlay.",
+      "elements": ["hero-heading", "hero-subtext", "hero-cta"],
+      "attributes": { "interaction": "click", "content_size": "large", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["hero", "banner", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-02",
+    "split": "dev",
+    "project": "greenfield-react",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-dev-02",
+      "intent_type": "data_display",
+      "description": "Data table with sortable columns, row selection checkboxes, pagination controls and dense/condensed mode toggle.",
+      "elements": ["data-table", "sort-header", "row-checkbox", "pagination"],
+      "attributes": { "interaction": "complex", "content_size": "large", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["table", "data-grid", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-03",
+    "split": "dev",
+    "project": "greenfield-react",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-dev-03",
+      "intent_type": "overlay",
+      "description": "Modal confirmation dialog with destructive action, confirm and cancel buttons, focus trap and escape-to-close.",
+      "elements": ["confirm-modal", "confirm-btn", "cancel-btn"],
+      "attributes": { "interaction": "click", "content_size": "medium", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["modal", "dialog", "confirmation", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-04",
+    "split": "dev",
+    "project": "existing-chakra",
+    "design_md_file": "design-md/existing-chakra.md",
+    "intent": {
+      "id": "intent-na-dev-04",
+      "intent_type": "form",
+      "description": "User registration form with email, password, confirm password fields, submit button and inline validation errors.",
+      "elements": ["email-input", "password-input", "confirm-input", "submit-btn", "error-text"],
+      "attributes": { "interaction": "input", "content_size": "medium", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["form", "registration", "validation", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-05",
+    "split": "dev",
+    "project": "existing-mantine",
+    "design_md_file": "design-md/existing-mantine.md",
+    "intent": {
+      "id": "intent-na-dev-05",
+      "intent_type": "navigation",
+      "description": "Horizontal navigation tabs with active state indicator, scrollable tab list and panel content areas.",
+      "elements": ["tab-list", "tab-trigger", "tab-panel"],
+      "attributes": { "interaction": "click", "content_size": "medium", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["tabs", "navigation", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-06",
+    "split": "dev",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-na-dev-06",
+      "intent_type": "feedback",
+      "description": "Toast notification banner with success/error variants, auto-dismiss timer, dismiss button and accessible announcement.",
+      "elements": ["toast-banner", "toast-icon", "dismiss-btn"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": false }
+    },
+    "acceptable": [],
+    "tags": ["toast", "notification", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-07",
+    "split": "dev",
+    "project": "greenfield-react",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-dev-07",
+      "intent_type": "content",
+      "description": "Card grid with image, title, description and action links, responsive columns (1 on mobile, 3 on desktop).",
+      "elements": ["card", "card-image", "card-title", "card-text", "card-link"],
+      "attributes": { "interaction": "none", "content_size": "large", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["card", "grid", "content", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-01",
+    "split": "test",
+    "project": "existing-shadcn",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-test-01",
+      "intent_type": "action",
+      "description": "Primary action button with loading state, disabled variant and icon trailing the label.",
+      "elements": ["action-btn", "btn-icon"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["button", "action", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-02",
+    "split": "test",
+    "project": "existing-chakra",
+    "design_md_file": "design-md/existing-chakra.md",
+    "intent": {
+      "id": "intent-na-test-02",
+      "intent_type": "layout",
+      "description": "Sidebar navigation with collapsible sections, icon labels and active page highlighting.",
+      "elements": ["sidebar", "nav-item", "nav-icon"],
+      "attributes": { "interaction": "click", "content_size": "medium", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["sidebar", "navigation", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-03",
+    "split": "test",
+    "project": "existing-mantine",
+    "design_md_file": "design-md/existing-mantine.md",
+    "intent": {
+      "id": "intent-na-test-03",
+      "intent_type": "media",
+      "description": "Image gallery with lightbox, thumbnail strip, zoom controls and caption overlay.",
+      "elements": ["gallery-image", "thumbnail", "lightbox", "caption"],
+      "attributes": { "interaction": "click", "content_size": "large", "required": false }
+    },
+    "acceptable": [],
+    "tags": ["gallery", "media", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-04",
+    "split": "test",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-na-test-04",
+      "intent_type": "other",
+      "description": "Stepper wizard with completed/active/error states, next/previous navigation and step labels.",
+      "elements": ["stepper", "step-label", "step-icon", "next-btn", "prev-btn"],
+      "attributes": { "interaction": "click", "content_size": "medium", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["stepper", "wizard", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-05",
+    "split": "test",
+    "project": "greenfield-react",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-test-05",
+      "intent_type": "feedback",
+      "description": "Inline alert banner with dismissible close button, severity color coding (info/warning/error) and accessible role.",
+      "elements": ["alert-banner", "alert-close", "alert-icon"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": true }
+    },
+    "acceptable": [],
+    "tags": ["alert", "feedback", "non-author"],
+    "blind": true
+  }
+]
