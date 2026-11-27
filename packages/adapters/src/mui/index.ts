@@ -25,6 +25,7 @@ export function createMuiAdapter(manifest: AdapterManifest = muiManifest): Libra
     capabilities: {
       id: "mui",
       library: "mui",
+      package_name: manifest.package_name,
       frameworks: ["react", "next", "vite-react"],
       styling: ["css-in-js"],
       tier: "A",

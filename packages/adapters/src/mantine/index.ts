@@ -26,6 +26,7 @@ export function createMantineAdapter(manifest: AdapterManifest = mantineManifest
     capabilities: {
       id: "mantine",
       library: "mantine",
+      package_name: manifest.package_name,
       frameworks: ["react", "next", "vite-react"],
       styling: ["css-in-js", "css-modules"],
       tier: "A",

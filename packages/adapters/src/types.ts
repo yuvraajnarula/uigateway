@@ -12,6 +12,8 @@ export interface AdapterCapabilities {
   /** Stable adapter id, normally equal to the library id. */
   id: string;
   library: string;
+  /** npm package name for the library, used to install real types in the compile sandbox. */
+  package_name?: string;
   frameworks: Framework[];
   styling: StylingSystem[];
   tier: SourceTier;

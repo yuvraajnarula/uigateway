@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { adapterFor, buildKnowledgeBase, createDefaultAdapters, libraryAdapters, projectDesignTokens, type LibraryAdapter } from "@uigw/adapters";
 import { checkSatisfiability, compileDesignMd } from "@uigw/design-md";
 import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/profile";
@@ -423,8 +425,13 @@ export class Gateway {
       (this.compileMode === "auto" && handoff.acceptance_criteria.some((criterion) => criterion.type === "scaffolds_compile"));
     if (wantsCompile) {
       const mapped = intentResults.filter((intent) => intent.status === "mapped" && intent.scaffold);
+      const libraries = mapped
+        .map((intent) => intent.mappings[0]?.library)
+        .filter((library): library is string => Boolean(library));
+      const installPackages = this.collectInstallPackages(libraries);
       const compilation = compileScaffolds(
         mapped.map((intent) => ({ name: `intent_${intent.intent_id.replace(/[^a-zA-Z0-9]/g, "_")}`, code: intent.scaffold! })),
+        Object.keys(installPackages).length > 0 ? { installPackages } : {},
       );
       const detail =
         compilation.diagnostics.length > 0
@@ -790,6 +797,30 @@ export class Gateway {
         .filter((adapter): adapter is LibraryAdapter => Boolean(adapter));
     }
     return libraryAdapters(this.adapters);
+  }
+
+  /** Collect npm package names and installed versions for the libraries used by mapped intents. */
+  private collectInstallPackages(libraries: string[]): Record<string, string> {
+    if (!this.projectDir) return {};
+    const packageJsonPath = join(this.projectDir, "package.json");
+    let packageJson: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    try {
+      packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+    } catch {
+      return {};
+    }
+    const allDeps = { ...(packageJson.dependencies ?? {}), ...(packageJson.devDependencies ?? {}) };
+    const installPackages: Record<string, string> = {};
+    const uniqueLibraries = [...new Set(libraries)];
+    for (const library of uniqueLibraries) {
+      const adapter = adapterFor(this.adapters, library);
+      if (!adapter?.capabilities.package_name) continue;
+      const version = allDeps[adapter.capabilities.package_name];
+      if (version) {
+        installPackages[adapter.capabilities.package_name] = version;
+      }
+    }
+    return installPackages;
   }
 
   private async failWithLease(

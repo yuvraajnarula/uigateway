@@ -26,6 +26,7 @@ export function createChakraAdapter(manifest: AdapterManifest = chakraManifest):
     capabilities: {
       id: "chakra",
       library: "chakra",
+      package_name: manifest.package_name,
       frameworks: ["react", "next", "vite-react"],
       styling: ["css-in-js"],
       tier: "A",

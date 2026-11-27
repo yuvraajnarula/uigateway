@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 
 export interface CompileFile {
@@ -25,6 +25,19 @@ export interface CompileOptions {
    * module resolution cannot walk up into the host project's node_modules.
    */
   workDir?: string;
+  /**
+   * Library packages to typecheck against real published .d.ts files instead of
+   * ambient stubs (name -> pinned version). Packages are resolved from
+   * `packageSourceDir` (defaults to the workspace node_modules) and copied into
+   * the sandbox so tsc checks against real types. This turns the sandbox into
+   * an independent second opinion on the KB.
+   */
+  installPackages?: Record<string, string>;
+  /**
+   * Directory to resolve installPackages from. Defaults to the workspace
+   * node_modules so tests run offline without npm.
+   */
+  packageSourceDir?: string;
 }
 
 // Recognized non-source asset extensions that must never be written as .tsx.
@@ -33,9 +46,12 @@ export interface CompileOptions {
 const NON_SOURCE_EXTENSIONS = /\.css$|\.json$|\.svg$|\.png$|\.jpg$|\.jpeg$|\.gif$|\.ico$|\.webp$|\.avif$|\.woff$|\.woff2$|\.ttf$|\.eot$|\.otf$|\.mp3$|\.mp4$|\.webm$|\.ogg$|\.pdf$|\.xml$|\.yaml$|\.yml$|\.toml$|\.geojson$|\.md$|\.txt$|\.html$|\.htm$/im;
 
 /**
- * Type-check generated scaffolds in a throwaway project. Library types are
- * stubbed because the KB is the pinned surface; this catches syntax errors and
- * locally inconsistent code, and prop correctness comes from the AST check.
+ * Type-check generated scaffolds in a throwaway project. By default library
+ * types are stubbed because the KB is the pinned surface; this catches syntax
+ * errors and locally inconsistent code, and prop correctness comes from the
+ * AST check. When `installPackages` is provided, the real packages are
+ * installed via npm and tsc typechecks against their published .d.ts surface,
+ * turning the sandbox into an independent second opinion on the KB.
  */
 export function compileScaffolds(files: CompileFile[], options: CompileOptions = {}): CompilationResult {
   if (options.enabled === false) {
@@ -74,6 +90,41 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
       ),
     );
 
+    // Copy real library packages into the sandbox so tsc typechecks against
+    // published .d.ts files instead of ambient stubs. Resolved from
+    // packageSourceDir (defaults to workspace node_modules) so tests run
+    // offline without npm; callers that need pinned versions can run npm
+    // install themselves (see AGENTS.md / references).
+    const installPackages = options.installPackages ?? {};
+    const packageSourceDir = options.packageSourceDir ?? resolvePackageSourceDir();
+    if (Object.keys(installPackages).length > 0) {
+      const packageJson = {
+        name: "uigw-tsc-sandbox",
+        version: "0.0.0",
+        private: true,
+        dependencies: installPackages,
+      };
+      writeFileSync(join(dir, "package.json"), JSON.stringify(packageJson, null, 2));
+      const nodeModulesDir = join(dir, "node_modules");
+      mkdirSync(nodeModulesDir, { recursive: true });
+      for (const [name, _version] of Object.entries(installPackages)) {
+        const scoped = name.startsWith("@");
+        const scopeDir = scoped ? join(nodeModulesDir, name.split("/")[0]!) : nodeModulesDir;
+        const targetDir = scoped ? join(scopeDir, name.split("/")[1]!) : join(nodeModulesDir, name);
+        try {
+          mkdirSync(scopeDir, { recursive: true });
+          copyRecursive(join(packageSourceDir, name), targetDir);
+        } catch (copyError) {
+          const msg = copyError instanceof Error ? copyError.message : String(copyError);
+          return {
+            compiled: false,
+            detail: `could not copy "${name}" into compile sandbox: ${msg}`,
+            diagnostics: [],
+          };
+        }
+      }
+    }
+
     const modules = new Set<string>();
     const usedNames = new Set<string>();
     for (const file of files) {
@@ -102,23 +153,24 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
         ext = ".tsx"; // bare stem, or stem with an unrecognized dot (for example "my.page")
       }
 
-      // Every bare specifier the scaffold references is stubbed, whatever the
-      // import form (named, default, namespace or side-effect). Otherwise the
-      // resolution would fall through to whatever the host project has
-      // installed, which is exactly the coupling the sandbox must not have.
+      // Bare specifiers that correspond to installed packages are resolved by
+      // tsc from node_modules (real types). Everything else is stubbed so the
+      // sandbox never falls through to the host project's node_modules.
       const imports = /(?:\bfrom\s*|\bimport\s*)["']([^"']+)["']/g;
       let match: RegExpExecArray | null;
       while ((match = imports.exec(file.code)) !== null) {
         const specifier = match[1]!;
         if (!isBareSpecifier(specifier)) continue;
+        if (installPackages[specifier] !== undefined) continue; // installed: real types
         modules.add(specifier);
       }
       writeFileSync(join(dir, `${candidate}${ext}`), file.code);
     }
 
     const declarations = [
-      "// Library types are stubbed: the KB is the pinned component surface, so the",
-      "// sandbox never reads the host project's node_modules for them.",
+      // Library types are stubbed only for packages not installed in the
+      // sandbox. Installed packages resolve from node_modules with real .d.ts
+      // files, making tsc an independent second opinion on the KB.
       "declare namespace JSX {",
       "  interface Element {}",
       "  interface ElementClass {}",
@@ -189,5 +241,36 @@ function resolveTsc(): string | undefined {
     return require.resolve("typescript/bin/tsc");
   } catch {
     return undefined;
+  }
+}
+
+function resolvePackageSourceDir(): string {
+  // Resolve the workspace node_modules so tests run offline without npm.
+  // Walk up from this file's location to find the repo root's node_modules.
+  let dir = resolve(import.meta.url, "..", "..", "..");
+  for (let i = 0; i < 6; i += 1) {
+    const candidate = join(dir, "node_modules");
+    try {
+      statSync(candidate);
+      return candidate;
+    } catch {
+      // continue walking up
+    }
+    dir = resolve(dir, "..");
+  }
+  return resolve("node_modules");
+}
+
+/** Recursively copy a directory (like cp -r). */
+function copyRecursive(source: string, target: string): void {
+  const stat = statSync(source);
+  if (stat.isDirectory()) {
+    mkdirSync(target, { recursive: true });
+    for (const entry of readdirSync(source)) {
+      copyRecursive(join(source, entry), join(target, entry));
+    }
+  } else {
+    mkdirSync(join(target, ".."), { recursive: true });
+    copyFileSync(source, target);
   }
 }

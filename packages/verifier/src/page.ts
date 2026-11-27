@@ -15,6 +15,10 @@ export interface VerifyPageInput {
   compile?: boolean;
   /** Bound for the compile sandbox; defaults to the helper's own timeout. */
   compile_timeout_ms?: number;
+  /** Library packages to typecheck against real published .d.ts files. */
+  installPackages?: Record<string, string>;
+  /** Directory to resolve installPackages from (defaults to workspace node_modules). */
+  packageSourceDir?: string;
 }
 
 export interface VerifyPageIssue {
@@ -223,7 +227,11 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
     if (compileFiles.length > 0) {
       const compilation = compileScaffolds(
         compileFiles,
-        input.compile_timeout_ms === undefined ? {} : { timeoutMs: input.compile_timeout_ms },
+        {
+          ...(input.compile_timeout_ms === undefined ? {} : { timeoutMs: input.compile_timeout_ms }),
+          ...(input.installPackages ? { installPackages: input.installPackages } : {}),
+          ...(input.packageSourceDir ? { packageSourceDir: input.packageSourceDir } : {}),
+        },
       );
       if (compilation.compiled === false) {
         issues.push({
