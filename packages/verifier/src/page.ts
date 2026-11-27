@@ -13,6 +13,8 @@ export interface VerifyPageInput {
   files?: VerifyPageFile[];
   page_plan?: PagePlan;
   compile?: boolean;
+  /** Bound for the compile sandbox; defaults to the helper's own timeout. */
+  compile_timeout_ms?: number;
 }
 
 export interface VerifyPageIssue {
@@ -219,7 +221,10 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
         .map((file) => ({ name: stripExtension(file.filename), code: file.code }))),
     ];
     if (compileFiles.length > 0) {
-      const compilation = compileScaffolds(compileFiles);
+      const compilation = compileScaffolds(
+        compileFiles,
+        input.compile_timeout_ms === undefined ? {} : { timeoutMs: input.compile_timeout_ms },
+      );
       if (compilation.compiled === false) {
         issues.push({
           code: "COMPILE_ERROR",

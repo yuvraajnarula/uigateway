@@ -13,6 +13,8 @@ export interface HttpServerOptions {
   kbVersion?: string;
   port?: number;
   host?: string;
+  /** Bound for verify_page's compile sandbox; defaults to the verifier's own. */
+  compileTimeoutMs?: number;
 }
 
 interface HttpRequest extends IncomingMessage {
@@ -97,6 +99,9 @@ export function startHttpServer(options: HttpServerOptions): ReturnType<typeof c
           ...(projectDir ? { projectDir } : {}),
           ...(options.kb ? { kb: options.kb } : {}),
           ...(options.kbVersion ? { kbVersion: options.kbVersion } : {}),
+          ...(options.compileTimeoutMs !== undefined
+            ? { compileTimeoutMs: options.compileTimeoutMs }
+            : {}),
         });
         res.json({
           content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],

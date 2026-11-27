@@ -16,6 +16,8 @@ export interface McpServerOptions {
   projectDir?: string;
   kb?: KnowledgeBase;
   kbVersion?: string;
+  /** Bound for verify_page's compile sandbox; defaults to the verifier's own. */
+  compileTimeoutMs?: number;
 }
 
 /**
@@ -106,6 +108,9 @@ export function startMcpServer(options: McpServerOptions): void {
             ...(options.projectDir ? { projectDir: options.projectDir } : {}),
             ...(options.kb ? { kb: options.kb } : {}),
             ...(options.kbVersion ? { kbVersion: options.kbVersion } : {}),
+            ...(options.compileTimeoutMs !== undefined
+              ? { compileTimeoutMs: options.compileTimeoutMs }
+              : {}),
           });
           reply(id, {
             content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
