@@ -59,6 +59,8 @@ Read `references/tools.md` for the tool contract and
    - Fix every `design_errors` entry and every contradiction. Do not weaken a
      constraint to silence an error; ask the user which one wins.
    - Keep the final text exactly; its normalized hash is pinned by the handoff.
+     Use `hash_design_md` to check that hash, or to tell whether an edit changed
+     the normalized meaning or only formatting.
 
 4. **Build the handoff.** Call `build_handoff` with:
    - `design_md` (the validated text);
