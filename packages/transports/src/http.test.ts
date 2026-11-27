@@ -71,6 +71,59 @@ describe("HTTP transport", () => {
     expect(handoffReport.ok, handoffReport.errors.join("; ")).toBe(true);
   });
 
+  it("returns COMPILE_ERROR with the sandbox timeout from verify_page", async () => {
+    // A one-millisecond compile budget is exercised over the real HTTP route so
+    // the timeout detail travels through the server, tool layer and verifier.
+    const runtime = createRuntime({ projectDir: fixture, compile: false });
+    const timeoutServer = startHttpServer({
+      gateway: runtime.gateway,
+      kb: runtime.kb,
+      kbVersion: runtime.kb.version,
+      projectDir: fixture,
+      port: 0,
+      host: "127.0.0.1",
+      compileTimeoutMs: 1,
+    });
+    await new Promise<void>((resolve, reject) => {
+      timeoutServer.once("listening", resolve);
+      timeoutServer.once("error", reject);
+    });
+    const port = (timeoutServer.address() as AddressInfo).port;
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/tools/call`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "verify_page",
+          arguments: {
+            code: `export default function Page() { return (<main><section id="orders">Orders</section></main>); }`,
+            compile: true,
+          },
+        }),
+      });
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as {
+        isError: boolean;
+        content: Array<{ text: string }>;
+      };
+      expect(body.isError).toBe(false);
+      const result = JSON.parse(body.content[0]!.text) as {
+        ok: boolean;
+        passed: boolean;
+        issues: Array<{ code: string; message: string }>;
+      };
+      expect(result.ok).toBe(true);
+      expect(result.passed).toBe(false);
+      const compileIssue = result.issues.find((issue) => issue.code === "COMPILE_ERROR");
+      expect(compileIssue).toBeDefined();
+      expect(compileIssue?.message).toContain("tsc timed out in the compile sandbox");
+      expect(compileIssue?.message).not.toContain("unknown");
+    } finally {
+      timeoutServer.closeAllConnections();
+      await new Promise<void>((resolve) => timeoutServer.close(() => resolve()));
+    }
+  });
+
   it("calls the shared tools", async () => {
     const response = await fetch(`${baseUrl}/tools/call`, {
       method: "POST",

@@ -86,6 +86,27 @@ describe("agent tool layer", () => {
     expect(bad.issues.map((issue) => issue.code)).toContain("BROKEN_ANCHOR");
   });
 
+  it("reports a COMPILE_ERROR with the sandbox timeout through verify_page", async () => {
+    const result = (await callTool(
+      "verify_page",
+      {
+        code: `export default function Page() { return (<main><section id="orders">Orders</section></main>); }`,
+        compile: true,
+      },
+      { ...options(), compileTimeoutMs: 1 },
+    )) as {
+      ok: boolean;
+      passed: boolean;
+      issues: Array<{ code: string; message: string }>;
+    };
+    expect(result.ok).toBe(true);
+    expect(result.passed).toBe(false);
+    const compileIssue = result.issues.find((issue) => issue.code === "COMPILE_ERROR");
+    expect(compileIssue).toBeDefined();
+    expect(compileIssue?.message).toContain("tsc timed out in the compile sandbox");
+    expect(compileIssue?.message).not.toContain("unknown");
+  });
+
   it("computes the same hash as the protocol helper", async () => {
     const design = defaultDesign();
     const result = (await callTool("hash_design_md", { design_md: design }, options())) as {
