@@ -16,6 +16,8 @@ import {
   sampleHandoff,
 } from "../../test/helpers";
 
+import { verifyPage } from "../../packages/verifier/src/page";
+
 interface Case {
   name: string;
   project: "existing-mui" | "existing-chakra" | "existing-mantine";
@@ -182,11 +184,14 @@ async function main(): Promise<void> {
       if (!theme?.files[0]) throw new Error(`${testCase.name}: no native theme projection`);
       writeFileSync(join(root, "theme.tokens.ts"), theme.files[0].code);
 
+      const intentScaffoldFiles: Array<{ filename: string; code: string }> = [];
       for (const intent of response.result.intents) {
+        if (!intent.scaffold) continue;
         const filename = `${intent.intent_id
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "")}.tsx`;
+        intentScaffoldFiles.push({ filename, code: intent.scaffold! });
         writeFileSync(join(root, filename), intent.scaffold!);
       }
       writeFileSync(join(root, "Page.tsx"), pageCode);
@@ -205,6 +210,40 @@ async function main(): Promise<void> {
         define: { "process.env.NODE_ENV": '"production"' },
         loader: { ".css": "css" },
         logLevel: "silent",
+      });
+
+      const verifyFiles = [...intentScaffoldFiles, ...response.result.page?.files ?? []];
+      const staticCheck = verifyPage({
+        code: pageCode,
+        files: verifyFiles,
+        page_plan: handoff.page_plan,
+      });
+      checks.push({
+        name: `${testCase.name}: static verify_page`,
+        passed: staticCheck.passed,
+        detail: staticCheck.passed
+          ? "syntax, anchors, ids, imports and responsive utilities pass"
+          : staticCheck.issues.map((issue) => issue.message).join("; "),
+      });
+
+      const compileResult = verifyPage({
+        code: pageCode,
+        files: verifyFiles,
+        page_plan: handoff.page_plan,
+        compile: true,
+      });
+      const compileIssues = compileResult.issues.filter(
+        (issue) => issue.code === "COMPILE_ERROR",
+      );
+      checks.push({
+        name: `${testCase.name}: compiled verify_page`,
+        passed: compileResult.passed && compileIssues.length === 0,
+        detail:
+          compileIssues.length > 0
+            ? compileIssues.map((issue) => issue.message).join("; ")
+            : compileResult.passed
+              ? "tsc compiled the composed page and intent scaffolds"
+              : compileResult.issues.map((issue) => issue.message).join("; "),
       });
 
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
