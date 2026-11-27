@@ -95,7 +95,12 @@ export function buildScaffold(input: {
   const attributes = renderRootAttributes(dataElement, input.props, input.variants);
   const root = renderRoot(entry, attributes, label);
   const functionName = `Intent${pascal(intent.id)}`;
-  const importLines = [...entry.imports]
+  // Only import the components the markup actually renders. A KB entry can
+  // declare more parts than a given scaffold uses (for example CardActions on
+  // a card with no actions), and importing them would ship an UNUSED_IMPORT
+  // that the gateway's own verifier rejects.
+  const imports = onlyRendered(entry.imports, root);
+  const importLines = [...imports]
     .sort((a, b) => a.module.localeCompare(b.module))
     .map((spec) => `import { ${spec.names.join(", ")} } from "${spec.module}";`);
 
@@ -124,7 +129,7 @@ export function buildScaffold(input: {
   return {
     code,
     coverage: computeCoverage(elements, elements),
-    imports: entry.imports.map((spec) => ({ module: spec.module, names: [...spec.names] })),
+    imports: imports.map((spec) => ({ module: spec.module, names: [...spec.names] })),
     suggested_filename: suggestedFilename,
     component_name: functionName,
     required_props: input.props.map((p) => p.name),
@@ -347,6 +352,20 @@ function renderRoot(entry: ComponentEntry, attributes: string, text: string): st
     return `<${entry.name}${attributes}>${text}</${entry.name}>`;
   }
   return self;
+}
+
+/** Keep only imported names that appear as JSX tags in the generated markup. */
+function onlyRendered(imports: ImportSpec[], markup: string): ImportSpec[] {
+  return imports
+    .map((spec) => ({
+      module: spec.module,
+      names: spec.names.filter((name) => new RegExp(`<${escapeRegExp(name)}(?=[\\s/>])`).test(markup)),
+    }))
+    .filter((spec) => spec.names.length > 0);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function humanize(value: string): string {
