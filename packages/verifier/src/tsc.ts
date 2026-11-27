@@ -1,7 +1,8 @@
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
 export interface CompileFile {
@@ -19,7 +20,10 @@ export interface CompilationResult {
 export interface CompileOptions {
   enabled?: boolean;
   timeoutMs?: number;
-  /** Directory for the throwaway project. Inside the repo by default. */
+  /**
+   * Directory for the throwaway project. The OS temp directory by default, so
+   * module resolution cannot walk up into the host project's node_modules.
+   */
   workDir?: string;
 }
 
@@ -46,7 +50,7 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
     return { compiled: null, detail: "typescript is not installed; compile check skipped", diagnostics: [] };
   }
 
-  const dir = options.workDir ?? resolve(process.cwd(), ".tmp", `tsc-${randomUUID()}`);
+  const dir = options.workDir ?? join(tmpdir(), `uigw-tsc-${randomUUID()}`);
   try {
     mkdirSync(dir, { recursive: true });
     writeFileSync(
@@ -70,7 +74,7 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
       ),
     );
 
-    const modules = new Map<string, Set<string>>();
+    const modules = new Set<string>();
     const usedNames = new Set<string>();
     for (const file of files) {
       const lower = file.name.toLowerCase();
@@ -98,21 +102,23 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
         ext = ".tsx"; // bare stem, or stem with an unrecognized dot (for example "my.page")
       }
 
-      const imports = /^\s*import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/gm;
+      // Every bare specifier the scaffold references is stubbed, whatever the
+      // import form (named, default, namespace or side-effect). Otherwise the
+      // resolution would fall through to whatever the host project has
+      // installed, which is exactly the coupling the sandbox must not have.
+      const imports = /(?:\bfrom\s*|\bimport\s*)["']([^"']+)["']/g;
       let match: RegExpExecArray | null;
       while ((match = imports.exec(file.code)) !== null) {
-        const names = match[1]!
-          .split(",")
-          .map((part) => part.trim().split(/\s+as\s+/)[0]!.trim())
-          .filter(Boolean);
-        const set = modules.get(match[2]!) ?? new Set<string>();
-        for (const name of names) set.add(name);
-        modules.set(match[2]!, set);
+        const specifier = match[1]!;
+        if (!isBareSpecifier(specifier)) continue;
+        modules.add(specifier);
       }
       writeFileSync(join(dir, `${candidate}${ext}`), file.code);
     }
 
     const declarations = [
+      "// Library types are stubbed: the KB is the pinned component surface, so the",
+      "// sandbox never reads the host project's node_modules for them.",
       "declare namespace JSX {",
       "  interface Element {}",
       "  interface ElementClass {}",
@@ -120,10 +126,7 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
       "  interface ElementChildrenAttribute { children: {} }",
       "  interface IntrinsicElements { [name: string]: any }",
       "}",
-      ... [...modules.entries()].map(
-        ([module, names]) =>
-          `declare module "${module}" {\n${[...names].map((name) => `  export const ${name}: any;`).join("\n")}\n}`,
-      ),
+      ... [...modules].sort().map((module) => `declare module "${module}";`),
     ];
     writeFileSync(join(dir, "globals.d.ts"), `${declarations.join("\n")}\n`);
 
@@ -136,24 +139,48 @@ export function compileScaffolds(files: CompileFile[], options: CompileOptions =
       });
       return { compiled: true, detail: "tsc found no errors in the generated scaffolds", diagnostics: [] };
     } catch (error) {
-      const output =
-        (error as { stdout?: string; stderr?: string }).stdout ??
-        (error as { stderr?: string }).stderr ??
-        (error instanceof Error ? error.message : String(error));
-      const diagnostics = String(output)
+      // A killed run leaves stdout as an empty string, so prefer whichever of
+      // stdout/stderr actually carries text, then the Node error message. An
+      // empty stdout must never mask a timeout or a crash report.
+      const failure = error as {
+        stdout?: unknown;
+        stderr?: unknown;
+        code?: unknown;
+        signal?: unknown;
+        message?: unknown;
+      };
+      const stdout = typeof failure.stdout === "string" ? failure.stdout.trim() : "";
+      const stderr = typeof failure.stderr === "string" ? failure.stderr.trim() : "";
+      const message = typeof failure.message === "string" ? failure.message : String(error);
+      const output = stdout || stderr || message;
+      const diagnostics = output
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean)
         .slice(0, 20);
-      return { compiled: false, detail: "tsc reported errors in generated scaffolds", diagnostics };
+      const timedOut = failure.code === "ETIMEDOUT" || failure.signal === "SIGTERM" || /\btimed out\b/i.test(stderr);
+      return {
+        compiled: false,
+        detail: timedOut
+          ? "tsc timed out in the compile sandbox"
+          : "tsc reported errors in generated scaffolds",
+        diagnostics,
+      };
     }
   } finally {
     try {
       rmSync(dir, { recursive: true, force: true });
     } catch {
-      // Best effort; a leftover .tmp sandbox is ignored by git.
+      // Best effort; the sandbox lives in the OS temp directory.
     }
   }
+}
+
+/** A specifier that is not a local file path and must therefore be stubbed. */
+function isBareSpecifier(specifier: string): boolean {
+  if (specifier.startsWith(".") || specifier.startsWith("/")) return false;
+  if (/^[a-zA-Z]:[\\/]/.test(specifier)) return false;
+  return true;
 }
 
 function resolveTsc(): string | undefined {
