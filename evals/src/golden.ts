@@ -69,18 +69,22 @@ export function coverageMatrix(items: GoldenItem[]): CoverageMatrix {
 
   const dev = items.filter((item) => item.split === "dev").length;
   const test = items.filter((item) => item.split === "test").length;
+  // A deliberate decoy (no acceptable component, expected to fail) is not a
+  // coverage gap: it exists to check that the gateway abstains.
+  const isDecoy = (item: GoldenItem): boolean =>
+    item.acceptable.length === 0 &&
+    (item.expected_outcome === "FAILED" || item.tags?.includes("decoy") === true);
   const untyped = items
-    .filter(
-      (item) =>
-        item.acceptable.length === 0 &&
-        item.expected_outcome !== "FAILED" &&
-        !item.tags?.includes("decoy"),
-    )
+    .filter((item) => item.acceptable.length === 0 && !isDecoy(item))
     .map((item) => item.item_id);
   const gaps = [
     ...untyped.map((id) => `${id} has no acceptable component`),
     ...Object.entries(byIntentType)
-      .filter(([intentType]) => !items.some((item) => item.intent.intent_type === intentType && item.acceptable.length > 0))
+      .filter(
+        ([intentType]) =>
+          items.some((item) => item.intent.intent_type === intentType && !isDecoy(item)) &&
+          !items.some((item) => item.intent.intent_type === intentType && item.acceptable.length > 0),
+      )
       .map(([intentType]) => `no labeled positive for intent type "${intentType}"`),
   ];
 

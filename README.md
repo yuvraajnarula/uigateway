@@ -321,8 +321,9 @@ if (response.ok) {
 - The Chakra adapter targets Chakra UI v2's flat named exports. Chakra v3 moved
   most families to dotted namespaces (`Table.Root`, `Dialog.Root`), which the
   current KB/scaffold contract does not model; v3 support is parked.
-- The golden set meets the Phase 6 count gate (100 dev + 40 test) across
-  greenfield, existing-shadcn and existing-MUI fixtures. Its labels are
+- The golden set meets the Phase 6 count gate (124 dev + 48 test) across five
+  fixtures — greenfield, existing-shadcn, existing-MUI, existing-Chakra and
+  existing-Mantine — so every shipping adapter has labeled positives. Its labels are
   author-labeled against the KB, not blind human labels, and there has been no
   15% relabel for self-agreement; calibration is therefore still open. A blind
   subset and pipeline exist; self-agreement measurement is available via

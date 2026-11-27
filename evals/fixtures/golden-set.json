@@ -3400,6 +3400,823 @@
         "hero"
       ],
       "blind": false
+    },
+    {
+      "item_id": "dev-141",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-141",
+        "intent_type": "action",
+        "description": "Button to save the escalation policy",
+        "elements": [
+          "save-policy"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "chakra/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-142",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-142",
+        "intent_type": "form",
+        "description": "Input for the on-call engineer name",
+        "elements": [
+          "engineer-field"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "chakra/input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "input",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-143",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-143",
+        "intent_type": "form",
+        "description": "Textarea for the incident notes",
+        "elements": [
+          "incident-notes"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "chakra/textarea"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "textarea",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-144",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-144",
+        "intent_type": "form",
+        "description": "Select for the incident severity",
+        "elements": [
+          "severity-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "chakra/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-145",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-145",
+        "intent_type": "form",
+        "description": "Checkbox to acknowledge the escalation policy",
+        "elements": [
+          "policy-ack"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "chakra/checkbox"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "checkbox",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-146",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-146",
+        "intent_type": "form",
+        "description": "Switch to enable notification alerts",
+        "elements": [
+          "alert-switch"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "chakra/switch"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "switch",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-147",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-147",
+        "intent_type": "feedback",
+        "description": "Alert warning about the degraded region",
+        "elements": [
+          "degraded-region"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "chakra/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-148",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-148",
+        "intent_type": "feedback",
+        "description": "Progress bar for the rollout",
+        "elements": [
+          "rollout-progress"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "chakra/progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "progress",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-149",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-149",
+        "intent_type": "data_display",
+        "description": "Table of open incidents with owner and severity",
+        "elements": [
+          "open-incidents"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "chakra/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-150",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-150",
+        "intent_type": "overlay",
+        "description": "Modal dialog confirming the maintenance window",
+        "elements": [
+          "maintenance-modal"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "chakra/modal"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "modal",
+        "overlay"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-151",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-151",
+        "intent_type": "content",
+        "description": "Card summarizing the cluster status",
+        "elements": [
+          "cluster-card"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "chakra/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-152",
+      "split": "dev",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-dev-152",
+        "intent_type": "navigation",
+        "description": "Tabs to switch between overview and logs",
+        "elements": [
+          "view-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        },
+        "target": "/overview"
+      },
+      "acceptable": [
+        "chakra/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-41",
+      "split": "test",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-test-41",
+        "intent_type": "feedback",
+        "description": "Badge marking the incident as critical",
+        "elements": [
+          "critical-badge"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "chakra/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-42",
+      "split": "test",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-test-42",
+        "intent_type": "content",
+        "description": "Avatar for the assigned engineer",
+        "elements": [
+          "engineer-avatar"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "chakra/avatar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "avatar",
+        "content"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-43",
+      "split": "test",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-test-43",
+        "intent_type": "content",
+        "description": "Label for the escalation notes field",
+        "elements": [
+          "notes-label"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "chakra/form-label"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "label",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-44",
+      "split": "test",
+      "project": "existing-chakra",
+      "design_md_file": "design-md/existing-chakra.md",
+      "intent": {
+        "id": "intent-test-44",
+        "intent_type": "feedback",
+        "description": "Skeleton placeholder while incidents load",
+        "elements": [
+          "incidents-skeleton"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "chakra/skeleton"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "skeleton",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-153",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-153",
+        "intent_type": "action",
+        "description": "Button to acknowledge the alert",
+        "elements": [
+          "ack-alert"
+        ],
+        "attributes": {
+          "interaction": "click"
+        }
+      },
+      "acceptable": [
+        "mantine/button"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "button",
+        "action"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-154",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-154",
+        "intent_type": "form",
+        "description": "Text input for the customer email",
+        "elements": [
+          "customer-email"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mantine/text-input"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "text-input",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-155",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-155",
+        "intent_type": "form",
+        "description": "Textarea for the support summary",
+        "elements": [
+          "support-summary"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mantine/textarea"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "textarea",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-156",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-156",
+        "intent_type": "form",
+        "description": "Select for the ticket queue",
+        "elements": [
+          "queue-select"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mantine/select"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "select",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-157",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-157",
+        "intent_type": "form",
+        "description": "Checkbox to include archived tickets",
+        "elements": [
+          "include-archived"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mantine/checkbox"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "checkbox",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-158",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-158",
+        "intent_type": "form",
+        "description": "Radio group to choose the ticket priority",
+        "elements": [
+          "priority-radio"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mantine/radio"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "radio",
+        "form"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-159",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-159",
+        "intent_type": "feedback",
+        "description": "Alert notice about the maintenance window",
+        "elements": [
+          "maintenance-notice"
+        ],
+        "attributes": {
+          "content_size": "medium"
+        }
+      },
+      "acceptable": [
+        "mantine/alert"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "alert",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-160",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-160",
+        "intent_type": "data_display",
+        "description": "Table of archived tickets with requester and status",
+        "elements": [
+          "archived-tickets"
+        ],
+        "attributes": {
+          "content_size": "large"
+        }
+      },
+      "acceptable": [
+        "mantine/table"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "table",
+        "data"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-161",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-161",
+        "intent_type": "overlay",
+        "description": "Modal dialog with the ticket history",
+        "elements": [
+          "history-modal"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "mantine/modal"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "modal",
+        "overlay"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-162",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-162",
+        "intent_type": "content",
+        "description": "Card summarizing the customer account",
+        "elements": [
+          "account-card"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "mantine/card"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "card",
+        "content"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-163",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-163",
+        "intent_type": "navigation",
+        "description": "Tabs to switch between inbox and archive",
+        "elements": [
+          "inbox-tabs"
+        ],
+        "attributes": {
+          "interaction": "navigation"
+        },
+        "target": "/overview"
+      },
+      "acceptable": [
+        "mantine/tabs"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tabs",
+        "navigation"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "dev-164",
+      "split": "dev",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-dev-164",
+        "intent_type": "feedback",
+        "description": "Progress bar for the migration",
+        "elements": [
+          "migration-progress"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "mantine/progress"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "progress",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-45",
+      "split": "test",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-test-45",
+        "intent_type": "feedback",
+        "description": "Badge marking the ticket as urgent",
+        "elements": [
+          "urgent-badge"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "mantine/badge"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "badge",
+        "feedback"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-46",
+      "split": "test",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-test-46",
+        "intent_type": "content",
+        "description": "Avatar for the support agent",
+        "elements": [
+          "agent-avatar"
+        ],
+        "attributes": {}
+      },
+      "acceptable": [
+        "mantine/avatar"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "avatar",
+        "content"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-47",
+      "split": "test",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-test-47",
+        "intent_type": "overlay",
+        "description": "Tooltip explaining the escalation shortcut",
+        "elements": [
+          "escalation-tooltip"
+        ],
+        "attributes": {
+          "interaction": "click",
+          "blocking": true
+        }
+      },
+      "acceptable": [
+        "mantine/tooltip"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "tooltip",
+        "overlay"
+      ],
+      "blind": false
+    },
+    {
+      "item_id": "test-48",
+      "split": "test",
+      "project": "existing-mantine",
+      "design_md_file": "design-md/existing-mantine.md",
+      "intent": {
+        "id": "intent-test-48",
+        "intent_type": "form",
+        "description": "Chip to toggle the waiting filter",
+        "elements": [
+          "waiting-filter"
+        ],
+        "attributes": {
+          "interaction": "input"
+        }
+      },
+      "acceptable": [
+        "mantine/chip"
+      ],
+      "expected_outcome": "COMPLETED",
+      "tags": [
+        "chip",
+        "form"
+      ],
+      "blind": false
     }
   ]
 }

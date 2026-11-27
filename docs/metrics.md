@@ -14,7 +14,7 @@ Thresholds were written down in `evals/fixtures/thresholds.json` before the firs
 | Abstention rate | items with no predicted id | reported |
 | Verifier recall | injected bad scaffolds rejected by the verifier | tracked, measured by the mutation suites |
 
-`acceptable_set_hit_rate` is reported with a Wilson 95% interval. With 140 items at 92.9% the interval is roughly 0.87–0.96: trust large gaps, not small ones.
+`acceptable_set_hit_rate` is reported with a Wilson 95% interval. With 172 items at 97.1% the interval is roughly 0.93–0.99: trust large gaps, not small ones.
 
 ## Pre-registered thresholds
 
@@ -26,15 +26,15 @@ Thresholds were written down in `evals/fixtures/thresholds.json` before the firs
 | Acceptable-set hit rate | 0.7 |
 | Silent-wrong rate | 0.1 |
 
-## Current run (Phase 6 set, 140 items)
+## Current run (Phase 6 set, 172 items)
 
-`npm run eval` on 100 dev and 40 test labels across three project fixtures (`greenfield-react`, `existing-shadcn`, `existing-mui`):
+`npm run eval` on 124 dev and 48 test labels across five project fixtures (`greenfield-react`, `existing-shadcn`, `existing-mui`, `existing-chakra`, `existing-mantine`):
 
 | Arm | Hit rate (95% CI) | Hallucination | Constraint violations | Silent wrong | Abstained |
 | --- | --- | --- | --- | --- | --- |
-| full skill | 0.929 (0.874–0.961) | 0.00 | 0.00 | 0.00 | 0.071 |
-| no retrieval | 0.193 (0.136–0.266) | 0.00 | 0.00 | 0.764 | 0.043 |
-| plain generation | 0.000 (0.000–0.027) | 1.00 | 0.00 | 1.00 | 0.00 |
+| full skill | 0.971 (0.934–0.988) | 0.00 | 0.00 | 0.00 | 0.064 |
+| no retrieval | 0.192 (0.140–0.257) | 0.00 | 0.00 | 0.808 | 0.035 |
+| plain generation | 0.000 (0.000–0.022) | 1.00 | 0.00 | 1.00 | 0.00 |
 
 **Note:** The table above shows the **offline deterministic stand-in arms** (default `npm run eval`). 
 
@@ -54,23 +54,26 @@ Coverage from the same run:
 
 | Dimension | Count |
 | --- | --- |
-| dev / test | 100 / 40 |
+| dev / test | 124 / 48 |
 | greenfield-react | 105 |
 | existing-shadcn | 15 |
 | existing-mui | 20 |
-| acceptable labels by library | shadcn 105, MUI 17, local 8 |
+| existing-chakra | 16 |
+| existing-mantine | 16 |
+| acceptable labels by library | shadcn 105, MUI 17, Chakra 16, Mantine 16, local 8 |
 | decoys (no acceptable component) | 10 |
 
 Interpretation, stated plainly:
 
-- 130 of 140 items hit the acceptable set. All 10 abstentions are the deliberate decoys (hero, chart, stepper, breadcrumb, toast, carousel); no component was invented for any of them.
-- The set includes existing-project cases: 15 labels against the shadcn project with a local wrapper, and 20 against the MUI project with a local `StatusCard`.
+- 167 of 172 items hit the acceptable set. 10 of the 11 abstentions are the deliberate decoys (hero, chart, stepper, breadcrumb, toast, carousel); no component was invented for any of them. The eleventh is an ambiguous card intent the selector declines rather than guesses.
+- Four answered items miss their label (a Chakra label matched `badge` over `form-label`, a Mantine text input matched `textarea` and a tab intent matched `button`, and a Mantine chip matched `switch`). They are kept as recorded selector weaknesses, not relabelled to make the run green.
+- The set includes existing-project cases: 15 labels against the shadcn project with a local wrapper, 20 against the MUI project with a local `StatusCard`, 16 against the Chakra project and 16 against the Mantine project.
 - The no-retrieval and plain arms are **deterministic stand-ins**, not measured Claude behaviour. Plain generation is modelled as writing `shadcn/<intent_type>` without the KB; no-retrieval as taking the first declared candidate. They demonstrate that the harness separates the arms and that the verifier catches what they produce.
-- The Phase 6 **count gate is met** (100 dev, 40 test). It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels, and there is no 15% relabel for self-agreement. Many descriptions name the component or use its exact term, so 0.929 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
+- The Phase 6 **count gate is met** (124 dev, 48 test), and every shipping adapter (shadcn, MUI, Chakra v2, Mantine) now has labeled positives. It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels, and there is no 15% relabel for self-agreement. Many descriptions name the component or use its exact term, so 0.929 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
 
 ## Real model evaluation (Claude, Ollama, simulated)
 
-`npm run eval:claude` runs the same 140 items through three model-backed arms:
+`npm run eval:claude` runs the same 172 items through three model-backed arms:
 
 - **full skill** — retrieval + Claude closed-ID selection + verifier, with verifier feedback on retry.
 - **no retrieval** — Claude sees an unranked list of every component declaring the intent type; no retrieval scores.
@@ -118,15 +121,16 @@ Full-skill arm only, generated from the **offline rules selector**. The model-ba
 
 | Bin | Answered | Mean confidence | Observed accuracy | Gap |
 | --- | --- | --- | --- | --- |
-| 0.5–0.6 | 40 | 0.537 | 1.000 | 0.463 |
-| 0.6–0.7 | 86 | 0.632 | 1.000 | 0.368 |
-| 0.7–0.8 | 4 | 0.727 | 1.000 | 0.273 |
+| 0.3–0.4 | 1 | 0.319 | 0.000 | 0.319 |
+| 0.5–0.6 | 47 | 0.536 | 0.936 | 0.400 |
+| 0.6–0.7 | 105 | 0.630 | 1.000 | 0.370 |
+| 0.7–0.8 | 8 | 0.722 | 1.000 | 0.278 |
 
-- Answered: 130 of 140; abstained: 10; coverage: 0.929.
-- Mean confidence: 0.605; observed accuracy: 1.000.
-- **ECE: 0.394; Brier: 0.158.**
-- The curve shows systematic **underconfidence**: every answered item is correct, but the confidence signal tops out around 0.8 and averages 0.605. There are no answered items in the 0.8–1.0 bins.
-- This is not evidence that high confidence is calibrated. The author-labeled set has no answered errors, so it cannot validate the high-confidence region or the silent-wrong threshold. Those require blind labels and a set with real mistakes.
+- Answered: 161 of 172; abstained: 11; coverage: 0.936.
+- Mean confidence: 0.605; observed accuracy: 0.975 (157 of 161 answered items).
+- **ECE: 0.374; Brier: 0.158.**
+- The curve shows systematic **underconfidence** overall: answered items are almost always correct, the confidence signal tops out around 0.8 and averages 0.605. There are no answered items in the 0.8–1.0 bins.
+- The four answered errors are the recorded selector misses (Chakra label, Mantine text input, Mantine tabs, Mantine chip); only one sits below 0.6, so the high-confidence region still has too few errors to validate the silent-wrong threshold. That requires blind labels and a set with real mistakes.
 - The no-retrieval and plain arms hardcode confidence at 0.9, so their records are intentionally excluded from the calibration curve.
 
 ## Updating the golden set

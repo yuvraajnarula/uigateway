@@ -164,7 +164,7 @@ Quarantined entries fail conformance.
 - `packages/transports/src/http.test.ts` covers the HTTP endpoints and the
   shared tool payload.
 - `evals/src/agent-eval.test.ts` tests the agent path over the first golden
-  items; `npm run eval:agent` runs all 140.
+  items; `npm run eval:agent` runs all 172.
 - `packages/adapters/src/conformance.test.ts` must pass for every default
   adapter; it type-checks every KB entry.
 - Property-based tests live in `packages/verifier/src/verifier.pbt.test.ts`.

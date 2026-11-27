@@ -167,18 +167,48 @@ describe("metrics", () => {
 describe("golden set", () => {
   it("reports the Phase 6 coverage gate", () => {
     const set = loadGoldenSet();
-    expect(set.items).toHaveLength(140);
+    expect(set.items).toHaveLength(172);
     const coverage = coverageMatrix(set.items);
-    expect(coverage.dev).toBe(100);
-    expect(coverage.test).toBe(40);
+    expect(coverage.dev).toBe(124);
+    expect(coverage.test).toBe(48);
     expect(coverage.by_project["greenfield-react"]).toBe(105);
     expect(coverage.by_project["existing-shadcn"]).toBe(15);
     expect(coverage.by_project["existing-mui"]).toBe(20);
+    expect(coverage.by_project["existing-chakra"]).toBe(16);
+    expect(coverage.by_project["existing-mantine"]).toBe(16);
     expect(coverage.by_library.shadcn).toBeGreaterThan(0);
     expect(coverage.by_library.mui).toBeGreaterThan(0);
     expect(coverage.by_library.local).toBeGreaterThan(0);
+    // Every shipping library adapter has labeled positives, not just the ones
+    // the first three fixtures happened to cover.
+    expect(coverage.by_library.chakra).toBeGreaterThan(0);
+    expect(coverage.by_library.mantine).toBeGreaterThan(0);
     expect(coverage.gate.passed).toBe(true);
     expect(coverage.gate.shortfall).toEqual([]);
+    expect(coverage.gaps).toEqual([]);
+  });
+
+  it("does not report deliberate decoys as coverage gaps", () => {
+    const decoy = {
+      item_id: "decoy-1",
+      split: "test" as const,
+      intent: {
+        id: "hero",
+        intent_type: "hero" as const,
+        description: "Hero banner",
+        elements: ["hero"],
+      },
+      acceptable: [],
+      expected_outcome: "FAILED",
+      tags: ["decoy"],
+    };
+    expect(coverageMatrix([decoy]).gaps).toEqual([]);
+
+    const unlabeled = { ...decoy, item_id: "unlabeled-1", expected_outcome: "PARTIAL", tags: [] };
+    expect(coverageMatrix([unlabeled]).gaps).toEqual([
+      "unlabeled-1 has no acceptable component",
+      'no labeled positive for intent type "hero"',
+    ]);
   });
 
   it("labels every positive with a component in that project's KB", () => {
