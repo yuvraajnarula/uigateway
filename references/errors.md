@@ -61,7 +61,13 @@ Two of those are new relative to the older page model:
 - `COMPILE_ERROR` — only when `verify_page` is called with `compile: true`; the
   verifier compiled the page and related scaffolds in a throwaway TypeScript
   project and `tsc` reported an error. The issue arrives alongside any other
-  conflict the verifier already detected.
+  conflict the verifier already detected. Read the message to tell the two
+  cases apart: `tsc reported errors in generated scaffolds; first diagnostic:
+  …` is a real type error in the code, while `tsc timed out in the compile
+  sandbox; first diagnostic: …` means the compile budget ran out and says
+  nothing about the code's correctness. For a timeout, retry once; if it
+  repeats, report the exact message and stop — do not rewrite code that
+  already passed the other checks just to dodge a timeout.
 
 When a page plan has `required_states`, do not inline a union type in `Page.tsx`;
 the composed page already puts `PageState` and `resolvePageState` in a separate

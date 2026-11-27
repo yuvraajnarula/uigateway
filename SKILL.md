@@ -113,7 +113,10 @@ Read `references/tools.md` for the tool contract and
      non-relative alias).
    - Call `verify_page` on the page source (pass the intent scaffolds as
      `files` and the same `page_plan`). Fix broken anchors, missing ids,
-     unused imports and missing accessible names before claiming done.
+     unused imports and missing accessible names before claiming done. A
+     `COMPILE_ERROR` whose message says `tsc timed out in the compile sandbox`
+     is a slow sandbox, not a code defect: retry once, then report the exact
+     message instead of rewriting the page.
    - Run the project's typecheck/lint after writing. If a scaffold fails in the
      real project, report the exact error; do not substitute a different
      component.

@@ -182,7 +182,7 @@ If the app already has a theme, the merge helper is the recommended entry point:
 `verify_page` now has two more typed failures:
 
 - `UNRESOLVED_IMPORT` — the verifier could not resolve a relative import the scaffold used.
-- `COMPILE_ERROR` — when `compile` is enabled, the throwaway-project TypeScript compilation returned a non-zero exit, and the verifier reports that along with whichever other conflict it already detected.
+- `COMPILE_ERROR` — when `compile` is enabled, the throwaway-project TypeScript compilation returned a non-zero exit, and the verifier reports that along with whichever other conflict it already detected. The message says which kind of failure it was. `tsc reported errors in generated scaffolds; first diagnostic: …` means the code really does not type-check and needs a fix. `tsc timed out in the compile sandbox; first diagnostic: …` means the compile budget ran out — a slow machine, not necessarily bad code. Retry a timeout once; if it repeats, report the exact message instead of rewriting code that type-checks.
 
 ### `verify_page`
 
@@ -218,8 +218,10 @@ contract for each file's `name` is:
   the filename before passing it, so `"Page.tsx"` becomes `"Page"`.
 - A `name` with a recognized non-source extension is skipped and not written at
   all, so those assets do not silently become `.tsx` files. The recognized
-  non-source extensions are `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.gif`,
-  `.ico`, `.md`, `.txt`, `.html` and `.htm`.
+  non-source extensions are `.css`, `.json`, `.svg`, `.png`, `.jpg`, `.jpeg`,
+  `.gif`, `.ico`, `.webp`, `.avif`, `.woff`, `.woff2`, `.ttf`, `.eot`, `.otf`,
+  `.mp3`, `.mp4`, `.webm`, `.ogg`, `.pdf`, `.xml`, `.yaml`, `.yml`, `.toml`,
+  `.geojson`, `.md`, `.txt`, `.html` and `.htm`.
 - A `name` that contains a dot but does not end in a recognized extension
   (for example `"my.page"`, which would come from stripping `"my.page.tsx"`)
   is treated like a bare stem and defaults to `.tsx`, so it is compiled as
@@ -240,8 +242,14 @@ out of `files` before passing anything to `compileScaffolds`, and the gateway's
 `compileScaffolds` resolves TypeScript via the workspace `typescript` package and
 runs it in a throwaway directory with `target ES2022`, `module ESNext`,
 `moduleResolution bundler`, `jsx preserve`, `strict`, `noEmit`, `skipLibCheck`,
-`types: []` and `include: ["*.tsx", "*.d.ts"]`. It returns the tsc stdout/stderr
-and a boolean `compiled` that is false when tsc exited non-zero or timed out.
+`types: []` and `include: ["*.tsx", "*.d.ts"]`. The directory lives under the OS
+temp directory, and every bare module those files import is declared as an
+ambient stub, so the check never reads the host project's `node_modules`: the KB
+is the pinned component surface and prop correctness comes from the AST check,
+not from installed library types. It returns the tsc output and a boolean
+`compiled` that is false when tsc exited non-zero or timed out; a timeout is
+reported as `tsc timed out in the compile sandbox` with whatever output the
+process produced.
 
 ### `get_handoff`
 

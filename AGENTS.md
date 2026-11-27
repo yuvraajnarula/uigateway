@@ -94,6 +94,20 @@ runs it in a throwaway directory with target `ES2022`, module `ESNext`,
 `moduleResolution bundler`, `jsx preserve`, strict, `noEmit`, `skipLibCheck`,
 `types: []` and `include: ["*.tsx", "*.d.ts"]`.
 
+The throwaway directory is created under the OS temp directory, not inside the
+repo, so `moduleResolution bundler` cannot walk up into this project's
+`node_modules`. Every bare module specifier a compiled file references (named,
+default, namespace or side-effect import) is declared as an ambient stub
+(`declare module "…";`), and a permissive global `JSX` namespace is provided, so
+library types always come from the stub and never from installed packages. Do
+not make the sandbox depend on the host project's dependencies: the KB is the
+pinned component surface, and prop correctness comes from the AST check.
+
+When tsc exits non-zero, the helper reports the first non-empty of stdout,
+stderr and the Node error message; a killed run is labelled `tsc timed out in the
+compile sandbox` instead of surfacing an empty diagnostic. Keep it that way — an
+empty `stdout` must not hide a timeout or a crash.
+
 ## Contract rules
 
 - **Fail closed.** Unknown Design MD sections/keys/values, unsupported
