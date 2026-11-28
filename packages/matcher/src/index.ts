@@ -21,6 +21,7 @@ import {
   candidatesForPrompt,
   ruleBasedSelectionModel,
   selectWithAgreement,
+  selectWithEscalation,
   type SelectionModel,
 } from "./select";
 
@@ -37,6 +38,10 @@ export interface MatchOptions {
   adapters: LibraryAdapter[];
   profile?: ProjectProfile;
   model?: SelectionModel;
+  /** Optional model used only when the rules are ambiguous. */
+  escalationModel?: SelectionModel;
+  /** Top-two margin below which escalation happens. Default 0.08. */
+  escalationThreshold?: number;
   sampleCount?: number;
   exclude?: string[];
   minScore?: number;
@@ -108,6 +113,9 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
     adapterLibraries: options.adapters
       .map((adapter) => adapter.capabilities.library)
       .filter((library) => library !== "local"),
+    adapterFrameworks: Object.fromEntries(
+      options.adapters.map((adapter) => [adapter.capabilities.library, adapter.capabilities.frameworks]),
+    ),
     ...(options.exclude ? { exclude: options.exclude } : {}),
     ...(options.minScore !== undefined ? { minScore: options.minScore } : {}),
     ...(options.bundleSizeScoring ? { bundleSizeScoring: options.bundleSizeScoring } : {}),
@@ -135,19 +143,22 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
   }
 
   const model = options.model ?? ruleBasedSelectionModel;
-  const selected = await selectWithAgreement(
-    model,
-    {
-      intent,
-      candidates: candidatesForPrompt(ranked),
-      design_summary: describeDesign(design),
-      skills: (options.profile?.skills.value ?? [])
-        .flatMap((skill) => skill.rules)
-        .slice(0, 10),
-      ...(options.feedback && options.feedback.length > 0 ? { feedback: options.feedback } : {}),
-    },
-    options.sampleCount ?? 1,
-  );
+  const prompt = {
+    intent,
+    candidates: candidatesForPrompt(ranked, 5, design.preferred_libraries),
+    design_summary: describeDesign(design),
+    skills: (options.profile?.skills.value ?? [])
+      .flatMap((skill) => skill.rules)
+      .slice(0, 10),
+    ...(options.feedback && options.feedback.length > 0 ? { feedback: options.feedback } : {}),
+  };
+  const selected = options.escalationModel
+    ? await selectWithEscalation(model, options.escalationModel, prompt, {
+        ...(options.escalationThreshold !== undefined
+          ? { threshold: options.escalationThreshold }
+          : {}),
+      })
+    : await selectWithAgreement(model, prompt, options.sampleCount ?? 1);
   signals.sample_agreement = selected.agreement;
 
   const noSelectionWarning = preferredComponentWarning(

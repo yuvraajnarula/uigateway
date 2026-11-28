@@ -7,6 +7,8 @@ export interface SelectionCandidateView {
   description: string;
   roles: string[];
   score: number;
+  /** Library is explicitly preferred by the Design MD. */
+  preferred?: boolean;
 }
 
 export interface SelectionPrompt {
@@ -42,6 +44,16 @@ export const ruleBasedSelectionModel: SelectionModel = {
     if (!top) return { component_id: null, notes: "no candidates" };
     const margin = second ? top.score - second.score : top.score;
     if (margin < MIN_MARGIN) {
+      // A near-tie between a local wrapper and the library the Design MD names
+      // is not real ambiguity. Apply the design_md conflict policy explicitly
+      // instead of stalling on a duplicate component.
+      if (second && top.preferred !== second.preferred) {
+        const chosen = top.preferred ? top : second;
+        return {
+          component_id: chosen.component_id,
+          notes: `top-two margin ${margin.toFixed(3)} resolved to the Design MD-preferred library`,
+        };
+      }
       return { component_id: null, notes: `top-two margin ${margin.toFixed(3)} is below the abstention threshold` };
     }
     return { component_id: top.component_id };
@@ -90,7 +102,7 @@ export function renderSelectionPrompt(prompt: SelectionPrompt, maxCandidates = 5
       const retrieval =
         prompt.retrieval_scores === false ? "" : ` [retrieval: ${candidate.score.toFixed(2)}]`;
       return (
-        `${index + 1}. ${candidate.component_id} (${candidate.library}) — ${clip(candidate.description, 240)} ` +
+        `${index + 1}. ${candidate.component_id} (${candidate.library})${candidate.preferred ? " [Design MD preferred]" : ""} — ${clip(candidate.description, 240)} ` +
         `[roles: ${candidate.roles.join(", ")}]${retrieval}`
       );
     })
@@ -143,6 +155,41 @@ export function parseSelectionResponse(response: string): SelectionResult {
   }
 }
 
+export interface EscalationOptions {
+  /** Margin at or above which the deterministic rules win. Default 0.08. */
+  threshold?: number;
+}
+
+/**
+ * Cheap-first selection: use the rules when the top-two margin is decisive,
+ * and escalate only ambiguous intents to the (more expensive) model. This is
+ * the opt-in default for callers that configure a model.
+ */
+export async function selectWithEscalation(
+  rules: SelectionModel,
+  fallback: SelectionModel,
+  prompt: SelectionPrompt,
+  options: EscalationOptions = {},
+): Promise<AgreementResult> {
+  const [top, second] = prompt.candidates;
+  const margin = top ? (second ? top.score - second.score : top.score) : 0;
+  const threshold = options.threshold ?? 0.08;
+  if (margin >= threshold) {
+    const result = await rules.select(prompt);
+    return {
+      component_id: result.component_id,
+      agreement: null,
+      ...(result.notes ? { notes: result.notes } : {}),
+    };
+  }
+  const result = await fallback.select(prompt);
+  return {
+    component_id: result.component_id,
+    agreement: null,
+    ...(result.notes ? { notes: `escalated (margin ${margin.toFixed(3)}): ${result.notes ?? ""}`.trim() } : { notes: `escalated (margin ${margin.toFixed(3)})` }),
+  };
+}
+
 export interface AgreementResult {
   component_id: string | null;
   agreement: number | null;
@@ -186,13 +233,19 @@ export async function selectWithAgreement(
   };
 }
 
-export function candidatesForPrompt(candidates: RankedCandidate[], limit = 5): SelectionCandidateView[] {
+export function candidatesForPrompt(
+  candidates: RankedCandidate[],
+  limit = 5,
+  preferredLibraries: string[] = [],
+): SelectionCandidateView[] {
+  const preferred = new Set(preferredLibraries);
   return candidates.slice(0, limit).map((candidate) => ({
     component_id: candidate.entry.component_id,
     library: candidate.entry.library,
     description: candidate.entry.description,
     roles: candidate.entry.roles,
     score: candidate.score,
+    ...(preferred.has(candidate.entry.library) ? { preferred: true } : {}),
   }));
 }
 

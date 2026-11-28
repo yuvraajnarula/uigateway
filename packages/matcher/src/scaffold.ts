@@ -283,6 +283,18 @@ function renderRoot(entry: ComponentEntry, attributes: string, text: string): st
           "</Tabs>",
         ].join("\n");
       }
+      // Mantine: TabsList + Tab(value) + TabsPanel(value). Tab has no `label`
+      // prop, so the generic branch below would generate invalid JSX.
+      if (has("TabsList") && has("Tab") && has("TabsPanel")) {
+        return [
+          open,
+          "  <TabsList>",
+          `    <Tab value="tab-1">${content}</Tab>`,
+          "  </TabsList>",
+          '  <TabsPanel value="tab-1" />',
+          "</Tabs>",
+        ].join("\n");
+      }
       if (has("TabList") && has("TabPanels")) {
         return [
           open,
