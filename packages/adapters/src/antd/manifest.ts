@@ -4,6 +4,7 @@ const ANTD = "antd";
 
 export const antdManifest: AdapterManifest = {
   library: "antd",
+  maturity: "experimental",
   license: "MIT",
   source_tier: "B",
   verification_level: "partial",

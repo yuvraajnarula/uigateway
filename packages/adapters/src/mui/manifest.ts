@@ -4,6 +4,7 @@ const MUI = "@mui/material";
 
 export const muiManifest: AdapterManifest = {
   library: "mui",
+  maturity: "ga",
   license: "MIT",
   source_tier: "A",
   verification_level: "derived",

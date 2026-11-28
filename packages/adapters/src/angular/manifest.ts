@@ -2,6 +2,7 @@ import type { AdapterManifest } from "@uigw/kb";
 
 export const angularManifest: AdapterManifest = {
   library: "angular",
+  maturity: "experimental",
   license: "MIT",
   source_tier: "B",
   verification_level: "partial",

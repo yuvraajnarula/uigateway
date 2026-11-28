@@ -4,6 +4,7 @@ const MANTINE = "@mantine/core";
 
 export const mantineManifest: AdapterManifest = {
   library: "mantine",
+  maturity: "ga",
   license: "MIT",
   source_tier: "A",
   verification_level: "derived",
@@ -194,8 +195,12 @@ export const mantineManifest: AdapterManifest = {
       ],
       parts: [
         { name: "TabsList", slots: ["children"] },
-        { name: "Tab", slots: ["children"] },
-        { name: "TabsPanel", slots: ["children"] },
+        { name: "Tab", props: [{ name: "value", type: "string", required: true }], slots: ["children"] },
+        {
+          name: "TabsPanel",
+          props: [{ name: "value", type: "string", required: true }],
+          slots: ["children"],
+        },
       ],
       slots: ["children", "tab", "panel"],
       a11y: ["keyboard-navigation", "aria-selected"],

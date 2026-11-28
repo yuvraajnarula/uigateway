@@ -2,6 +2,7 @@ import type { AdapterManifest } from "@uigw/kb";
 
 export const solidManifest: AdapterManifest = {
   library: "solid",
+  maturity: "experimental",
   license: "MIT",
   source_tier: "B",
   verification_level: "partial",

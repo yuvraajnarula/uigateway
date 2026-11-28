@@ -2,6 +2,7 @@ import type { AdapterManifest } from "@uigw/kb";
 
 export const vueManifest: AdapterManifest = {
   library: "vue",
+  maturity: "experimental",
   license: "MIT",
   source_tier: "B",
   verification_level: "partial",

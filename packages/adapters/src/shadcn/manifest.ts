@@ -4,6 +4,7 @@ const UI = "@/components/ui";
 
 export const shadcnManifest: AdapterManifest = {
   library: "shadcn",
+  maturity: "ga",
   license: "MIT",
   source_tier: "B",
   verification_level: "partial",

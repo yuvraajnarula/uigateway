@@ -4,6 +4,7 @@ const BOOTSTRAP_CSS = "bootstrap/dist/css/bootstrap.min.css";
 
 export const bootstrapManifest: AdapterManifest = {
   library: "bootstrap",
+  maturity: "experimental",
   license: "MIT",
   source_tier: "B",
   verification_level: "partial",
