@@ -23,6 +23,8 @@ describe("adapter conformance", () => {
       "mui",
       "chakra",
       "mantine",
+      "nuxt-ui",
+      "radix",
       "vue",
       "svelte",
       "angular",
@@ -41,6 +43,36 @@ describe("adapter conformance", () => {
     expect(failed, JSON.stringify(failed)).toEqual([]);
     expect(kb.libraries.chakra?.availability).toBe("installed");
     expect(kb.libraryEntries("chakra").length).toBeGreaterThan(0);
+  });
+
+  it("detects Nuxt UI and unified Radix projects and passes conformance", () => {
+    for (const [fixture, library, required] of [
+      ["existing-nuxt-ui", "nuxt-ui", "UButton"],
+      ["existing-radix", "radix", "Dialog.Root"],
+    ] as const) {
+      const profile = detectProject(projectDir(fixture));
+      const kb = buildKnowledgeBase({ adapters, profile });
+      const adapter = adapters.find((entry) => entry.capabilities.library === library)!;
+      const report = runConformance(adapter, { kb, design, profile });
+      expect(report.checks.filter((check) => !check.passed), `${library}: ${JSON.stringify(report.checks)}`).toEqual([]);
+      expect(kb.libraries[library]?.availability).toBe("installed");
+      expect(kb.libraryEntries(library).map((entry) => entry.name)).toContain(required);
+    }
+  });
+
+  it("serves Chakra v2 flat exports and v3 dotted namespaces from one adapter", () => {
+    const v2Profile = detectProject(projectDir("existing-chakra"));
+    const v3Profile = detectProject(projectDir("existing-chakra-v3"));
+    const chakra = adapters.find((adapter) => adapter.capabilities.library === "chakra")!;
+    const v2Entries = chakra.ingest({ profile: v2Profile })[0]!.manifest.entries as Array<{ name: string }>;
+    const v3Entries = chakra.ingest({ profile: v3Profile })[0]!.manifest.entries as Array<{ name: string }>;
+    expect(v2Entries.some((entry) => entry.name === "Table")).toBe(true);
+    expect(v2Entries.some((entry) => entry.name.includes("."))).toBe(false);
+    expect(v3Entries.some((entry) => entry.name === "Table.Root")).toBe(true);
+    expect(v3Entries.some((entry) => entry.name === "Table")).toBe(false);
+    const kb = buildKnowledgeBase({ adapters, profile: v3Profile });
+    const report = runConformance(chakra, { kb, design, profile: v3Profile });
+    expect(report.checks.filter((check) => !check.passed), JSON.stringify(report.checks)).toEqual([]);
   });
 
   it("the local-components adapter passes conformance in an existing project", () => {

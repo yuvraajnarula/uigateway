@@ -46,6 +46,7 @@ describe("token fidelity", () => {
       "chakra",
       "mantine",
       "mui",
+      "nuxt-ui",
       "shadcn",
       "solid",
       "svelte",

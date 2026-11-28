@@ -8,6 +8,8 @@ import { chakraAdapter } from "./chakra";
 import { createLocalComponentsAdapter } from "./local";
 import { mantineAdapter } from "./mantine";
 import { muiAdapter } from "./mui";
+import { nuxtUiAdapter } from "./nuxt-ui";
+import { radixAdapter } from "./radix";
 import { createShadcnAdapter } from "./shadcn";
 import { solidAdapter } from "./solid";
 import { svelteAdapter } from "./svelte";
@@ -22,6 +24,8 @@ export function createDefaultAdapters(): LibraryAdapter[] {
     muiAdapter,
     chakraAdapter,
     mantineAdapter,
+    nuxtUiAdapter,
+    radixAdapter,
     createLocalComponentsAdapter(),
     vueAdapter,
     svelteAdapter,

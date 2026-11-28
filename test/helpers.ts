@@ -45,7 +45,10 @@ export function projectDir(
     | "existing-mui"
     | "existing-shadcn"
     | "existing-chakra"
-    | "existing-mantine",
+    | "existing-chakra-v3"
+    | "existing-mantine"
+    | "existing-nuxt-ui"
+    | "existing-radix",
 ): string {
   return join(fixturesDir, "projects", name);
 }

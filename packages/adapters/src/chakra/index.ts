@@ -10,6 +10,16 @@ import {
 } from "../types";
 import { chakraManifest } from "./manifest";
 
+// Flat Chakra exports that remain valid in v3. Everything else v3-related is
+// a dotted namespace entry (Table.Root, Dialog.Root, ...).
+const V3_FLAT_EXPORTS = new Set(["Button", "Input", "Textarea", "Badge", "Skeleton"]);
+
+function installedMajor(profile: ProjectProfile | undefined, library: string): number {
+  const version = profile?.libraries.value.find((found) => found.id === library)?.version ?? "";
+  const match = /(\d+)/.exec(version.replace(/^[^\d]*/, ""));
+  return match ? Number(match[1]) : 2;
+}
+
 const TOKEN_MAP: Record<string, string> = {
   "color.primary": "colors.blue.500",
   "color.surface": "colors.white",
@@ -44,8 +54,25 @@ export function createChakraAdapter(manifest: AdapterManifest = chakraManifest):
       };
     },
 
-    ingest(): KbSource[] {
-      return [manifestSource(manifest)];
+    ingest({ profile }: { profile?: ProjectProfile } = {}): KbSource[] {
+      const major = installedMajor(profile, "chakra");
+      const entries = manifest.entries.filter((entry) => {
+        const candidate = entry as { name?: unknown };
+        const name = typeof candidate.name === "string" ? candidate.name : "";
+        const dotted = name.includes(".");
+        if (major >= 3) return dotted || V3_FLAT_EXPORTS.has(name);
+        return !dotted;
+      });
+      return [
+        manifestSource({
+          ...manifest,
+          notes:
+            major >= 3
+              ? "Chakra UI v3 surface. Dotted namespaces are filtered to the v3 entries; flat names are limited to exports that still exist in v3."
+              : manifest.notes,
+          entries,
+        }),
+      ];
     },
 
     tokenMap(design): TokenMapping {
