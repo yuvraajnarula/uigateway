@@ -40,10 +40,16 @@ function emitted(projection: (typeof projections)[number]): string {
 describe("token fidelity", () => {
   it("projects tokens for every default adapter", () => {
     expect(projections.map((projection) => projection.library).sort()).toEqual([
+      "angular",
+      "antd",
+      "bootstrap",
       "chakra",
       "mantine",
       "mui",
       "shadcn",
+      "solid",
+      "svelte",
+      "vue",
     ]);
   });
 
