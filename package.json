@@ -7,7 +7,7 @@
   "author": "yuvraajnarula",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yuvraajnarula/uigateway.git"
+    "url": "git+https://github.com/yuvraajnarula/uigateway.git"
   },
   "homepage": "https://github.com/yuvraajnarula/uigateway#readme",
   "bugs": {
