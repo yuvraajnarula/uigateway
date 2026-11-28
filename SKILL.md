@@ -36,7 +36,24 @@ libraries, and obey explicit design constraints.
 Read `references/tools.md` for the tool contract and
 `references/handoff.md` before building your first handoff.
 
-## Workflow
+## Fast path (two calls)
+
+For a normal task, use `map_ui` and skip the granular flow:
+
+```text
+map_ui({ intents, path: "." })
+```
+
+`map_ui` detects the project, derives a Design MD when none is supplied,
+builds and validates the handoff, submits it, and returns the mappings plus
+scaffolds. It defaults to `submit`; use `mode: "lookup"` when the user only
+asks "which component should I use?" (no lease or event-log write). If the
+same intent keeps being refused, call `refusal_ledger` to group the reasons and
+suggest a local component or a Design MD change. Only fall
+back to the granular workflow below when you need to inspect or edit the
+handoff, the Design MD, or the KB.
+
+## Workflow (granular)
 
 1. **Detect.** Call `detect_project`. Use `"."` for the target project.
    - Read `profile.framework`, `profile.styling`, `profile.libraries` and
@@ -52,9 +69,10 @@ Read `references/tools.md` for the tool contract and
    - Use only component ids returned here or by `preferred_components`.
    - Supported libraries are dynamic; do not assume shadcn.
 
-3. **Write the Design MD.** Use the strict grammar in
-   `references/design-md.md`. Author tokens, preferences, policy, and
-   hard/soft constraints.
+3. **Get the Design MD.** Call `derive_design_md` first. It reads CSS
+   variables, Tailwind config, DTCG token files and an existing `DESIGN.md`,
+   and validates the result. Only edit it when the user needs a constraint it
+   could not infer. The strict grammar is in `references/design-md.md`.
    - If the Design MD already exists as a file in the project, call
      `import_design_md` with its path to read and validate it; the returned
      `design_md` and `hash` are pinned for `build_handoff`.
@@ -217,9 +235,9 @@ applied and ask the exact questions. Do not dump the full gateway JSON.
 - `references/tools.md` — tool order, inputs, resources and MCP setup.
 - `examples/design-md.md`, `examples/handoff.json` — complete examples.
 
-## Definition of done
+## Before reporting done
 
-Before submitting, verify:
+After writing the files, verify:
 
 - Every navigation item has a target (href/route).
 - Every button/link does something (action or navigation).
