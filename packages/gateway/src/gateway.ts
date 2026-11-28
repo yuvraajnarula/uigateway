@@ -54,6 +54,10 @@ export interface GatewayOptions {
   owner?: string;
   leaseTtlMs?: number;
   model?: SelectionModel;
+  /** Optional model used only when retrieval is ambiguous. */
+  escalationModel?: SelectionModel;
+  /** Top-two margin below which escalationModel runs. Default 0.08. */
+  escalationThreshold?: number;
   sampleCount?: number;
   compile?: "auto" | "off" | "on";
   /** Used when a handoff carries no project_context. */
@@ -87,6 +91,8 @@ export class Gateway {
   private readonly clock: Clock;
   private readonly leaseTtlMs: number;
   private readonly model?: SelectionModel;
+  private readonly escalationModel?: SelectionModel;
+  private readonly escalationThreshold: number;
   private readonly sampleCount: number;
   private readonly compileMode: "auto" | "off" | "on";
   private readonly projectDir?: string;
@@ -104,6 +110,8 @@ export class Gateway {
     this.eventLog = options.eventLog ?? new InMemoryEventLog(this.clock);
     this.leaseTtlMs = options.leaseTtlMs ?? 60_000;
     this.model = options.model;
+    this.escalationModel = options.escalationModel;
+    this.escalationThreshold = options.escalationThreshold ?? 0.08;
     this.sampleCount = options.sampleCount ?? 1;
     this.compileMode = options.compile ?? "auto";
     this.projectDir = options.projectDir;
@@ -538,6 +546,8 @@ export class Gateway {
         adapters: this.adapters,
         ...(profile ? { profile } : {}),
         ...(this.model ? { model: this.model } : {}),
+        ...(this.escalationModel ? { escalationModel: this.escalationModel } : {}),
+        escalationThreshold: this.escalationThreshold,
         sampleCount: this.sampleCount,
         ...(excluded.length > 0 ? { exclude: excluded } : {}),
         ...(lastFailures.length > 0 ? { feedback: lastFailures } : {}),

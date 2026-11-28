@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500" role="img" aria-labelledby="cal-title cal-desc">
   <title id="cal-title">Confidence calibration — full_skill</title>
-  <desc id="cal-desc">n=160 answered · abstained=12 · coverage=0.930 · ECE=0.375 · Brier=0.159</desc>
+  <desc id="cal-desc">n=161 answered · abstained=11 · coverage=0.936 · ECE=0.036 · Brier=0.014</desc>
   <style>
     .bg { fill: #ffffff; }
     .frame { fill: none; stroke: #94a3b8; stroke-width: 1; }
@@ -19,7 +19,7 @@
   </style>
   <rect class="bg" x="0" y="0" width="760" height="500"/>
   <text x="84" y="32" class="title">Confidence calibration — full_skill</text>
-  <text x="84" y="54" class="subtitle">n=160 answered · abstained=12 · coverage=0.930 · ECE=0.375 · Brier=0.159</text>
+  <text x="84" y="54" class="subtitle">n=161 answered · abstained=11 · coverage=0.936 · ECE=0.036 · Brier=0.014</text>
 
   <line x1="84.0" y1="78" x2="84.0" y2="402" class="grid"/><line x1="84" y1="402.0" x2="724" y2="402.0" class="grid"/><text x="84.0" y="424" text-anchor="middle" class="tick">0.0</text><text x="70" y="406.0" text-anchor="end" class="tick">0.0</text>
 <line x1="212.0" y1="78" x2="212.0" y2="402" class="grid"/><line x1="84" y1="337.2" x2="724" y2="337.2" class="grid"/><text x="212.0" y="424" text-anchor="middle" class="tick">0.2</text><text x="70" y="341.2" text-anchor="end" class="tick">0.2</text>
@@ -29,10 +29,8 @@
 <line x1="724.0" y1="78" x2="724.0" y2="402" class="grid"/><line x1="84" y1="78.0" x2="724" y2="78.0" class="grid"/><text x="724.0" y="424" text-anchor="middle" class="tick">1.0</text><text x="70" y="82.0" text-anchor="end" class="tick">1.0</text>
   <rect class="frame" x="84" y="78" width="640" height="324"/>
   <line class="perfect" x1="84" y1="402" x2="724" y2="78"/>
-  <polyline class="observed" points="427.0,98.7 487.2,78.0 547.4,78.0"/>
-  <circle cx="427.0" cy="98.7" r="8.0" class="point"><title>54% confidence · 93.6% accuracy · n=47</title></circle><text x="440.0" y="102.7" class="count">n=47</text>
-<circle cx="487.2" cy="78.0" r="8.0" class="point"><title>63% confidence · 100.0% accuracy · n=106</title></circle><text x="500.2" y="82.0" class="count">n=106</text>
-<circle cx="547.4" cy="78.0" r="6.6" class="point"><title>72% confidence · 100.0% accuracy · n=7</title></circle><text x="559.0" y="82.0" class="count">n=7</text>
+  <polyline class="observed" points="692.6,81.9"/>
+  <circle cx="692.6" cy="81.9" r="8.0" class="point"><title>95% confidence · 98.8% accuracy · n=161</title></circle><text x="705.6" y="85.9" class="count">n=161</text>
 
   <text x="404" y="454" text-anchor="middle" class="axis">Predicted confidence</text>
   <text x="26" y="240" text-anchor="middle" transform="rotate(-90 26 240)" class="axis">Observed accuracy</text>
