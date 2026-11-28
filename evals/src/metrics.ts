@@ -54,6 +54,42 @@ export interface MetricsReport {
   };
 }
 
+export interface TaskOutcomeRecord {
+  item_id: string;
+  /** The project's real tsc accepted the generated code. */
+  compiles: boolean | null;
+  /** The page checks reported no error-severity findings. */
+  lint_clean: boolean;
+  /** Basic a11y checks passed (alt text, accessible names, main landmark). */
+  a11y_clean: boolean;
+  /** No forbidden library/pattern from the Design MD. */
+  constraints_ok: boolean;
+  /** Only installed or Design-MD-allowed libraries were imported. */
+  libraries_allowed: boolean;
+  /** Design MD token names appear where the generated code uses literal values. */
+  tokens_matched: boolean | null;
+  tool_calls: number;
+  tokens: number | null;
+  wall_ms: number;
+  predicted: string[];
+  acceptable: string[];
+}
+
+export interface TaskOutcomeReport {
+  n: number;
+  compile_rate: number;
+  compile_interval: WilsonInterval;
+  lint_clean_rate: number;
+  a11y_clean_rate: number;
+  constraint_free_rate: number;
+  library_compliance_rate: number;
+  token_match_rate: number | null;
+  acceptable_set_hit_rate: number;
+  mean_tool_calls: number;
+  mean_tokens: number | null;
+  mean_wall_ms: number;
+}
+
 export interface WilsonInterval {
   low: number;
   high: number;
@@ -155,6 +191,40 @@ export function computeCalibration(records: EvalRecord[], binCount = 10): Calibr
     mean_confidence:
       answered.length > 0 ? round(average(answered.map((record) => clamp01(record.confidence)))) : 0,
     accuracy: answered.length > 0 ? round(answered.filter(isCorrect).length / answered.length) : 0,
+  };
+}
+
+export function computeTaskOutcomes(records: TaskOutcomeRecord[]): TaskOutcomeReport {
+  const n = records.length;
+  const compiled = records.filter((record) => record.compiles === true).length;
+  const withTokens = records.filter((record) => record.tokens_matched !== null);
+  return {
+    n,
+    compile_rate: rate(compiled, records.filter((record) => record.compiles !== null).length),
+    compile_interval: wilsonInterval(compiled, Math.max(1, records.filter((record) => record.compiles !== null).length)),
+    lint_clean_rate: rate(records.filter((record) => record.lint_clean).length, n),
+    a11y_clean_rate: rate(records.filter((record) => record.a11y_clean).length, n),
+    constraint_free_rate: rate(records.filter((record) => record.constraints_ok).length, n),
+    library_compliance_rate: rate(records.filter((record) => record.libraries_allowed).length, n),
+    token_match_rate:
+      withTokens.length > 0
+        ? rate(withTokens.filter((record) => record.tokens_matched).length, withTokens.length)
+        : null,
+    acceptable_set_hit_rate: rate(
+      records.filter(
+        (record) => record.predicted.length > 0 && record.acceptable.includes(record.predicted[0]!),
+      ).length,
+      n,
+    ),
+    mean_tool_calls: n > 0 ? round(records.reduce((sum, record) => sum + record.tool_calls, 0) / n) : 0,
+    mean_tokens:
+      records.some((record) => record.tokens !== null)
+        ? round(
+            records.reduce((sum, record) => sum + (record.tokens ?? 0), 0) /
+              Math.max(1, records.filter((record) => record.tokens !== null).length),
+          )
+        : null,
+    mean_wall_ms: n > 0 ? round(records.reduce((sum, record) => sum + record.wall_ms, 0) / n) : 0,
   };
 }
 

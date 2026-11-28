@@ -4,7 +4,7 @@ import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
 import { compileDesignMd, describeDesign } from "@uigw/design-md";
 import { createGateway } from "@uigw/gateway";
 import { buildHandoff } from "@uigw/orchestrator";
-import { GatewayResultSchema, type GatewayResult, type Intent } from "@uigw/protocol";
+import { GatewayResultSchema, type ConfidenceSignals, type GatewayResult, type Intent } from "@uigw/protocol";
 import { detectProject } from "@uigw/profile";
 import {
   parseSelectionResponse,
@@ -18,9 +18,12 @@ import {
   checkThresholds,
   computeCalibration,
   computeMetrics,
+  computeTaskOutcomes,
   type CalibrationReport,
   type EvalRecord,
   type MetricsReport,
+  type TaskOutcomeRecord,
+  type TaskOutcomeReport,
   type Thresholds,
 } from "./metrics";
 import { createLocalLlmSelectionModel, createLocalLlmCall, createOpenAiCompatibleSelectionModel, createOpenAiCompatibleCall, createSimulatedModel, createSimulatedModelCall, type LocalLlmOptions, type OpenAiCompatibleOptions, type SimulatedBehaviorName, simulatedBehaviors, renderPlainPrompt, parsePlainPrompt } from "./local-llm";
@@ -29,7 +32,13 @@ export interface ArmReport {
   name: string;
   description: string;
   metrics: MetricsReport;
-  predictions: Array<{ item_id: string; predicted: string[]; acceptable: string[]; confidence: number }>;
+  predictions: Array<{
+    item_id: string;
+    predicted: string[];
+    acceptable: string[];
+    confidence: number;
+    signals?: ConfidenceSignals;
+  }>;
 }
 
 export interface BaselineModelInfo {
@@ -57,6 +66,7 @@ export interface BaselineReport {
   threshold_checks: ReturnType<typeof checkThresholds>;
   thresholds_passed: boolean;
   calibration: CalibrationReport;
+  task_outcomes: TaskOutcomeReport;
   model_info: BaselineModelInfo | null;
   n_sample_agreement: NSampleAgreementReport | null;
   notes: string[];
@@ -157,6 +167,7 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
   const normalizedIntents = new Map<string, Intent>();
 
   const fullRecords: EvalRecord[] = [];
+  const fullTaskRecords: TaskOutcomeRecord[] = [];
   const fullPredictions: ArmReport["predictions"] = [];
 
   for (const item of items) {
@@ -168,7 +179,9 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
       acceptance_criteria: [{ type: "all_intents_mapped" }],
     });
     normalizedIntents.set(item.item_id, handoff.intents[0]!);
+    const started = Date.now();
     const response = await runtime.gateway.submit(handoff);
+    const wallMs = Date.now() - started;
     const result = response.ok ? response.result : undefined;
     const predicted = predictedIds(result);
     const intent = result?.intents[0];
@@ -177,6 +190,33 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
       predicted,
       acceptable: item.acceptable,
       confidence: intent?.confidence ?? 0,
+      ...(intent?.confidence_signals ? { signals: intent.confidence_signals } : {}),
+    });
+    const checks = intent?.verification?.checks ?? [];
+    const checkPassed = (name: string): boolean =>
+      checks.find((check) => check.name === name)?.passed ?? true;
+    fullTaskRecords.push({
+      item_id: item.item_id,
+      compiles: intent?.verification?.compiled ?? null,
+      lint_clean: Boolean(
+        result?.intents.every((entry) =>
+          entry.verification ? entry.verification.checks.every((check) => check.passed) : true,
+        ),
+      ),
+      a11y_clean: checkPassed("a11y"),
+      constraints_ok: Boolean(
+        response.ok &&
+          result?.intents.every(
+            (entry) => !entry.error && (entry.verification?.checks.every((check) => check.passed) ?? true),
+          ),
+      ),
+      libraries_allowed: (intent?.mappings[0]?.source ?? "local") !== "new" || handoff.strict === false,
+      tokens_matched: null,
+      tool_calls: 1,
+      tokens: null,
+      wall_ms: wallMs,
+      predicted,
+      acceptable: item.acceptable,
     });
     fullRecords.push({
       item_id: item.item_id,
@@ -277,6 +317,7 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
     threshold_checks: thresholdChecks,
     thresholds_passed: thresholdChecks.every((check) => check.passed),
     calibration,
+    task_outcomes: computeTaskOutcomes(fullTaskRecords),
     model_info: modelInfo,
     n_sample_agreement: nSampleAgreement,
     notes: [
