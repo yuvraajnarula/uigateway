@@ -1,6 +1,8 @@
-import { buildHandoff } from './packages/orchestrator/src/handoff-builder';
-import { writeFileSync, readFileSync } from 'fs';
+import { buildHandoff } from '../packages/orchestrator/src/handoff-builder';
+import { writeFileSync } from 'fs';
 import { join } from 'path';
+
+// Run from the repository root: npx tsx examples/build-handoff.ts
 
 const designMd = `# Design MD: SaaS Dashboard Website
 
@@ -97,8 +99,8 @@ const handoff = buildHandoff({
   }
 });
 
-writeFileSync('./website-demo-handoff.json', JSON.stringify(handoff, null, 2));
-console.log('Written website-demo-handoff.json');
+writeFileSync('examples/website-demo-handoff.json', JSON.stringify(handoff, null, 2));
+console.log('Written examples/website-demo-handoff.json');
 console.log('handoff_id:', handoff.handoff_id);
 console.log('design_md_hash:', handoff.design_md_hash);
 console.log('profile_hash:', handoff.project_context.profile.hash);
