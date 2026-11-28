@@ -26,3 +26,39 @@ jobs:
       - run: npm run eval
       - run: npm run eval:agent
       - run: npm run demo
+
+  packed-install:
+    name: packed install (node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22", "24"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pack the package
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Install the packed tarball in an empty project
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/ui-gateway-*.tgz
+      - name: Every documented entry point works from the tarball
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/smoke"
+          npx ui-gateway detect . > detect.json
+          npx ui-gateway mcp:config --project . > config.json
+          node -e "const c=require('./config.json'); if(!c.mcpServers?.['ui-gateway']) process.exit(1)"
+          npx ui-gateway init --project . --dry-run > init.json
+          node -e "const i=require('./init.json'); if(!i.ok || !i.config) process.exit(1)"
+          npx ui-gateway kb --library shadcn > kb.json
+          node -e "const k=require('./kb.json'); if(!k.self_test?.ok) process.exit(1)"
