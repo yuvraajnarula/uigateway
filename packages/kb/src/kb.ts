@@ -215,7 +215,7 @@ export class KnowledgeBase {
           failures.push({ component_id: entry.component_id, reason: `bad default for variant ${variant.name}` });
         }
       }
-      if (!entry.imports.some((spec) => spec.names.some((n) => n === entry.name || n === entry.name.split(".")[0]))) {
+      if (!entry.imports.some((spec) => spec.names.some((n) => n === entry.name || n === entry.name.split(".")[0] || n === "default"))) {
         failures.push({ component_id: entry.component_id, reason: "no import exports the component name" });
       }
       if (entry.package_name === "" && entry.availability !== "local") {

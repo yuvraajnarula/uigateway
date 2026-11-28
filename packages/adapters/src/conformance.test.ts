@@ -18,7 +18,18 @@ describe("adapter conformance", () => {
       const failed = report.checks.filter((check) => !check.passed);
       expect(failed, `${adapter.capabilities.id}: ${JSON.stringify(failed)}`).toEqual([]);
     }
-    expect(supportedLibraries(adapters)).toEqual(["shadcn", "mui", "chakra", "mantine"]);
+    expect(supportedLibraries(adapters)).toEqual([
+      "shadcn",
+      "mui",
+      "chakra",
+      "mantine",
+      "vue",
+      "svelte",
+      "angular",
+      "solid",
+      "bootstrap",
+      "antd",
+    ]);
   });
 
   it("detects an installed Chakra project and passes conformance there", () => {
@@ -85,14 +96,24 @@ describe("adapter conformance", () => {
 
   it("every KB entry produces a scaffold that type-checks", () => {
     const kb = buildKnowledgeBase({ adapters, profile: greenfield });
-    const files = kb.entries.map((entry) => ({
-      name: entry.component_id.replace(/[^a-z0-9]/g, "_"),
-      code: [
-        ...entry.imports.map((spec) => `import { ${spec.names.join(", ")} } from "${spec.module}";`),
-        `export function Demo() {\n  return <${entry.name} />;\n}`,
-        "",
-      ].join("\n"),
-    }));
+    const files = kb.entries.map((entry) => {
+      const imports = entry.imports
+        .map((spec) => {
+          if (spec.names.includes("default")) {
+            return `import ${entry.name} from "${spec.module}";`;
+          }
+          return `import { ${spec.names.join(", ")} } from "${spec.module}";`;
+        })
+        .join("\n");
+      return {
+        name: entry.component_id.replace(/[^a-z0-9]/g, "_"),
+        code: [
+          imports,
+          `export function Demo() {\n  return <${entry.name} />;\n}`,
+          "",
+        ].join("\n"),
+      };
+    });
     const compilation = compileScaffolds(files);
     expect(compilation.diagnostics).toEqual([]);
     expect(compilation.compiled).toBe(true);

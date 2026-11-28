@@ -31,7 +31,7 @@ export interface AdapterDetection {
 
 export interface TokenMapping {
   library: string;
-  strategy: "css-variables" | "theme-object" | "project-tokens";
+  strategy: "css-variables" | "theme-object" | "project-tokens" | "css-classes" | "design-tokens";
   tokens: Record<string, string>;
 }
 

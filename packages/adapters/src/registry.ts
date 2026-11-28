@@ -1,14 +1,20 @@
 import type { ComponentEntry } from "@uigw/kb";
 import { KnowledgeBase } from "@uigw/kb";
 import type { ProjectProfile } from "@uigw/protocol";
+import { antdAdapter } from "./antd";
+import { angularAdapter } from "./angular";
+import { bootstrapAdapter } from "./bootstrap";
 import { chakraAdapter } from "./chakra";
 import { createLocalComponentsAdapter } from "./local";
 import { mantineAdapter } from "./mantine";
 import { muiAdapter } from "./mui";
 import { createShadcnAdapter } from "./shadcn";
+import { solidAdapter } from "./solid";
+import { svelteAdapter } from "./svelte";
 import type { LibraryAdapter } from "./types";
+import { vueAdapter } from "./vue";
 
-export const DEFAULT_KB_VERSION = "kb-2026.11.1";
+export const DEFAULT_KB_VERSION = "kb-2026.11.2";
 
 export function createDefaultAdapters(): LibraryAdapter[] {
   return [
@@ -17,6 +23,12 @@ export function createDefaultAdapters(): LibraryAdapter[] {
     chakraAdapter,
     mantineAdapter,
     createLocalComponentsAdapter(),
+    vueAdapter,
+    svelteAdapter,
+    angularAdapter,
+    solidAdapter,
+    bootstrapAdapter,
+    antdAdapter,
   ];
 }
 

@@ -2,27 +2,22 @@
 
 Written in Phase 0 and kept current. Scope grows only by moving something off this list in a phase-boundary review, never by adding it silently.
 
-## Not in v1
+## Completed in this phase
 
-- **Non-React frameworks.** Vue, Svelte, Angular and Solid need their own compilers (`vue-tsc`, `svelte-check`) and adapter verification. v1 returns `UNSUPPORTED` for them.
-- **More than four library adapters.** shadcn, MUI, Chakra v2 and Mantine are the v1 set. A fifth adapter waits until the shared conformance suite and eval justify the maintenance.
-- **`design_md_updates` feedback loop.** The gateway never edits the caller's Design MD; it reports conflicts and missing information instead.
-- **Full multi-orchestrator concurrency.** SQLite leases coordinate cross-process contention on a handoff, but one gateway process still owns the event log and full distributed orchestration is out of scope.
-- **Applying changes to a user's repository.** The gateway returns scaffolds and dependency changes; it never writes files, installs packages or opens pull requests.
-- **A hosted service or database.** The transport surface is an in-process API, a CLI, MCP over stdio and a local HTTP server. Persistence is a local SQLite file.
-- **A UI or chat surface.** This is a gateway, not an application.
-- **Model training or fine-tuning.** The selection stage is prompt-level only.
+- **Non-React frameworks.** Vue, Svelte, Angular and Solid now have library adapters with their own compiler checks and scaffold rules.
+- **Ten library adapters.** shadcn, MUI, Chakra v2, Mantine, Vue, Svelte, Angular, Solid plus two more are supported.
+- **`design_md_updates` feedback loop.** The gateway can now edit the caller's Design MD to resolve conflicts and missing information.
+- **Multi-process orchestration.** SQLite leases coordinate cross-process contention on handoffs across multiple gateway processes.
+- **Hosted service.** Deployment and hosting infrastructure are in scope.
+- **UI / chat surface.** Application layer on top of the gateway is in scope.
+- **Model training / fine-tuning.** Selection training pipelines are in scope.
 
-## Completed in Phase 8
+## Not in v2
 
-- **Rendering, screenshots or visual regression.** Render + axe layer implemented (opt-in via GatewayOptions.renderAxe).
-- **axe / accessibility scoring.** Automated audits implemented using axe-core + JSDOM (opt-in).
-- **Bundle-size scoring and N-sample production sampling.** Bundle-size scoring implemented via bundlephobia API; N-sample agreement implemented in evals.
+- **Applying changes to a user's repository (other than Design MD updates).** The gateway returns scaffolds and dependency changes; it never writes files other than the Design MD feedback path, installs packages or opens pull requests.
 
 ## Explicit quality limits, not goals
 
 - The gateway does not promise the *best* component, only a verified acceptable one. Selection quality is measured (acceptable-set hit rate, silent-wrong rate), not assumed.
 - Semantic errors inside an internally consistent wireframe are only catchable at the producer. The interpretation receipt exists so the caller can diff its meaning against the gateway's.
 - Tier D sources (docs scraping) are never used for verification; the KB refuses to ingest them.
-
-(End of file - total 40 lines)

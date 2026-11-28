@@ -76,7 +76,10 @@ export function runConformance(adapter: LibraryAdapter, input: ConformanceInput)
   const importProblems = entries.filter(
     (entry) =>
       entry.imports.some((spec) => !modules.has(spec.module)) ||
-      !entry.imports.some((spec) => spec.names.includes(entry.name.split(".")[0])),
+      !entry.imports.some(
+        (spec) =>
+          spec.names.includes(entry.name.split(".")[0]) || spec.names.includes("default"),
+      ),
   );
   checks.push({
     name: "entries_importable",
@@ -132,8 +135,16 @@ function verifySample(
   design: CompiledDesign,
   entry: ComponentEntry,
 ): boolean {
+  const imports = entry.imports
+    .map((spec) => {
+      if (spec.names.includes("default")) {
+        return `import ${entry.name} from "${spec.module}";`;
+      }
+      return `import { ${spec.names.join(", ")} } from "${spec.module}";`;
+    })
+    .join("\n");
   const code = [
-    ...entry.imports.map((spec) => `import { ${spec.names.join(", ")} } from "${spec.module}";`),
+    imports,
     `export function Generated() {\n  return <${entry.name} />;\n}`,
   ].join("\n");
   const result = adapter.verify({

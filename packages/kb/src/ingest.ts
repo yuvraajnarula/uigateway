@@ -160,13 +160,13 @@ function validateEntryShape(entry: ComponentEntry): string | undefined {
     return "an import spec has no names";
   }
   const rootName = entry.name.split(".")[0];
-  if (!entry.imports.some((spec) => spec.names.includes(rootName))) {
+  if (!entry.imports.some((spec) => spec.names.includes(rootName) || spec.names.includes("default"))) {
     return `no import spec exports "${rootName}"`;
   }
   const importNames = new Set(entry.imports.flatMap((spec) => spec.names));
   for (const part of entry.parts) {
     const partRoot = part.name.split(".")[0];
-    if (!importNames.has(partRoot)) {
+    if (!importNames.has(partRoot) && !importNames.has("default")) {
       return `composition part "${part.name}" is not exported by any import spec`;
     }
   }
