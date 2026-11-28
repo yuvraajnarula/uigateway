@@ -185,6 +185,88 @@ describe("agent tool layer", () => {
     }
   });
 
+  it("imports DTCG tokens into Design MD token entries", async () => {
+    const dtcmPath = join(fixture, "tokens.dtcg.json");
+    writeFileSync(
+      dtcmPath,
+      JSON.stringify({
+        $design: {
+          tokens: {
+            color: {
+              primary: { $value: "#0f172a", $type: "color" },
+              surface: { $value: "#ffffff", $type: "color" },
+            },
+            radius: {
+              md: { $value: "8px", $type: "dimension" },
+            },
+            font: {
+              sans: { $value: "Inter", $type: "font" },
+            },
+            spacing: {
+              md: { $value: "16px", $type: "spacing" },
+            },
+          },
+        },
+      }),
+    );
+    try {
+      const result = (await callTool(
+        "import_design_tokens",
+        { path: dtcmPath },
+        options(),
+      )) as {
+        ok: boolean;
+        design_md: string;
+        tokens: Array<{ name: string; value: string; kind: string }>;
+        errors: Array<{ line: number; message: string }>;
+      };
+      expect(result.ok).toBe(true);
+      expect(result.design_md).toContain("## Tokens");
+      expect(result.design_md).toContain("- color.primary: #0f172a");
+      expect(result.design_md).toContain("- radius.md: 8px");
+      expect(result.design_md).toContain("- font.sans: Inter");
+      expect(result.tokens.length).toBeGreaterThan(0);
+      expect(result.errors).toEqual([]);
+    } finally {
+      try {
+        rmSync(dtcmPath, { force: true });
+      } catch {
+        // ignore
+      }
+    }
+  });
+
+  it("reports an error when the DTCG file does not exist", async () => {
+    const result = (await callTool(
+      "import_design_tokens",
+      { path: join(fixture, "nonexistent.dtcg.json") },
+      options(),
+    )) as { ok: boolean; error: { code: string; message: string } };
+    expect(result.ok).toBe(false);
+    expect(result.error.code).toBe("INVALID_HANDOFF");
+    expect(result.error.message).toContain("nonexistent.dtcg.json");
+  });
+
+  it("reports invalid DTCG JSON", async () => {
+    const badPath = join(fixture, "bad.dtcg.json");
+    writeFileSync(badPath, "{ not valid json");
+    try {
+      const result = (await callTool(
+        "import_design_tokens",
+        { path: badPath },
+        options(),
+      )) as { ok: boolean; errors: Array<{ line: number; message: string }> };
+      expect(result.ok).toBe(false);
+      expect(result.errors.length).toBeGreaterThan(0);
+    } finally {
+      try {
+        rmSync(badPath, { force: true });
+      } catch {
+        // ignore
+      }
+    }
+  });
+
   it("builds a handoff and returns a passing validation report", async () => {
     const tools = options();
     const result = (await callTool(

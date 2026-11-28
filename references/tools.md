@@ -77,6 +77,41 @@ detect_project
   -> submit_handoff
 ```
 
+### `import_design_tokens`
+
+Input: `{ path: string, project_dir?: string }`.
+
+Reads a DTCG (Design Tokens Community Group) JSON file and converts its tokens
+into Design MD token entries under a `## Tokens` section. Returns the token
+list, the Design MD fragment, and any validation errors. Use this before
+`import_design_md` / `build_handoff` when design tokens are defined in DTCG
+format and need to be merged into the Design MD.
+
+Example DTCG input:
+
+```json
+{
+  "$design": {
+    "tokens": {
+      "color": {
+        "primary": { "$value": "#0f172a", "$type": "color" }
+      },
+      "radius": {
+        "md": { "$value": "8px", "$type": "dimension" }
+      }
+    }
+  }
+}
+```
+
+Produces:
+
+```markdown
+## Tokens
+- color.primary: #0f172a
+- radius.md: 8px
+```
+
 
 ### `validate_design_md`
 

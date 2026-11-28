@@ -58,6 +58,9 @@ Read `references/tools.md` for the tool contract and
    - If the Design MD already exists as a file in the project, call
      `import_design_md` with its path to read and validate it; the returned
      `design_md` and `hash` are pinned for `build_handoff`.
+    - If design tokens are defined in DTCG format, call `import_design_tokens`
+      with the file path to convert them into Design MD token entries under a
+      `## Tokens` section, then merge them into the Design MD before validation.
    - Otherwise author the Design MD text and call `validate_design_md`
      until `ok: true`.
    - Fix every `design_errors` entry and every contradiction. Do not weaken a

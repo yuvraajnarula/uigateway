@@ -9,8 +9,12 @@ import {
 import type { KnowledgeBase } from "@uigw/kb";
 import { buildHandoff, type HandoffInput } from "@uigw/orchestrator";
 import { detectProject, profileNeedsInput } from "@uigw/profile";
-import { PagePlanSchema, hashDesignMd } from "@uigw/protocol";
+import {
+  importDesignTokens,
+  type ImportDesignTokensResult,
+} from "@uigw/design-md";
 import { verifyPage } from "@uigw/verifier";
+import { PagePlanSchema, hashDesignMd } from "@uigw/protocol";
 
 export interface ToolOptions {
   gateway: Gateway;
@@ -301,6 +305,28 @@ export const TOOLS: ToolDefinition[] = [
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "import_design_tokens",
+    description:
+      "Read a DTCG (Design Tokens Community Group) JSON file and convert its tokens into Design MD token entries. Returns the token list and a Design MD fragment under a ## Tokens section that can be merged into a handoff's design_md.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: {
+          type: "string",
+          description:
+            "Path to the DTCG JSON file, relative to the gateway's --project or absolute.",
+        },
+        project_dir: {
+          type: "string",
+          description:
+            "Optional project directory for profile-aware validation. Defaults to the gateway's --project.",
+        },
+      },
+      required: ["path"],
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "validate_design_md",
     description:
       "Validate a Design MD against the strict grammar and the project profile. Returns the hash, errors, normalizations, policy and satisfiability. Call until ok is true before building a handoff.",
@@ -534,6 +560,42 @@ export async function callTool(
           unsupported: report.unsupported,
           checks: report.checks,
           ...(report.project_error ? { project_error: report.project_error } : {}),
+        };
+      } catch (error) {
+        return toolError("INVALID_HANDOFF", (error as Error).message);
+      }
+    }
+
+    case "import_design_tokens": {
+      const filePath = asString(args.path);
+      if (filePath === undefined) return toolError("INVALID_HANDOFF", "path is required");
+      const projectDir = resolveProjectDir(asString(args.project_dir), options.projectDir);
+      let absolutePath: string;
+      if (isAbsolute(filePath)) {
+        absolutePath = filePath;
+      } else if (projectDir) {
+        absolutePath = resolve(projectDir, filePath);
+      } else {
+        absolutePath = resolve(process.cwd(), filePath);
+      }
+      let dtcm: string;
+      try {
+        dtcm = readFileSync(absolutePath, "utf8");
+      } catch (error) {
+        return toolError(
+          "INVALID_HANDOFF",
+          `could not read DTCG file "${filePath}": ${(error as Error).message}`,
+        );
+      }
+      try {
+        const result = importDesignTokens(dtcm);
+        return {
+          ok: result.ok,
+          design_md: result.design_md,
+          tokens: result.tokens,
+          errors: result.errors,
+          warnings: result.warnings,
+          ...(result.errors.length > 0 ? { project_error: result.errors.map((e) => e.message).join("; ") } : {}),
         };
       } catch (error) {
         return toolError("INVALID_HANDOFF", (error as Error).message);
