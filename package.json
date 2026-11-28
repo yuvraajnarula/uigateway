@@ -33,17 +33,70 @@
     "access": "public"
   },
   "files": [
-    "packages/",
+    "dist/",
     "evals/",
     "scripts/",
     "references/",
+    "LICENSE",
     "SKILL.md",
     "README.md",
     "NON-GOALS.md",
-    "AGENTS.md"
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md"
   ],
+  "main": "dist/packages/transports/src/index.js",
+  "types": "dist/packages/transports/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/packages/transports/src/index.d.ts",
+      "import": "./dist/packages/transports/src/index.js"
+    },
+    "./cli": {
+      "types": "./dist/packages/transports/src/cli.d.ts",
+      "import": "./dist/packages/transports/src/cli.js"
+    },
+    "./protocol": {
+      "types": "./dist/packages/protocol/src/index.d.ts",
+      "import": "./dist/packages/protocol/src/index.js"
+    },
+    "./design-md": {
+      "types": "./dist/packages/design-md/src/index.d.ts",
+      "import": "./dist/packages/design-md/src/index.js"
+    },
+    "./profile": {
+      "types": "./dist/packages/profile/src/index.d.ts",
+      "import": "./dist/packages/profile/src/index.js"
+    },
+    "./kb": {
+      "types": "./dist/packages/kb/src/index.d.ts",
+      "import": "./dist/packages/kb/src/index.js"
+    },
+    "./adapters": {
+      "types": "./dist/packages/adapters/src/index.d.ts",
+      "import": "./dist/packages/adapters/src/index.js"
+    },
+    "./matcher": {
+      "types": "./dist/packages/matcher/src/index.d.ts",
+      "import": "./dist/packages/matcher/src/index.js"
+    },
+    "./verifier": {
+      "types": "./dist/packages/verifier/src/index.d.ts",
+      "import": "./dist/packages/verifier/src/index.js"
+    },
+    "./gateway": {
+      "types": "./dist/packages/gateway/src/index.d.ts",
+      "import": "./dist/packages/gateway/src/index.js"
+    },
+    "./orchestrator": {
+      "types": "./dist/packages/orchestrator/src/index.d.ts",
+      "import": "./dist/packages/orchestrator/src/index.js"
+    }
+  },
   "bin": {
-    "ui-gateway": "packages/transports/src/cli.ts"
+    "ui-gateway": "dist/packages/transports/src/cli.js"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -62,7 +115,8 @@
     "eval:page": "tsx evals/src/page-a11y-eval.ts",
     "eval:page:real": "tsx evals/src/page-real-eval.ts",
     "eval:phase9": "tsx evals/src/run-phase9.ts",
-    "calibration": "tsx scripts/calibration.ts"
+    "calibration": "tsx scripts/calibration.ts",
+    "build": "tsc -p tsconfig.build.json && npx tsx scripts/fix-imports.ts"
   },
   "dependencies": {
     "undici": "^6.21.0",

@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": false,
+    "outDir": "dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@uigw/protocol": ["packages/protocol/src/index.ts"],
+      "@uigw/design-md": ["packages/design-md/src/index.ts"],
+      "@uigw/profile": ["packages/profile/src/index.ts"],
+      "@uigw/kb": ["packages/kb/src/index.ts"],
+      "@uigw/adapters": ["packages/adapters/src/index.ts"],
+      "@uigw/matcher": ["packages/matcher/src/index.ts"],
+      "@uigw/verifier": ["packages/verifier/src/index.ts"],
+      "@uigw/gateway": ["packages/gateway/src/index.ts"],
+      "@uigw/orchestrator": ["packages/orchestrator/src/index.ts"],
+      "@uigw/transports": ["packages/transports/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/**/*.ts",
+    "scripts/**/*.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".tmp",
+    "evals/fixtures/**",
+    "packages/**/*.test.ts"
+  ]
+}

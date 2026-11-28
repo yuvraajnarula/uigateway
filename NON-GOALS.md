@@ -5,7 +5,7 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 ## Completed in this phase
 
 - **Non-React frameworks.** Vue, Svelte, Angular and Solid now have library adapters with their own compiler checks and scaffold rules.
-- **Ten library adapters.** shadcn, MUI, Chakra v2, Mantine, Vue, Svelte, Angular, Solid plus two more are supported.
+- **Ten library adapters.** shadcn, MUI, Chakra v2, Mantine, Vue, Svelte, Angular, Solid, Bootstrap and Ant Design are supported.
 - **`design_md_updates` feedback loop.** The gateway can now edit the caller's Design MD to resolve conflicts and missing information.
 - **Multi-process orchestration.** SQLite leases coordinate cross-process contention on handoffs across multiple gateway processes.
 - **Hosted service.** Deployment and hosting infrastructure are in scope.
