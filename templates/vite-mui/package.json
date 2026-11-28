@@ -1,0 +1,22 @@
+{
+  "name": "ui-gateway-vite-mui-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "check:ui": "ui-gateway check src --project . --json"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^6.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "ui-gateway": "latest",
+    "vite": "^6.0.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ui-gateway-next-shadcn-template",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "check:ui": "ui-gateway check app components --project . --json"
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "ui-gateway": "latest"
+  }
+}

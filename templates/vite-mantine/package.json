@@ -1,0 +1,21 @@
+{
+  "name": "ui-gateway-vite-mantine-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "check:ui": "ui-gateway check src --project . --json"
+  },
+  "dependencies": {
+    "@mantine/core": "^7.17.8",
+    "@mantine/hooks": "^7.17.8",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "ui-gateway": "latest",
+    "vite": "^6.0.0"
+  }
+}
