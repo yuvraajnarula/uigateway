@@ -32,7 +32,7 @@ Thresholds were written down in `evals/fixtures/thresholds.json` before the firs
 
 | Arm | Hit rate (95% CI) | Hallucination | Constraint violations | Silent wrong | Abstained |
 | --- | --- | --- | --- | --- | --- |
-| full skill | 0.971 (0.934–0.988) | 0.00 | 0.00 | 0.00 | 0.070 |
+| full skill | 0.983 (0.950–0.994) | 0.00 | 0.00 | 0.012 | 0.064 |
 | no retrieval | 0.192 (0.140–0.257) | 0.00 | 0.00 | 0.808 | 0.035 |
 | plain generation | 0.000 (0.000–0.022) | 1.00 | 0.00 | 1.00 | 0.00 |
 
@@ -65,11 +65,11 @@ Coverage from the same run:
 
 Interpretation, stated plainly:
 
-- 167 of 172 items hit the acceptable set. 10 of the 12 abstentions are the deliberate decoys (hero, chart, stepper, breadcrumb, toast, carousel); no component was invented for any of them. The other two are a Chakra card and a Mantine tabs intent where the selector declines instead of guessing.
-- Three answered items miss their label (a Chakra label matched `badge` over `form-label`, a Mantine text input matched `textarea`, and a Mantine chip matched `switch`). They are kept as recorded selector weaknesses, not relabelled to make the run green.
+- 169 of 172 items hit the acceptable set. 10 of the 11 abstentions are the deliberate decoys (hero, chart, stepper, breadcrumb, toast, carousel); no component was invented for any of them. The other one is a real item where the selector declines instead of guessing.
+- Two answered items miss their label (a Chakra label matched `badge` over `form-label`, and a Mantine chip matched `switch`). Both are high-confidence errors (0.949 and 0.948), so silent-wrong is 0.012. They are kept as recorded selector weaknesses, not relabelled to make the run green. The BM25 swap fixed the earlier Mantine text-input miss. The tabs miss it surfaced was a scaffold bug (`<Tab label>` instead of Mantine's `value` API), not a ranking error, and is now fixed.
 - The set includes existing-project cases: 15 labels against the shadcn project with a local wrapper, 20 against the MUI project with a local `StatusCard`, 16 against the Chakra project and 16 against the Mantine project.
 - The no-retrieval and plain arms are **deterministic stand-ins**, not measured Claude behaviour. Plain generation is modelled as writing `shadcn/<intent_type>` without the KB; no-retrieval as taking the first declared candidate. They demonstrate that the harness separates the arms and that the verifier catches what they produce.
-- The Phase 6 **count gate is met** (124 dev, 48 test), and every shipping adapter (shadcn, MUI, Chakra v2, Mantine) now has labeled positives. It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels, and there is no 15% relabel for self-agreement. Many descriptions name the component or use its exact term, so 0.929 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
+- The Phase 6 **count gate is met** (124 dev, 48 test), and the four GA adapters (shadcn, MUI, Chakra v2/v3, Mantine) have labeled positives. Nuxt UI, Radix and the other six adapters are experimental and do not yet have labeled data. It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels. A 15% relabel pass is now available (`blind-labeling-cli.ts --relabel 0.15`, written to `self-agreement.json`), but the committed 21-item consensus is still a two-annotator pilot, not independent human labeling. Many descriptions name the component or use its exact term, so 0.983 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
 
 ## Real model evaluation (Claude, Ollama, simulated)
 
@@ -102,7 +102,7 @@ npm run eval -- --simulatedBehavior confident --modelArms all --nSamples 3 --bli
 
 One sample per item (`UIGW_EVAL_LIMIT=N` restricts to the first N items for a smoke run; `UIGW_EVAL_STRIDE=N` evaluates every Nth item, which keeps a sample across all fixtures when a provider rate limit makes a full run impractical). The report records the sampling in its notes. The report is written to `evals/out/baseline-report.json` and records `model_info` so the run is reproducible. The no-retrieval and plain arms do not run the verifier; only the full arm does.
 
-**Status in this workspace:** Real Claude baseline not recorded (no `ANTHROPIC_API_KEY`). One real-model run is recorded below.
+**Status in this workspace:** Real Claude baseline not recorded (no `ANTHROPIC_API_KEY`). One real-model run is recorded below. The plain-agent code arm is implemented in `evals/src/plain-agent.ts` and requires a key; see `BENCHMARK.md` for the pre-registered decision rule.
 
 ### Recorded Groq run (`qwen/qwen3.8-27b`)
 
@@ -136,15 +136,15 @@ Full-skill arm only, generated from the **offline rules selector**. The model-ba
 
 | Bin | Answered | Mean confidence | Observed accuracy | Gap |
 | --- | --- | --- | --- | --- |
-| 0.5–0.6 | 47 | 0.536 | 0.936 | 0.400 |
-| 0.6–0.7 | 106 | 0.630 | 1.000 | 0.370 |
-| 0.7–0.8 | 7 | 0.722 | 1.000 | 0.276 |
+| 0.9–1.0 | 161 | 0.951 | 0.988 | 0.036 |
 
-- Answered: 160 of 172; abstained: 12; coverage: 0.930.
-- Mean confidence: 0.607; observed accuracy: 0.981 (157 of 160 answered items).
-- **ECE: 0.375; Brier: 0.159.**
-- The curve shows systematic **underconfidence**: answered items are almost always correct, the confidence signal tops out around 0.8 and averages 0.607. There are no answered items in the 0.8–1.0 bins.
-- The three answered errors are the recorded selector misses (Chakra label, Mantine text input, Mantine chip) at 0.52–0.58 confidence, so the high-confidence region still has too few errors to validate the silent-wrong threshold. That requires blind labels and a set with real mistakes.
+- Answered: 161 of 172; abstained: 11; coverage: 0.936.
+- Mean confidence: 0.951; observed accuracy: 0.988 (159 of 161 answered items).
+- **ECE: 0.036; Brier: 0.014.** The ECE target (< 0.05) is met **in-sample**.
+- The missing-agreement default was removed: when no sample ran, the remaining weights are renormalized instead of injecting a constant 0.5.
+- `npm run calibration` fits logistic weights on the labeled set and ships them as `DEFAULT_CONFIDENCE_WEIGHTS`; `fitted_weights` and the isotonic curve are in `evals/out/calibration.json`. The fit is on the same 161 answered items it is scored on. It is **not** evidence of out-of-sample calibration; re-fit on a held-out or blind split before claiming generalization. The raw signal range is 0.358–0.959 and both errors land at 0.948–0.949, so the high-confidence region still has almost no errors to validate the silent-wrong threshold.
+- The isotonic ECE of 0 on its training samples is deliberately not reported as a result.
+- The two answered errors are the recorded selector misses (Chakra label, Mantine chip) at 0.948–0.949 confidence, so the high-confidence region still has too few errors to validate the silent-wrong threshold. That requires blind labels and a set with real mistakes.
 - The no-retrieval and plain arms hardcode confidence at 0.9, so their records are intentionally excluded from the calibration curve.
 
 ## Updating the golden set
