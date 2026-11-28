@@ -1,7 +1,7 @@
 [![npm version](https://img.shields.io/npm/v/ui-gateway.svg?style=flat-square)](https://www.npmjs.com/package/ui-gateway)
 [![npm downloads](https://img.shields.io/npm/dm/ui-gateway.svg?style=flat-square)](https://www.npmjs.com/package/ui-gateway)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Node 22.5+](https://img.shields.io/badge/node-%3E%3D22.5-green.svg?style=flat-square)](https://nodejs.org/)
+[![Node 20+](https://img.shields.io/badge/node-%3E%3D20-green.svg?style=flat-square)](https://nodejs.org/)
 
 # UI Gateway
 
@@ -9,7 +9,7 @@ A library-agnostic, project-aware gateway that turns a design handoff into
 **verified** UI component mappings. It fails closed: when it cannot answer
 safely it returns a typed refusal that names what is missing.
 
-- **Ten adapters, one conformance suite.** shadcn/ui, MUI, Chakra UI v2, Mantine, Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design. Every adapter implements the same interface and passes the same suite.
+- **Twelve adapters, one conformance suite.** shadcn/ui, MUI, Chakra UI v2 and v3, Mantine, Nuxt UI, unified Radix, Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design. Every adapter implements the same interface and passes the same suite.
 - **Project-aware.** Detects framework, styling systems, installed UI libraries,
   local components and project skill files. Mode is `greenfield` or `existing`,
   detected and overridable.
@@ -27,19 +27,31 @@ safely it returns a typed refusal that names what is missing.
 npm install ui-gateway
 ```
 
-Then configure the MCP server for your target project:
+Then set up your target project with one command:
+
+```bash
+npx ui-gateway init --project /absolute/path/to/your/app
+```
+
+`init` detects Claude Code, Cursor, VS Code, OpenCode or a generic MCP client,
+writes/merges the client config, copies the skill into `.ui-gateway/skill`, and
+prints project detection plus any `needs_input` questions. To print a config
+without writing anything:
 
 ```bash
 npx ui-gateway mcp:config --project /absolute/path/to/your/app
+npx ui-gateway mcp:config --project /absolute/path/to/your/app --client cursor
 ```
 
-This prints a ready-to-paste MCP client config. The gateway never writes to your
-project — it returns scaffolds, mappings, and typed refusals for you to apply.
+Clients without MCP can use the CLI equivalent:
 
-This repo implements Phases 0-8 of
-[`UI Gateway Final Project Roadmap.md`](./UI%20Gateway%20Final%20Project%20Roadmap.md).
-Phase 8 features (render/axe checks, bundle-size scoring) are opt-in. See
-[NON-GOALS.md](./NON-GOALS.md) for deliberate limits.
+```bash
+npx ui-gateway init --project /absolute/path/to/your/app --print-skill
+```
+
+The gateway never writes to your project — it returns scaffolds, mappings and
+typed refusals for you to apply. See [NON-GOALS.md](./NON-GOALS.md) for
+deliberate limits.
 
 ## Quick start
 
@@ -52,14 +64,18 @@ npm run eval            # pre-registered eval harness (offline stand-in arms)
 npm run eval:agent      # build -> validate -> submit contract over the golden set
 npm run eval:claude     # real Claude three-arm run (requires ANTHROPIC_API_KEY)
 npm run eval:groq       # OpenAI-compatible/Groq run (requires GROQ_API_KEY)
+npm run eval:local      # real local Ollama benchmark + plain-agent arm
+npm run eval:repos      # pinned external repos; add -- --pins-only to resolve commits
+npm run site            # regenerate site/index.html from eval artifacts
 npm run eval:site       # Playwright site eval over the dashboard fixture
 npm run eval:page       # generated page shell: axe, keyboard, states, disclosure
 npm run eval:page:real  # actual MUI/Chakra/Mantine scaffolds and themes
-npm run calibration     # reliability curve -> docs/calibration.svg
+npm run calibration     # reliability curve -> docs/calibration.svg\nnpm run site            # generated open-caveats status page -> site/index.html
 ```
 
-Node 22.5+ is required (the event log uses `node:sqlite`; Node prints an
-experimental warning).
+Node 20+ is required. The default in-memory event log has no native
+dependencies. `--sqlite <file>` needs Node 22.5+ because it uses `node:sqlite`,
+and fails with an explicit message on older Node.
 
 ## Agent skill
 
@@ -79,26 +95,28 @@ references and examples:
 | `examples/handoff-input.json` | Builder input for regenerating the example handoff. |
 | `examples/handoff.json` | Complete, hash-pinned example handoff. |
 
-The skill expects the MCP server. Print a ready-to-paste config from the gateway
-repository:
+The skill expects the MCP server. Print a ready-to-paste config:
 
 ```bash
-npm run mcp:config -- --project /absolute/path/to/your/app
-npm run mcp:config -- --project /absolute/path/to/your/app --client opencode
+npx ui-gateway mcp:config --project /absolute/path/to/your/app
+npx ui-gateway mcp:config --project /absolute/path/to/your/app --client opencode
 ```
 
-The first form prints a generic `mcpServers` config; the second prints an
-OpenCode `mcp` config. `--project` is the application the agent edits, not this
-repository.
+The first form prints a generic `mcpServers` config; `--client` also accepts
+`claude`, `cursor` and `vscode`. `--project` is the application the agent edits,
+not this repository. `npx ui-gateway init` writes the config for you.
 
 ## MCP
 
-The MCP server exposes nine tools over stdio:
+The MCP server exposes 14 tools over stdio:
 
 - `detect_project` — profile, provenance, confidence, `needs_input`.
 - `describe_kb` — supported libraries, entries, `kb_version`.
 - `hash_design_md` — normalized Design MD hash.
+- `import_design_md` — read and validate a Design MD file from disk.
+- `import_design_tokens` — convert DTCG JSON into Design MD tokens.
 - `validate_design_md` — grammar, normalizations, policy, satisfiability.
+- `derive_design_md` — infer a valid Design MD from the project's tokens.
 - `build_handoff` — generates the wireframe, pins the profile/hash and returns a
   validation report.
 - `validate_handoff` — the gateway's pre-flight checks plus a strict semantic
@@ -106,11 +124,32 @@ The MCP server exposes nine tools over stdio:
   satisfiability.
 - `submit_handoff` — returns the result, `state` and `ownership_returned`,
   plus `page_plan`, `page`, `token_projection` and `warnings` when present.
+- `map_ui` — two-call happy path: detect/derive, build, validate and submit.
 - `verify_page` — read-only page check for anchors, ids, unused imports, basic
   a11y, the main landmark, duplicate display utilities and responsive
   breakpoint conflicts; can optionally compile the page and its related
   scaffolds in a throwaway TypeScript project.
 - `get_handoff` — state, ownership, lease and result from the event log.
+- `refusal_ledger` — repeated refusal reasons and suggested fixes.
+
+<!-- TOOLS:START -->
+| Tool | Purpose |
+| --- | --- |
+| `detect_project` | Detect the UI profile of a project: framework, styling, libraries, local components and project skill files. |
+| `describe_kb` | List supported libraries, licenses, availability and component entries. |
+| `hash_design_md` | Compute the Design MD sha256 after the gateway's deterministic normalization. |
+| `import_design_md` | Read a Design MD file from the project filesystem, validate it against the strict grammar, and return its normalized content, hash and validation report. |
+| `import_design_tokens` | Read a DTCG (Design Tokens Community Group) JSON file and convert its tokens into Design MD token entries. |
+| `validate_design_md` | Validate a Design MD against the strict grammar and the project profile. |
+| `build_handoff` | Build a complete, hash-pinned handoff from a Design MD and intents. |
+| `validate_handoff` | Run the gateway's pre-flight checks plus a strict semantic gate: schema, supported schema version, design hash, Design MD compilation, semantics, satisfiability, profile hash, KB freshness and adapter support. |
+| `submit_handoff` | Submit a validated handoff and receive verified component mappings. |
+| `verify_page` | Read-only page check: syntax, broken or dead anchors, missing page_plan region ids, duplicate ids, unused imports, missing img alt, unlabeled links/buttons and the main landmark. |
+| `derive_design_md` | Infer a strict Design MD from the project's CSS variables, Tailwind config, DTCG token files and an existing DESIGN.md. |
+| `map_ui` | Two-call happy path. |
+| `refusal_ledger` | Summarize repeated refusals from the event log (missing information, ambiguity, unsatisfiable constraints) and suggest fixes. |
+| `get_handoff` | Read a handoff's state, ownership and result from the event log. |
+<!-- TOOLS:END -->
 
 It also serves the references and examples as MCP resources
 (`ui-gateway://reference/handoff`, `ui-gateway://example/handoff`, and so on).
@@ -131,6 +170,7 @@ gateway expects.
 ## CLI
 
 ```bash
+npm run cli -- init evals/fixtures/projects/existing-mui --dry-run
 npm run cli -- detect evals/fixtures/projects/existing-mui
 npm run cli -- kb --library shadcn
 npm run cli -- validate examples/handoff.json
@@ -249,7 +289,7 @@ Error codes (retryable in brackets): `INVALID_HANDOFF`, `INTEGRITY_MISMATCH`
 | `@uigw/design-md` | strict Design MD parser, normalizer, constraint compiler, satisfiability |
 | `@uigw/profile` | project detector with provenance/confidence, local component derivation, skill capture, conflicts |
 | `@uigw/kb` | three-layer knowledge base, provenance tiers, ingest quarantine, staleness, drift |
-| `@uigw/adapters` | adapter interface, shadcn, MUI, Chakra v2, Mantine, Vue, Svelte, Angular, SolidJS, Bootstrap, Ant Design, local-components adapter, conformance suite |
+| `@uigw/adapters` | adapter interface, shadcn, MUI, Chakra v2/v3, Mantine, Nuxt UI, Radix, Vue, Svelte, Angular, SolidJS, Bootstrap, Ant Design, local-components adapter, conformance suite |
 | `@uigw/matcher` | filter, rank, closed-ID selection, code-written scaffolds |
 | `@uigw/verifier` | TSX AST checks, design lint, coverage, optional tsc sandbox |
 | `@uigw/gateway` | wiring, leases, retries, acceptance, validation report, result assembly |
@@ -318,6 +358,12 @@ if (response.ok) {
   or submitted, or if the positive mapped rate drops below 70%.
 - `npm run eval:claude` runs the real Claude arms (`ANTHROPIC_API_KEY`).
 - `npm run eval:groq` runs the OpenAI-compatible/Groq arms (`GROQ_API_KEY`).
+- `npm run eval:local` runs the gateway and plain-agent arms against Ollama
+  (`UIGW_LOCAL_MODEL`; results are local-model results, not frontier numbers).
+- `npm run eval:repos -- --pins-only` resolves every external fixture commit
+  with `git ls-remote`; `npm run eval:repos` shallow-clones and detects them.
+- `npm run site` writes `site/index.html`, a generated status page for the open
+  caveats, benchmark numbers, adapters and external pins.
 - `npm run eval:site` serves the dashboard fixture and drives it in installed
   Chrome with `playwright-core`; it checks anchors, search/empty state, row
   detail, mobile navigation and console errors. It is not part of `npm test`.
@@ -358,15 +404,14 @@ if (response.ok) {
   offline evals also include simulated behaviors; see `docs/metrics.md`.
 - The `tsc` sandbox stubs library types. It catches syntax and local type
   errors; prop correctness comes from the KB AST check.
-- Local component derivation handles exported function and arrow components with
-  object destructuring or type aliases. Class components and re-exported library
-  components are not derived.
-- v1 supports React-family frameworks (shadcn, MUI, Chakra v2, Mantine), Vue,
-  Svelte, Angular, SolidJS, Bootstrap and Ant Design. Chakra v3 dotted namespaces
-  are parked.
-- The Chakra adapter targets Chakra UI v2's flat named exports. Chakra v3 moved
-  most families to dotted namespaces (`Table.Root`, `Dialog.Root`), which the
-  current KB/scaffold contract does not model; v3 support is parked.
+- Local component derivation handles exported function and arrow components,
+  class components, and re-exported library components.
+- v1 supports React-family frameworks (shadcn, MUI, Chakra v2/v3, Mantine,
+  unified Radix), Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design.
+- The Chakra adapter is version-aware: v2 projects receive flat exports, v3
+  projects receive dotted namespaces (`Table.Root`, `Dialog.Root`). Nuxt UI and
+  Radix output is a component sketch; Nuxt UI does not yet emit a compiled Vue
+  SFC, and both adapters remain experimental until labeled eval data exists.
 - The golden set meets the Phase 6 count gate (124 dev + 48 test) across five
   fixtures — greenfield, existing-shadcn, existing-MUI, existing-Chakra and
   existing-Mantine — so every shipping adapter has labeled positives. Its labels are

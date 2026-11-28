@@ -9,7 +9,9 @@ UI Gateway turns a design handoff into verified UI component mappings. The
 gateway returns code and typed refusals; it never writes files, installs
 packages or opens pull requests. The agent using the skill is the only writer.
 
-Node 22.5+ is required because the event log uses `node:sqlite`.
+Node 20+ is required. The default in-memory event log has no native
+dependency; `--sqlite` needs Node 22.5+ because it uses `node:sqlite` and fails
+with an explicit error on older Node.
 
 ## Commands
 
@@ -18,6 +20,10 @@ npm install
 npm run typecheck
 npm test
 npm run check          # typecheck + test
+npm run eval:plain-agent # plain-agent code arm (local/DeepSeek/Anthropic/OpenAI/Groq)
+npm run eval:local     # gateway + plain-agent arms against local Ollama
+npm run eval:repos     # detection/derivation on pinned external repos
+npm run eval:repos -- --pins-only  # resolve commits without cloning
 npm run demo           # end-to-end greenfield shadcn + existing MUI
 npm run eval           # golden set + stand-in arms
 npm run eval:agent     # agent tool contract (build -> validate -> submit)
@@ -27,8 +33,14 @@ npm run eval:site      # Playwright site eval (installed Chrome)
 npm run eval:page      # generated page shell accessibility eval (installed Chrome)
 npm run eval:page:real # real MUI/Chakra/Mantine scaffold + theme browser eval
 npm run calibration    # writes docs/calibration.svg
+npm run site           # writes site/index.html from eval artifacts
 npm run cli -- <args>
 npm run mcp:config -- --project <target>
+npm run docs:tools        # regenerate README tool table from TOOLS
+npm run docs:refusals     # regenerate docs/refusal-catalog.md
+npm run kb:generate       # refresh .d.ts-derived KB snapshots
+npm run sbom              # write .tmp/sbom.cdx.json
+npm run plugin:bundle     # write a self-contained skill/MCP bundle
 ```
 
 Use `npm run check` before calling a change done. Tests are offline by default;
@@ -42,7 +54,7 @@ do not add network-dependent tests to `npm test`.
 | `packages/design-md` | Strict Design MD parser/normalizer, constraint compiler, satisfiability. |
 | `packages/profile` | Project detection, local component derivation, skill capture, conflicts. |
 | `packages/kb` | Knowledge base, provenance tiers, ingest quarantine, freshness/drift. |
-| `packages/adapters` | Adapter interface, shadcn/MUI/Chakra v2/Mantine/local adapters, conformance suite. |
+| `packages/adapters` | Adapter interface, shadcn/MUI/Chakra v2+v3/Mantine/Nuxt UI/Radix/Vue/Svelte/Angular/Solid/Bootstrap/Ant Design/local adapters, conformance suite. |
 | `packages/matcher` | Filtering, ranking, closed-ID selection, scaffold generation. |
 | `packages/verifier` | TSX AST checks, design lint, coverage, optional `tsc` sandbox. |
 | `packages/gateway` | Wiring, leases, retries, acceptance, result assembly, `validate.ts`. |
@@ -181,5 +193,9 @@ Quarantined entries fail conformance.
 - The repo is published to npm as `ui-gateway`. Distribution includes the npm
   package plus `SKILL.md`, `references/`, `examples/`, and a generated MCP config.
   Install with `npm install ui-gateway`, then run `npx ui-gateway mcp:config --project <app>`.
-- Chakra v3 dotted namespaces (`Table.Root`) are intentionally parked; the
-  adapter targets v2 flat exports.
+- Chakra is one adapter with two surfaces: v2 flat exports and v3 dotted
+  namespaces (`Table.Root`). Keep the version filter in `chakra/index.ts`; do not
+  expose v3 entries to a v2 project.
+- Nuxt UI and unified Radix (`radix-ui`) are experimental. Nuxt UI uses the
+  `#components` alias because the package root does not export component values;
+  its generated output is a sketch, not a compiled Vue SFC.
