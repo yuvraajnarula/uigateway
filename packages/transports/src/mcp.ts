@@ -60,7 +60,7 @@ export function startMcpServer(options: McpServerOptions): void {
         reply(id, {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {}, resources: {} },
-          serverInfo: { name: "ui-gateway", version: "0.1.0" },
+          serverInfo: { name: "ui-gateway", version: "0.1.1" },
           instructions:
             "UI Gateway. Read ui-gateway://reference/handoff before building a handoff. Preferred order: detect_project -> describe_kb -> validate_design_md -> build_handoff -> validate_handoff -> submit_handoff -> get_handoff. The gateway returns code; it never writes files.",
         });

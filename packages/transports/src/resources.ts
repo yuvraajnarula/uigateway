@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { packageRoot } from "./paths";
 
 export interface ResourceDefinition {
   uri: string;
@@ -66,7 +66,7 @@ export const RESOURCES: ResourceDefinition[] = [
   },
 ];
 
-const SKILL_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const SKILL_ROOT = packageRoot();
 
 const FILE_BY_URI: Record<string, string> = {
   "ui-gateway://reference/design-md": "references/design-md.md",
