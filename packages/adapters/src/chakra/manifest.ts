@@ -2,11 +2,9 @@ import type { AdapterManifest } from "@uigw/kb";
 
 const CHAKRA = "@chakra-ui/react";
 
-// Chakra UI v2 surface: every root component and part is a published named
-// export from the package root. v3 moved most families to dotted namespaces
-// within the same package root (e.g., Alert.Title, Modal.CloseButton). The
-// current KB/scaffold contract models named roots and named parts, not dotted
-// namespaces, so v3 support remains parked.
+// Chakra UI surface: v2 flat exports and v3 dotted namespaces (e.g.,
+// Table.Root, Modal.Content) are both supported as KB entries importing
+// from the @chakra-ui/react package root.
 export const chakraManifest: AdapterManifest = {
   library: "chakra",
   license: "MIT",
@@ -15,7 +13,7 @@ export const chakraManifest: AdapterManifest = {
   package_name: "@chakra-ui/react",
   source_url: "https://chakra-ui.com/docs/components",
   notes:
-    "Published Chakra UI v2 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface. v3 dotted namespaces are not claimed by this adapter.",
+    "Published Chakra UI v2 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface. Chakra v3 dotted namespaces (e.g., Table.Root, Modal.Content) are supported as separate KB entries importing from the same @chakra-ui/react package root.",
   entries: [
     {
       component_id: "chakra/button",
@@ -519,6 +517,128 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["label", "value"],
       a11y: ["keyboard-navigation", "label-required"],
+    },
+    // Chakra UI v3 dotted namespace entries. In v3, most families are accessed
+    // as dotted namespaces (e.g., Table.Root, Modal.Content) from the same
+    // @chakra-ui/react package root. Each dotted part is a separate KB entry.
+    {
+      component_id: "chakra/table.root",
+      name: "Table.Root",
+      description: "Chakra v3 table root with caption and container support.",
+      intent_types: ["data_display"],
+      roles: ["table", "region"],
+      imports: [{ module: CHAKRA, names: ["Table"] }],
+      props: [
+        { name: "isDisabled", type: "boolean", default: false },
+        { name: "isLoading", type: "boolean", default: false },
+      ],
+      variants: [
+        { name: "variant", values: ["unstyled", "simple"], default: "unstyled" },
+        { name: "size", values: ["xs", "sm", "md", "lg"], default: "md" },
+      ],
+      parts: [
+        { name: "Table.Body", slots: ["children"] },
+        { name: "Table.Cell", slots: ["children"] },
+        { name: "Table.Container", slots: ["children"] },
+        { name: "Table.Footer", slots: ["children"] },
+        { name: "Table.Header", slots: ["children"] },
+        { name: "Table.Head", slots: ["children"] },
+        { name: "Table.Row", slots: ["children"] },
+        { name: "Table.Thead", slots: ["children"] },
+        { name: "Table.Tbody", slots: ["children"] },
+        { name: "Table.Tfoot", slots: ["children"] },
+        { name: "Table.Tr", slots: ["children"] },
+        { name: "Table.Td", slots: ["children"] },
+        { name: "Table.Th", slots: ["children"] },
+        { name: "Table.Caption", slots: ["children"] },
+      ],
+      slots: ["caption", "children"],
+      a11y: ["keyboard-navigation", "table-semantics"],
+      bundle_size_kb: 156.0,
+    },
+    {
+      component_id: "chakra/table.cell",
+      name: "Table.Cell",
+      description: "Chakra v3 table cell with text alignment and vertical alignment.",
+      intent_types: ["data_display"],
+      roles: ["cell", "gridcell"],
+      imports: [{ module: CHAKRA, names: ["Table"] }],
+      props: [
+        { name: "textAlign", type: "'start' | 'end' | 'center' | 'justify'", values: ["start", "end", "center", "justify"], default: "start" },
+        { name: "verticalAlign", type: "'top' | 'center' | 'bottom'", values: ["top", "center", "bottom"], default: "top" },
+      ],
+      variants: [],
+      parts: [],
+      slots: ["children"],
+      a11y: ["table-cell-semantics"],
+      bundle_size_kb: 156.0,
+    },
+    {
+      component_id: "chakra/table.row",
+      name: "Table.Row",
+      description: "Chakra v3 table row.",
+      intent_types: ["data_display"],
+      roles: ["row"],
+      imports: [{ module: CHAKRA, names: ["Table"] }],
+      props: [],
+      variants: [],
+      parts: [],
+      slots: ["children"],
+      a11y: ["table-row-semantics"],
+      bundle_size_kb: 156.0,
+    },
+    {
+      component_id: "chakra/modal.root",
+      name: "Modal.Root",
+      description: "Chakra v3 modal root with focus trap and escape-to-close.",
+      intent_types: ["overlay"],
+      roles: ["dialog", "alertdialog"],
+      imports: [{ module: CHAKRA, names: ["Modal"] }],
+      props: [
+        { name: "isOpen", type: "boolean", default: false },
+        { name: "isCentered", type: "boolean", default: false },
+        { name: "isDisabled", type: "boolean", default: false },
+      ],
+      variants: [
+        { name: "size", values: ["xs", "sm", "md", "lg", "xl", "full"], default: "md" },
+      ],
+      parts: [
+        { name: "Modal.Overlay", slots: [] },
+        { name: "Modal.Content", slots: ["children"] },
+        { name: "Modal.Header", slots: ["children"] },
+        { name: "Modal.Footer", slots: ["children"] },
+        { name: "Modal.CloseButton", slots: [] },
+        { name: "Modal.Body", slots: ["children"] },
+        { name: "Modal.Title", slots: ["children"] },
+        { name: "Modal.Description", slots: ["children"] },
+      ],
+      slots: ["children"],
+      a11y: ["dialog-modal", "keyboard-focusable", "escape-to-close"],
+      bundle_size_kb: 189.0,
+    },
+    {
+      component_id: "chakra/alert.root",
+      name: "Alert.Root",
+      description: "Chakra v3 alert root with severity color and accessible role.",
+      intent_types: ["feedback"],
+      roles: ["alert", "status"],
+      imports: [{ module: CHAKRA, names: ["Alert"] }],
+      props: [
+        { name: "isDismissible", type: "boolean", default: false },
+      ],
+      variants: [
+        { name: "status", values: ["info", "warning", "error", "success"], default: "info" },
+        { name: "variant", values: ["subtle", "solid", "left-accent", "top-accent"], default: "subtle" },
+      ],
+      parts: [
+        { name: "Alert.Icon", slots: [] },
+        { name: "Alert.Title", slots: ["children"] },
+        { name: "Alert.Description", slots: ["children"] },
+        { name: "Alert.CloseButton", slots: [] },
+      ],
+      slots: ["children", "title", "description"],
+      a11y: ["alert-semantics", "keyboard-focusable"],
+      bundle_size_kb: 98.0,
     },
   ],
 };

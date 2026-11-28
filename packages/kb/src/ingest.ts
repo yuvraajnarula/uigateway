@@ -159,12 +159,14 @@ function validateEntryShape(entry: ComponentEntry): string | undefined {
   if (entry.imports.some((spec) => spec.names.length === 0)) {
     return "an import spec has no names";
   }
-  if (!entry.imports.some((spec) => spec.names.includes(entry.name))) {
-    return `no import spec exports "${entry.name}"`;
+  const rootName = entry.name.split(".")[0];
+  if (!entry.imports.some((spec) => spec.names.includes(rootName))) {
+    return `no import spec exports "${rootName}"`;
   }
   const importNames = new Set(entry.imports.flatMap((spec) => spec.names));
   for (const part of entry.parts) {
-    if (!importNames.has(part.name)) {
+    const partRoot = part.name.split(".")[0];
+    if (!importNames.has(partRoot)) {
       return `composition part "${part.name}" is not exported by any import spec`;
     }
   }

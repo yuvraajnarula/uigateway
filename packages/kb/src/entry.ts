@@ -54,7 +54,7 @@ export const EntryPartSchema = z.object({
 export type EntryPart = z.infer<typeof EntryPartSchema>;
 
 export const ComponentEntrySchema = z.object({
-  component_id: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/, "component_id must look like library/component"),
+  component_id: z.string().regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)*$/, "component_id must look like library/component or library/component.part"),
   library: z.string().min(1),
   name: z.string().min(1),
   availability: AvailabilitySchema.default("catalog"),

@@ -76,7 +76,7 @@ export function runConformance(adapter: LibraryAdapter, input: ConformanceInput)
   const importProblems = entries.filter(
     (entry) =>
       entry.imports.some((spec) => !modules.has(spec.module)) ||
-      !entry.imports.some((spec) => spec.names.includes(entry.name)),
+      !entry.imports.some((spec) => spec.names.includes(entry.name.split(".")[0])),
   );
   checks.push({
     name: "entries_importable",

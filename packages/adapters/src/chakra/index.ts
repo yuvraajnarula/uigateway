@@ -62,7 +62,7 @@ export function createChakraAdapter(manifest: AdapterManifest = chakraManifest):
         import_style: "named",
         wrapper: "section",
         allow_children: true,
-        notes: "Chakra UI v2 components are imported by name from the @chakra-ui/react package root.",
+        notes: "Chakra UI v2 components are imported by name from @chakra-ui/react package root. Chakra v3 dotted namespaces (e.g., Table.Root, Modal.Content) are also supported as separate KB entries importing from the same package root.",
       };
     },
 
