@@ -1,0 +1,55 @@
+{
+  "notes": "Pinned open-source projects used by eval:repos. ref is a tag or branch; resolved_commit is written by `eval:repos --update-pins`. Runs are reproducible once every entry has a resolved_commit.",
+  "repos": [
+    {
+      "name": "shadcn-ui",
+      "repo": "https://github.com/shadcn-ui/ui.git",
+      "ref": "main",
+      "library": "shadcn",
+      "framework": "next",
+      "resolved_commit": "0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4"
+    },
+    {
+      "name": "material-ui",
+      "repo": "https://github.com/mui/material-ui.git",
+      "ref": "master",
+      "library": "mui",
+      "framework": "react",
+      "resolved_commit": "a26374c0ffa5e7e574ca2bea93fe6770d414bfe3"
+    },
+    {
+      "name": "chakra-ui",
+      "repo": "https://github.com/chakra-ui/chakra-ui.git",
+      "ref": "main",
+      "library": "chakra",
+      "framework": "react",
+      "resolved_commit": "f8fb0c1110d6919b7261afab877bd9adccf8276a"
+    },
+    {
+      "name": "mantine",
+      "repo": "https://github.com/mantinedev/mantine.git",
+      "ref": "master",
+      "library": "mantine",
+      "framework": "next",
+      "resolved_commit": "49e2bcbfe10f2b231370cd7761d7e777dcca5f16"
+    },
+    {
+      "name": "vite-react-template",
+      "repo": "https://github.com/vitejs/vite.git",
+      "ref": "main",
+      "subdir": "packages/create-vite/template-react-ts",
+      "library": "none",
+      "framework": "vite-react",
+      "resolved_commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+    },
+    {
+      "name": "nextjs-app-router",
+      "repo": "https://github.com/vercel/next.js.git",
+      "ref": "canary",
+      "subdir": "examples/app-router",
+      "library": "none",
+      "framework": "next",
+      "resolved_commit": "91488f9db32a19b02e6756a4bcdb34fa487ef52f"
+    }
+  ]
+}
