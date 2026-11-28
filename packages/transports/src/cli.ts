@@ -1,9 +1,10 @@
-#!/usr/bin/env tsx
-import { readFileSync, writeFileSync } from "node:fs";
+#!/usr/bin/env node
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
+import { deriveDesignMd } from "@uigw/design-md";
 import { createGateway, validateDesignMd, validateHandoff } from "@uigw/gateway";
-import { buildHandoff, type HandoffInput } from "@uigw/orchestrator";
+import { buildHandoff, figmaToIntents, type HandoffInput } from "@uigw/orchestrator";
 import {
   InMemoryEventLog,
   SqliteEventLog,
@@ -16,6 +17,10 @@ import { labelCommand } from "./label";
 import { startMcpServer } from "./mcp";
 import { startHttpServer } from "./http";
 import { createRuntime } from "./runtime";
+import { cliModeInstructions, initProject } from "./init";
+import { checkFiles } from "./check";
+import { renderReceipt } from "./receipt";
+import { MCP_CLIENTS, renderMcpConfig, type McpClient } from "./mcp-config";
 
 const USAGE = `ui-gateway <command> [options]
 
@@ -23,12 +28,18 @@ Commands:
   submit <handoff.json> [--project <dir>] [--sqlite <file>] [--strict]
   validate <handoff.json> [--project <dir>]
   validate-design <design.md> [--project <dir>]
+  derive-design-md [--project <dir>] [--out <design.md>]
+  check <paths...> [--project <dir>] [--design <design.md>] [--compile] [--json]
+  import-figma <figma.json> [--out <intents.json>]
+  receipt <handoff.json> [--project <dir>] [--out <receipt.html>]
   build-handoff <input.json> [--out <handoff.json>] [--project <dir>]
   status <handoff_id> --sqlite <file>
   detect [<dir>]
   kb [--library <id>] [--project <dir>]
   label <items.jsonl> [--out <labels.jsonl>]
   mcp [--project <dir>] [--sqlite <file>]
+  mcp:config [--project <dir>] [--client generic|claude|cursor|vscode|opencode]
+  init [<dir>] [--project <dir>] [--client <id>] [--force] [--dry-run] [--print-skill]
   http [--project <dir>] [--port <number>] [--host <string>]
   layers list <handoff.json> [--project <dir>]
   layers apply <handoff.json> <operations.json> [--project <dir>]
@@ -48,6 +59,14 @@ async function main(): Promise<number> {
       return validateCommand(rest);
     case "validate-design":
       return validateDesignCommand(rest);
+    case "derive-design-md":
+      return deriveDesignMdCommand(rest);
+    case "check":
+      return checkCommand(rest);
+    case "import-figma":
+      return importFigmaCommand(rest);
+    case "receipt":
+      return receiptCommand(rest);
     case "build-handoff":
       return buildHandoffCommand(rest);
     case "status":
@@ -65,6 +84,37 @@ async function main(): Promise<number> {
       const out = flag(rest, "out");
       await labelCommand(file, out);
       return 0;
+    }
+    case "mcp:config": {
+      const client = parseClient(flag(rest, "client"));
+      if (client === false) return 1;
+      const project = resolve(flag(rest, "project") ?? rest.find((arg) => !arg.startsWith("--")) ?? ".");
+      if (!existsSync(project)) {
+        process.stderr.write(`project directory does not exist: ${project}\n`);
+        return 1;
+      }
+      const rendered = renderMcpConfig({ project, ...(client ? { client } : {}) });
+      process.stdout.write(`${JSON.stringify(rendered.config, null, 2)}\n`);
+      process.stderr.write(`${rendered.instructions}\n`);
+      return 0;
+    }
+    case "init": {
+      const positional = rest.find((arg) => !arg.startsWith("--"));
+      const project = resolve(flag(rest, "project") ?? positional ?? process.cwd());
+      const client = parseClient(flag(rest, "client"));
+      if (client === false) return 1;
+      if (hasFlag(rest, "print-skill")) {
+        process.stdout.write(cliModeInstructions(project));
+        return 0;
+      }
+      const result = initProject({
+        projectDir: project,
+        ...(client ? { client } : {}),
+        ...(hasFlag(rest, "force") ? { force: true } : {}),
+        ...(hasFlag(rest, "dry-run") ? { dryRun: true } : {}),
+      });
+      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+      return result.ok ? 0 : 1;
     }
     case "mcp": {
       const runtime = createRuntime({
@@ -169,6 +219,98 @@ function validateDesignCommand(args: string[]): number {
   });
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   return report.ok ? 0 : 1;
+}
+
+function deriveDesignMdCommand(args: string[]): number {
+  const projectDir = flag(args, "project") ?? args.find((arg) => !arg.startsWith("--")) ?? process.cwd();
+  const profile = detectProject(projectDir);
+  const result = deriveDesignMd(projectDir, {
+    libraries: profile.libraries.value.map((library) => library.id),
+    supportedLibraries: createDefaultAdapters().map((adapter) => adapter.capabilities.library),
+    mode: profile.mode,
+  });
+  const out = flag(args, "out");
+  if (out) writeFileSync(out, result.design_md, "utf8");
+  else process.stdout.write(result.design_md);
+  process.stderr.write(
+    `inferred ${result.inferred.length}, defaults ${result.defaults.length}, sources ${result.sources.join(", ") || "none"}\n`,
+  );
+  return result.ok ? 0 : 1;
+}
+
+function importFigmaCommand(args: string[]): number {
+  const file = args.find((arg) => !arg.startsWith("--"));
+  if (!file) {
+    process.stderr.write("import-figma requires a Figma JSON export\n");
+    return 1;
+  }
+  const result = figmaToIntents(JSON.parse(readFileSync(file, "utf8")));
+  const json = `${JSON.stringify(result, null, 2)}\n`;
+  const out = flag(args, "out");
+  if (out) writeFileSync(out, json, "utf8");
+  else process.stdout.write(json);
+  return result.intents.length > 0 ? 0 : 1;
+}
+
+function checkCommand(args: string[]): number {
+  const paths = args.filter((arg) => !arg.startsWith("--"));
+  if (paths.length === 0) {
+    process.stderr.write("check requires at least one file or directory\n");
+    return 1;
+  }
+  const projectDir = flag(args, "project") ?? process.cwd();
+  const report = checkFiles({
+    paths,
+    projectDir,
+    ...(flag(args, "design") ? { designPath: flag(args, "design")! } : {}),
+    ...(hasFlag(args, "compile") ? { compile: true } : {}),
+  });
+  if (hasFlag(args, "json")) {
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    return report.ok ? 0 : 1;
+  }
+  for (const finding of report.findings) {
+    const location = finding.line ? `${finding.file}:${finding.line}` : finding.file;
+    process.stdout.write(`${location}  ${finding.severity}  ${finding.code}  ${finding.message}\n`);
+  }
+  process.stdout.write(
+    `checked ${report.checked.length} file(s); ${report.summary.errors} error(s), ${report.summary.warnings} warning(s); design=${report.design_path ?? "none"}\n`,
+  );
+  return report.ok ? 0 : 1;
+}
+
+async function receiptCommand(args: string[]): Promise<number> {
+  const file = args.find((arg) => !arg.startsWith("--"));
+  const resultPath = flag(args, "result");
+  if (!file && !resultPath) {
+    process.stderr.write("receipt requires a handoff file or --result <result.json>\n");
+    return 1;
+  }
+  let result;
+  if (resultPath) {
+    const raw = JSON.parse(readFileSync(resultPath, "utf8")) as Record<string, unknown>;
+    result = (raw.result ?? raw) as Parameters<typeof renderReceipt>[0];
+  } else {
+    const handoff = JSON.parse(readFileSync(file!, "utf8"));
+    const projectDir = flag(args, "project");
+    const profile = projectDir ? detectProject(projectDir) : undefined;
+    const gateway = createGateway({
+      eventLog: new InMemoryEventLog(),
+      ...(projectDir ? { projectDir } : {}),
+      ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
+    });
+    const response = await gateway.submit(handoff);
+    if (!response.ok || !response.result) {
+      process.stdout.write(`${JSON.stringify(response, null, 2)}\n`);
+      return 1;
+    }
+    result = response.result;
+  }
+  const html = renderReceipt(result);
+  const out = flag(args, "out");
+  if (out) writeFileSync(out, html, "utf8");
+  else process.stdout.write(html);
+  return 0;
 }
 
 function buildHandoffCommand(args: string[]): number {
@@ -364,6 +506,17 @@ function flag(args: string[], name: string): string | undefined {
 
 function hasFlag(args: string[], name: string): boolean {
   return args.includes(`--${name}`);
+}
+
+function parseClient(value: string | undefined): McpClient | undefined | false {
+  if (value === undefined) return undefined;
+  if (!MCP_CLIENTS.includes(value as McpClient)) {
+    process.stderr.write(
+      `unknown client "${value}"; use one of ${MCP_CLIENTS.join(", ")}\n`,
+    );
+    return false;
+  }
+  return value as McpClient;
 }
 
 main()

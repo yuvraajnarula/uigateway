@@ -282,7 +282,10 @@ describe("agent tool layer", () => {
     expect(result.handoff.design_md_hash).toBe(hashDesignMd(result.handoff.design_md));
     expect(result.handoff.wireframe.root.children?.length).toBe(SAMPLE_INTENTS.length);
     expect(result.handoff.kb_version).toBe(tools.kbVersion);
-    expect(result.handoff.acceptance_criteria).toEqual([{ type: "all_intents_mapped" }]);
+    expect(result.handoff.acceptance_criteria).toEqual([
+      { type: "all_intents_mapped" },
+      { type: "scaffolds_compile" },
+    ]);
     expect(result.composition_plan?.regions).toHaveLength(SAMPLE_INTENTS.length);
     expect(result.validation.ok, result.validation.errors.join("; ")).toBe(true);
   });

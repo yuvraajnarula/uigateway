@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
+import { compileDesignMd, deriveDesignMd } from "@uigw/design-md";
+import { matchIntent } from "@uigw/matcher";
 import {
   validateDesignMd,
   validateHandoff,
   type Gateway,
 } from "@uigw/gateway";
 import type { KnowledgeBase } from "@uigw/kb";
-import { buildHandoff, type HandoffInput } from "@uigw/orchestrator";
-import { detectProject, profileNeedsInput } from "@uigw/profile";
+import { DEFAULT_ACCEPTANCE, buildHandoff, type HandoffInput } from "@uigw/orchestrator";
+import { detectProject, detectProjectCached, profileNeedsInput } from "@uigw/profile";
 import {
   importDesignTokens,
   type ImportDesignTokensResult,
@@ -446,6 +448,62 @@ export const TOOLS: ToolDefinition[] = [
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "derive_design_md",
+    description:
+      "Infer a strict Design MD from the project's CSS variables, Tailwind config, DTCG token files and an existing DESIGN.md. Returns the design, what was inferred, what used neutral defaults, its hash and validation. Use this instead of hand-authoring a Design MD.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "Project directory. Defaults to the gateway's --project." },
+        design_md: {
+          type: "string",
+          description: "Optional Design MD to validate instead of deriving one.",
+        },
+        mode: { type: "string", enum: ["greenfield", "existing"] },
+      },
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "map_ui",
+    description:
+      "Two-call happy path. Detects the project, derives or accepts a Design MD, builds/validates/submits the handoff and returns only the mappings and scaffolds. Use mode=lookup for a read-only ranking with no lease or event-log write.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "Project directory. Defaults to the gateway's --project." },
+        design_md: { type: "string", description: "Optional Design MD; derived from the project when omitted." },
+        intents: { type: "array", items: INTENT_SCHEMA, description: "Intents to map." },
+        mode: { type: "string", enum: ["submit", "lookup"], description: "Defaults to submit." },
+        scaffold_mode: { type: "string", enum: ["component", "page"] },
+        page_plan: PAGE_PLAN_SCHEMA,
+        page_import_prefix: { type: "string" },
+        acceptance_criteria: { type: "array", items: ACCEPTANCE_SCHEMA },
+        strict: { type: "boolean" },
+        k: { type: "number", description: "Lookup mode: number of ranked candidates per intent. Defaults to 3." },
+      },
+      required: ["intents"],
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "refusal_ledger",
+    description:
+      "Summarize repeated refusals from the event log (missing information, ambiguity, unsatisfiable constraints) and suggest fixes. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        handoff_id: { type: "string", description: "Optional: summarize one handoff instead of the whole log." },
+      },
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "get_handoff",
     description:
       "Read a handoff's state, ownership and result from the event log. Use after submit, or to check whether ownership was returned.",
@@ -476,7 +534,7 @@ export async function callTool(
     case "detect_project": {
       const path = resolveProjectDir(asString(args.path), options.projectDir) ?? process.cwd();
       try {
-        const profile = detectProject(path);
+        const profile = detectProjectCached(path);
         return {
           ok: true,
           path,
@@ -638,7 +696,7 @@ export async function callTool(
             : {}),
           ...(Array.isArray(args.acceptance_criteria) && args.acceptance_criteria.length > 0
             ? { acceptance_criteria: args.acceptance_criteria as HandoffInput["acceptance_criteria"] }
-            : { acceptance_criteria: [{ type: "all_intents_mapped" }] }),
+            : { acceptance_criteria: DEFAULT_ACCEPTANCE }),
           ...(typeof args.strict === "boolean" ? { strict: args.strict } : {}),
           ...(args.scaffold_mode === "component" || args.scaffold_mode === "page"
             ? { scaffold_mode: args.scaffold_mode }
@@ -737,6 +795,209 @@ export async function callTool(
       };
     }
 
+    case "derive_design_md": {
+      const path = resolveProjectDir(asString(args.path), options.projectDir) ?? process.cwd();
+      try {
+        if (asString(args.design_md)) {
+          const report = validateDesignMd(asString(args.design_md)!, {
+            projectDir: path,
+            ...(args.mode === "greenfield" || args.mode === "existing" ? { mode: args.mode } : {}),
+          });
+          return { ok: report.ok, design_md: asString(args.design_md), source: "provided", validation: report };
+        }
+        const profile = detectProjectCached(path);
+        const derived = deriveDesignMd(path, {
+          libraries: profile.libraries.value.map((library) => library.id),
+          supportedLibraries: createDefaultAdapters().map((adapter) => adapter.capabilities.library),
+          mode: profile.mode,
+        });
+        const validation = validateDesignMd(derived.design_md, {
+          projectDir: path,
+          mode: profile.mode,
+        });
+        return {
+          ok: derived.ok && validation.ok,
+          design_md: derived.design_md,
+          hash: validation.hash,
+          inferred: derived.inferred,
+          defaults: derived.defaults,
+          unknown: derived.unknown,
+          sources: derived.sources,
+          satisfiable: derived.satisfiable,
+          contradictions: derived.contradictions,
+          errors: derived.errors,
+          validation,
+        };
+      } catch (error) {
+        return toolError("INVALID_HANDOFF", (error as Error).message);
+      }
+    }
+
+    case "map_ui": {
+      const path = resolveProjectDir(asString(args.path), options.projectDir) ?? process.cwd();
+      if (!Array.isArray(args.intents) || args.intents.length === 0) {
+        return toolError("INVALID_HANDOFF", "intents must be a non-empty array");
+      }
+      try {
+        const profile = detectProjectCached(path);
+        const needsInput = profileNeedsInput(profile);
+        const derived = asString(args.design_md)
+          ? undefined
+          : deriveDesignMd(path, {
+              libraries: profile.libraries.value.map((library) => library.id),
+              supportedLibraries: createDefaultAdapters().map((adapter) => adapter.capabilities.library),
+              mode: profile.mode,
+            });
+        const designMd = asString(args.design_md) ?? derived!.design_md;
+        const design = compileDesignMd(designMd);
+        const adapters = createDefaultAdapters();
+        const kb = buildKnowledgeBase({ adapters, profile });
+        const handoff = buildHandoff({
+          design_md: designMd,
+          intents: args.intents as HandoffInput["intents"],
+          project: { profile, policy: design.policy, mode: profile.mode },
+          ...(args.scaffold_mode === "component" || args.scaffold_mode === "page"
+            ? { scaffold_mode: args.scaffold_mode }
+            : {}),
+          ...(args.page_plan && typeof args.page_plan === "object"
+            ? { page_plan: args.page_plan as HandoffInput["page_plan"] }
+            : {}),
+          ...(typeof args.page_import_prefix === "string" ? { page_import_prefix: args.page_import_prefix } : {}),
+          ...(Array.isArray(args.acceptance_criteria) && args.acceptance_criteria.length > 0
+            ? { acceptance_criteria: args.acceptance_criteria as HandoffInput["acceptance_criteria"] }
+            : { acceptance_criteria: DEFAULT_ACCEPTANCE }),
+          ...(typeof args.strict === "boolean" ? { strict: args.strict } : {}),
+          kb_version: options.kb?.version ?? kb.version,
+        });
+
+        if (args.mode === "lookup") {
+          const limit = typeof args.k === "number" && args.k > 0 ? Math.floor(args.k) : 3;
+          const results = [];
+          for (const intent of handoff.intents) {
+            const match = await matchIntent({
+              intent,
+              kb,
+              design,
+              policy: design.policy,
+              adapters,
+              profile,
+            });
+            results.push({
+              intent_id: intent.id,
+              status: match.status,
+              selected: match.mapping?.component_id ?? null,
+              score: match.candidate?.score ?? null,
+              candidates: match.candidates.slice(0, limit).map((candidate) => ({
+                component_id: candidate.entry.component_id,
+                library: candidate.entry.library,
+                score: candidate.score,
+                reasons: candidate.reasons,
+              })),
+              scaffold: match.scaffold ?? null,
+              suggested_filename: match.suggested_filename ?? null,
+              missing_information: match.missing_information,
+              ...(match.notes ? { notes: match.notes } : {}),
+            });
+          }
+          return {
+            ok: true,
+            mode: "lookup",
+            path,
+            design_md: designMd,
+            design_hash: hashDesignMd(designMd),
+            design_source: asString(args.design_md) ? "provided" : "derived",
+            needs_input: needsInput,
+            results,
+          };
+        }
+
+        const validation = validateHandoff(handoff, {
+          ...(options.kb ? { kb: options.kb } : {}),
+          projectDir: path,
+        });
+        if (!validation.ok) {
+          return toolError("INVALID_HANDOFF", validation.errors.join("; ") || "handoff validation failed");
+        }
+        const response = await options.gateway.submit(handoff);
+        const projection = options.gateway.log.project(handoff.handoff_id);
+        if (!response.ok || !response.result) {
+          return { ...response, ok: false, mode: "submit", design_md: designMd };
+        }
+        const result = response.result;
+        return {
+          ok: true,
+          mode: "submit",
+          design_md: designMd,
+          design_hash: hashDesignMd(designMd),
+          design_source: asString(args.design_md) ? "provided" : "derived",
+          handoff_id: result.handoff_id,
+          outcome: result.outcome,
+          acceptance: result.acceptance,
+          confidence: result.intents.map((intent) => ({ intent_id: intent.intent_id, confidence: intent.confidence })),
+          intents: result.intents.map((intent) => ({
+            intent_id: intent.intent_id,
+            status: intent.status,
+            mapping: intent.mappings[0] ?? null,
+            alternatives: intent.alternatives,
+            scaffold: intent.scaffold,
+            verification: intent.verification,
+            missing_information: intent.interpretation.missing_information,
+            ...(intent.error ? { error: intent.error } : {}),
+            ...(intent.warnings ? { warnings: intent.warnings } : {}),
+          })),
+          page: result.page ?? null,
+          token_projection: result.token_projection ?? [],
+          warnings: result.warnings ?? [],
+          errors: result.errors,
+          state: projection?.state ?? null,
+          ownership_returned: projection?.state === "RETURNED",
+        };
+      } catch (error) {
+        return toolError("INVALID_HANDOFF", (error as Error).message);
+      }
+    }
+
+    case "refusal_ledger": {
+      const requested = asString(args.handoff_id);
+      const ids = requested ? [requested] : options.gateway.log.listHandoffIds();
+      const reasons = new Map<string, { reason: string; count: number; handoffs: string[]; suggested_fix: string }>();
+      let refusals = 0;
+      for (const id of ids) {
+        const projection = options.gateway.log.project(id);
+        const result = projection?.result as
+          | { outcome?: string; missing_information?: string[]; intents?: Array<{ status: string; interpretation?: { missing_information?: string[] }; error?: { message?: string } }> }
+          | undefined;
+        if (!result) continue;
+        const outcome = result.outcome ?? "UNKNOWN";
+        if (!["NEEDS_INPUT", "AMBIGUOUS", "FAILED", "PARTIAL"].includes(outcome)) continue;
+        refusals += 1;
+        const messages = [
+          ...(result.missing_information ?? []),
+          ...(result.intents ?? []).flatMap((intent) => [
+            ...(intent.interpretation?.missing_information ?? []),
+            ...(intent.error?.message ? [intent.error.message] : []),
+          ]),
+        ];
+        for (const message of new Set(messages)) {
+          const entry = reasons.get(message) ?? {
+            reason: message,
+            count: 0,
+            handoffs: [],
+            suggested_fix: suggestedFixFor(message),
+          };
+          entry.count += 1;
+          if (entry.handoffs.length < 5) entry.handoffs.push(id);
+          reasons.set(message, entry);
+        }
+      }
+      return {
+        ok: true,
+        handoffs: ids.length,
+        refusals,
+        reasons: [...reasons.values()].sort((a, b) => b.count - a.count),
+      };
+    }
+
     case "get_handoff": {
       const handoffId = asString(args.handoff_id);
       if (!handoffId) return toolError("INVALID_HANDOFF", "handoff_id is required");
@@ -805,6 +1066,17 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+function suggestedFixFor(reason: string): string {
+  const lower = reason.toLowerCase();
+  if (lower.includes("framework")) return "Add the framework package to package.json, or pass the framework question back to the user.";
+  if (lower.includes("styling")) return "Add a Tailwind config or CSS entry point so the styling system can be detected.";
+  if (lower.includes("no vetted") || lower.includes("no candidate")) return "Add a local component for this intent, or relax the Design MD constraint that excluded the library.";
+  if (lower.includes("approval required")) return "Ask the user before adding the dependency, or install it first and re-run map_ui.";
+  if (lower.includes("not assigned") || lower.includes("unknown intent")) return "Fix page_plan.regions so every intent appears exactly once.";
+  if (lower.includes("mode")) return "Pass --mode greenfield or existing explicitly.";
+  return "Read the refusal in the result, answer the missing information, then re-run map_ui.";
 }
 
 function toolError(code: string, message: string): {
