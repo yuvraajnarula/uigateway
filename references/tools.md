@@ -5,9 +5,22 @@ MCP. If MCP is unavailable, use the CLI equivalents in `README.md`.
 
 ## Tool order
 
+Fast path (recommended):
+
+```text
+map_ui({ intents, path: "." })
+  -> (write the returned scaffolds)
+  -> verify_page (for composed pages)
+```
+
+`map_ui` composes detect -> derive Design MD -> build -> validate -> submit. Use
+`mode: "lookup"` for a read-only ranking with no lease or event-log write.
+Only use the granular flow when you need to inspect or edit an intermediate:
+
 ```text
 detect_project
   -> describe_kb
+  -> derive_design_md   (or import_design_md for an existing file)
   -> import_design_md   (reads DESIGN.md from disk, validates, returns content + hash)
   -> validate_design_md (repeat until ok)
   -> build_handoff
@@ -133,7 +146,7 @@ Input:
   "design_md": "...",
   "intents": [{ "id": "save", "intent_type": "action", "elements": ["save-button"] }],
   "project": { "dir": "." },
-  "acceptance_criteria": [{ "type": "all_intents_mapped" }],
+  "acceptance_criteria": [{ "type": "all_intents_mapped" }, { "type": "scaffolds_compile" }],
   "scaffold_mode": "page",
   "page_import_prefix": "@/components/intents"
 }
@@ -157,7 +170,9 @@ to that prefix, e.g. `@/components/intents/intent`. Write the scaffolds there.
 
 Defaults:
 - `project.dir` is the gateway's `--project` when omitted.
-- `acceptance_criteria` is `[{ "type": "all_intents_mapped" }]` when omitted.
+- `acceptance_criteria` is the same `DEFAULT_ACCEPTANCE` as the library:
+  `[{ "type": "all_intents_mapped" }, { "type": "scaffolds_compile" }]`. The tool and
+  the orchestrator no longer disagree; pass a narrower list to skip compilation.
 - The wireframe is generated from the intents.
 - `kb_version` is the gateway's current KB version.
 
@@ -310,6 +325,35 @@ not from installed library types. It returns the tsc output and a boolean
 reported as `tsc timed out in the compile sandbox` with whatever output the
 process produced.
 
+### `map_ui`
+
+Input: `{ intents: Intent[], path?: string, design_md?: string, mode?: "submit" | "lookup", scaffold_mode?: "component" | "page", k?: number }`.
+
+Two-call happy path. Returns `design_md`, `design_hash`, `design_source`
+(`derived` or `provided`), `handoff_id`, `outcome`, `acceptance`, per-intent
+`mapping`/`scaffold`/`verification`/`missing_information`, `page`,
+`token_projection` and `state`. In `lookup` mode it returns ranked candidates
+per intent and writes nothing. A refused submit returns the typed response so
+the caller can ask the user instead of retrying blindly.
+
+### `derive_design_md`
+
+Input: `{ path?: string, design_md?: string, mode?: "greenfield" | "existing" }`.
+
+Derives a strict Design MD from CSS custom properties, Tailwind theme values,
+DTCG token files or an existing `DESIGN.md`. Returns `design_md`, `hash`,
+`inferred`, `defaults`, `unknown`, `sources`, `satisfiable`, contradictions and
+validation. The neutral palette fills only tokens the project does not define.
+
+### `refusal_ledger`
+
+Input: `{ handoff_id?: string }`.
+
+Reads the event log and groups repeated refusal reasons (`NEEDS_INPUT`,
+`AMBIGUOUS`, `FAILED`, `PARTIAL`) with counts, affected handoffs and a suggested
+fix. Use it to turn recurring refusals into a local component or a Design MD
+change.
+
 ### `get_handoff`
 
 Input: `{ handoff_id: string }`.
@@ -339,29 +383,28 @@ Read `ui-gateway://reference/handoff` before building your first handoff.
 
 ## MCP setup
 
-From the gateway repository, print a ready-to-paste config:
+One command detects the client, writes/merges the config and copies the skill:
 
 ```bash
-npm install
-npm run mcp:config -- --project /absolute/path/to/your/app
+npx ui-gateway init --project /absolute/path/to/your/app
 ```
 
-The output uses the repository's local `tsx` and the target project path. Add it
-to your MCP client's config (for example `.mcp.json` or the client's settings).
-The important parts are:
+To print a config without writing anything:
+
+```bash
+npx ui-gateway mcp:config --project /absolute/path/to/your/app
+npx ui-gateway mcp:config --project /absolute/path/to/your/app --client cursor
+```
+
+`--client` accepts `generic`, `claude`, `cursor`, `vscode` and `opencode`. The
+published command is:
 
 ```json
 {
   "mcpServers": {
     "ui-gateway": {
-      "command": "node",
-      "args": [
-        "<gateway-repo>/node_modules/tsx/dist/cli.mjs",
-        "<gateway-repo>/packages/transports/src/cli.ts",
-        "mcp",
-        "--project",
-        "/absolute/path/to/your/app"
-      ]
+      "command": "npx",
+      "args": ["-y", "ui-gateway", "mcp", "--project", "/absolute/path/to/your/app"]
     }
   }
 }
@@ -369,7 +412,8 @@ The important parts are:
 
 `--project` is the application the agent is editing, not the gateway repository.
 Relative tool paths resolve against it. Restart the client after changing the
-config.
+config. Without MCP, `npx ui-gateway init --project <app> --print-skill` prints
+the CLI-mode skill.
 
 If your client supports environment variables, set the project path there
 instead of hard-coding it. Do not point `--project` at a parent directory that
@@ -378,7 +422,7 @@ contains unrelated projects; `detect_project` will read its files.
 ## HTTP alternative
 
 ```bash
-npm run cli -- http --project /absolute/path/to/your/app --port 3456
+npx ui-gateway http --project /absolute/path/to/your/app --port 3456
 ```
 
 Then call `/tools`, `/tools/call`, `/handoff`, `/validate`, `/validate-design`,
