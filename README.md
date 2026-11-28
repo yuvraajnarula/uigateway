@@ -1,13 +1,15 @@
+[![npm version](https://img.shields.io/npm/v/ui-gateway.svg?style=flat-square)](https://www.npmjs.com/package/ui-gateway)
+[![npm downloads](https://img.shields.io/npm/dm/ui-gateway.svg?style=flat-square)](https://www.npmjs.com/package/ui-gateway)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Node 22.5+](https://img.shields.io/badge/node-%3E%3D22.5-green.svg?style=flat-square)](https://nodejs.org/)
+
 # UI Gateway
 
 A library-agnostic, project-aware gateway that turns a design handoff into
 **verified** UI component mappings. It fails closed: when it cannot answer
 safely it returns a typed refusal that names what is missing.
 
-- **Four adapters, one conformance suite.** shadcn/ui (registry metadata, tier B),
-  MUI (published TypeScript types, tier A), Chakra UI v2 (published TypeScript
-  types, tier A) and Mantine (published TypeScript types, tier A). Every adapter
-  implements the same interface and passes the same suite.
+- **Ten adapters, one conformance suite.** shadcn/ui, MUI, Chakra UI v2, Mantine, Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design. Every adapter implements the same interface and passes the same suite.
 - **Project-aware.** Detects framework, styling systems, installed UI libraries,
   local components and project skill files. Mode is `greenfield` or `existing`,
   detected and overridable.
@@ -232,7 +234,7 @@ Error codes (retryable in brackets): `INVALID_HANDOFF`, `INTEGRITY_MISMATCH`
 | `@uigw/design-md` | strict Design MD parser, normalizer, constraint compiler, satisfiability |
 | `@uigw/profile` | project detector with provenance/confidence, local component derivation, skill capture, conflicts |
 | `@uigw/kb` | three-layer knowledge base, provenance tiers, ingest quarantine, staleness, drift |
-| `@uigw/adapters` | adapter interface, shadcn, MUI, Chakra v2, Mantine, local-components adapter, conformance suite |
+| `@uigw/adapters` | adapter interface, shadcn, MUI, Chakra v2, Mantine, Vue, Svelte, Angular, SolidJS, Bootstrap, Ant Design, local-components adapter, conformance suite |
 | `@uigw/matcher` | filter, rank, closed-ID selection, code-written scaffolds |
 | `@uigw/verifier` | TSX AST checks, design lint, coverage, optional tsc sandbox |
 | `@uigw/gateway` | wiring, leases, retries, acceptance, validation report, result assembly |
@@ -344,8 +346,9 @@ if (response.ok) {
 - Local component derivation handles exported function and arrow components with
   object destructuring or type aliases. Class components and re-exported library
   components are not derived.
-- v1 supports React-family frameworks only. Vue/Svelte/Angular return
-  `UNSUPPORTED`.
+- v1 supports React-family frameworks (shadcn, MUI, Chakra v2, Mantine), Vue,
+  Svelte, Angular, SolidJS, Bootstrap and Ant Design. Chakra v3 dotted namespaces
+  are parked.
 - The Chakra adapter targets Chakra UI v2's flat named exports. Chakra v3 moved
   most families to dotted namespaces (`Table.Root`, `Dialog.Root`), which the
   current KB/scaffold contract does not model; v3 support is parked.
@@ -362,6 +365,6 @@ if (response.ok) {
 - The MCP and HTTP transports have integration tests covering handshake, tools,
   resources, build, validate, submit, status and the HTTP endpoints. A live
   third-party client demo is still environment-dependent.
-- The repository is private and not published to npm. Distribute the skill by
+- The repository is published to npm as `ui-gateway`. Distribute the skill by
   copying `SKILL.md`, `references/` and `examples/`; generate MCP config with
   `npm run mcp:config`.
