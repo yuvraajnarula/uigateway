@@ -116,7 +116,9 @@ Adapters translate tokens into their own theme surface:
 
 - shadcn: `color.primary` -> `--primary` CSS variable, `radius.md` -> `--radius`.
 - MUI: `color.primary` -> `palette.primary.main`, `radius.md` -> `shape.borderRadius`.
-- Chakra UI v2: `color.primary` -> `colors.primary.500`, `radius.md` -> `radii.md`.
+- Chakra UI v2/v3: `color.primary` -> `colors.primary.500`, `radius.md` -> `radii.md`.
+- Nuxt UI: `color.primary` -> `--ui-primary`, `radius.md` -> `--ui-radius`.
+- Unified Radix: project tokens; primitives are unstyled.
 - Mantine: `color.primary` -> `colors.blue[6]`, `radius.md` -> `radius.md` (theme paths).
 - Local components: `project-tokens` strategy; no remote theme.
 

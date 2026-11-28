@@ -9,7 +9,7 @@ Reviewed only at phase boundaries. Nothing here is committed work.
 - `design_md_updates` feedback loop (explicitly post-v1).
 - Import/usage telemetry for drift detection across real projects - IMPLEMENTED (packages/kb/src/telemetry.ts)
 - A second transport (HTTP) if a hosted caller ever appears - IMPLEMENTED (packages/transports/src/http.ts)
-- Chakra v3 dotted namespaces (Table.Root, Dialog.Root) - parked; requires a KB/scaffold contract change, and the v2 adapter does not claim it.
+- Nuxt UI SFC output - the adapter and KB exist, but the shared TSX sandbox does not compile a Vue SFC yet. Chakra v3 is no longer parked: the adapter filters v2/v3 entries by installed major version.
 
 ## Completed (moved to NON-GOALS.md as done)
 

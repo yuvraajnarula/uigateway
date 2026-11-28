@@ -17,7 +17,7 @@ Recorded 24 November 2026. Purpose: assign every candidate library a source-qual
 | --- | --- | --- | --- | --- |
 | shadcn/ui | **B** | Published registry metadata plus copied-in TSX source; prop shapes read from the published TypeScript components. Component code lives in the project, so imports are project-local. | MIT | yes |
 | MUI (`@mui/material`) | **A** | Published `.d.ts` declarations with prop unions and enums; registry only used for the package name. | MIT | yes |
-| Chakra UI | **A** | Published `.d.ts` for the v2 flat named-component surface. v3 dotted namespaces are not modelled by the current contract. | MIT | yes (v2) |
+| Chakra UI | **A** | Published `.d.ts` for the v2 flat named-component surface and the v3 dotted namespace surface, selected by installed major version. | MIT | yes (v2/v3) |
 | Mantine | A (types) | Published `.d.ts`. | MIT | no |
 | Ant Design | A (types) | Published `.d.ts`; large surface, different styling model. | MIT | no |
 | Radix primitives | C | Source parsing is required for composition APIs; not a design system on its own. | MIT | no |
@@ -33,4 +33,4 @@ Recorded 24 November 2026. Purpose: assign every candidate library a source-qual
 
 ## Pre-decided fallback
 
-If MUI's typed surface had not covered composition props, the second adapter would have been Chakra (also tier A). MUI passed, so it remained the second adapter. Chakra was later added as the third adapter against its v2 flat exports; its v3 compound namespaces would require dotted-part support in the KB and scaffold contract, so they are explicitly out of scope. Mantine was added as the fourth adapter against its published types. All four adapters now pass the same conformance suite.
+If MUI's typed surface had not covered composition props, the second adapter would have been Chakra (also tier A). MUI passed, so it remained the second adapter. Chakra was later added as the third adapter against its v2 flat exports; the adapter now also models v3 dotted namespaces and filters entries by installed major version. Mantine was added as the fourth adapter against its published types. All four adapters now pass the same conformance suite.
