@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-11-28T17:47:28.181Z",
+  "adapters": [
+    {
+      "library": "shadcn",
+      "maturity": "ga",
+      "entries": 23
+    },
+    {
+      "library": "mui",
+      "maturity": "ga",
+      "entries": 19
+    },
+    {
+      "library": "chakra",
+      "maturity": "ga",
+      "entries": 23
+    },
+    {
+      "library": "mantine",
+      "maturity": "ga",
+      "entries": 23
+    },
+    {
+      "library": "nuxt-ui",
+      "maturity": "experimental",
+      "entries": 15
+    },
+    {
+      "library": "radix",
+      "maturity": "experimental",
+      "entries": 14
+    },
+    {
+      "library": "vue",
+      "maturity": "experimental",
+      "entries": 8
+    },
+    {
+      "library": "svelte",
+      "maturity": "experimental",
+      "entries": 8
+    },
+    {
+      "library": "angular",
+      "maturity": "experimental",
+      "entries": 8
+    },
+    {
+      "library": "solid",
+      "maturity": "experimental",
+      "entries": 8
+    },
+    {
+      "library": "bootstrap",
+      "maturity": "experimental",
+      "entries": 8
+    },
+    {
+      "library": "antd",
+      "maturity": "experimental",
+      "entries": 8
+    }
+  ],
+  "offline": {
+    "hit_rate": 0.983,
+    "hit_interval": [
+      0.95,
+      0.994
+    ],
+    "silent_wrong": 0.012,
+    "abstention": 0.064,
+    "ece": 0.036,
+    "brier": 0.014
+  },
+  "local_model": {
+    "provider": "ollama",
+    "id": "gemma3:1b",
+    "n": 6,
+    "gateway_hit_rate": 0.667,
+    "gateway_compile_rate": 1,
+    "plain_agent_hit_rate": 0,
+    "plain_agent_compile_rate": 0.167,
+    "plain_agent_constraint_free_rate": 0.833
+  },
+  "external_repos": {
+    "total": 6,
+    "pinned": 6,
+    "detected": 1,
+    "repos": [
+      {
+        "name": "shadcn-ui",
+        "commit": "0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4",
+        "detected": false,
+        "framework": null
+      },
+      {
+        "name": "material-ui",
+        "commit": "a26374c0ffa5e7e574ca2bea93fe6770d414bfe3",
+        "detected": false,
+        "framework": null
+      },
+      {
+        "name": "chakra-ui",
+        "commit": "f8fb0c1110d6919b7261afab877bd9adccf8276a",
+        "detected": false,
+        "framework": null
+      },
+      {
+        "name": "mantine",
+        "commit": "49e2bcbfe10f2b231370cd7761d7e777dcca5f16",
+        "detected": false,
+        "framework": null
+      },
+      {
+        "name": "vite-react-template",
+        "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+        "detected": true,
+        "framework": "vite-react"
+      },
+      {
+        "name": "nextjs-app-router",
+        "commit": "91488f9db32a19b02e6756a4bcdb34fa487ef52f",
+        "detected": false,
+        "framework": null
+      }
+    ]
+  },
+  "caveats": [
+    {
+      "id": "blind-labels",
+      "title": "Independent blind human labels",
+      "status": "open",
+      "detail": "The committed golden set is still author-labeled. The blind-labeling and relabel CLIs exist, but no independent annotators have produced 500+ labels or a κ score.",
+      "evidence": "evals/fixtures/blind-consensus.json is a 21-item alice/bob pilot; docs/metrics.md records this.",
+      "next": "Run blind-labeling-cli with two named annotators, merge, report Cohen's κ, then relabel 15% for self-agreement."
+    },
+    {
+      "id": "frontier-benchmark",
+      "title": "Frontier-model benchmark numbers",
+      "status": "blocked",
+      "detail": "No DeepSeek, Claude, OpenAI or Groq API key is available here, and the Freebuff model is not exposed as a callable endpoint. The harness is real; the frontier numbers are not fabricated.",
+      "evidence": "evals/src/run-local-benchmark.ts runs a real local Ollama arm. run-claude/run-groq/run-plain-agent support frontier providers.",
+      "next": "Set DEEPSEEK_API_KEY (or ANTHROPIC/OPENAI/GROQ) and run the same stride; the report shape is already shared."
+    },
+    {
+      "id": "local-model",
+      "title": "Calibration and benchmark on a held-out split",
+      "status": "limited",
+      "detail": "ECE 0.036 meets the <0.05 target in-sample. The logistic weights were fit on the same answered items they score, so this is not out-of-sample evidence.",
+      "evidence": "calibration.json carries fitted_weights and the reliability bins; docs/metrics.md says explicitly it is in-sample.",
+      "next": "Re-fit on a blind or held-out split and publish the out-of-sample ECE/Brier next to the in-sample one."
+    },
+    {
+      "id": "external-pins",
+      "title": "Reproducible external repository pins",
+      "status": "closed",
+      "detail": "Every fixture now has a resolved commit from git ls-remote. A real clone of the Vite React template was detected and produced a valid derived Design MD.",
+      "evidence": "evals/fixtures/external-repos.json and evals/out/external-repos-report.json.",
+      "next": "Run the remaining clones (shadcn, MUI, Chakra, Mantine, Next) where disk/time allow; pins are already fixed."
+    },
+    {
+      "id": "adapters",
+      "title": "Remaining adapters",
+      "status": "closed",
+      "detail": "Nuxt UI and unified Radix were added, and Chakra is now version-aware: v2 gets flat exports, v3 gets dotted namespaces filtered from the same KB.",
+      "evidence": "packages/adapters/src/{nuxt-ui,radix,chakra}; conformance covers all three.",
+      "next": "Nuxt UI still emits a component sketch rather than a compiled Vue SFC; promote it only after a Vue compiler exists."
+    },
+    {
+      "id": "adoption",
+      "title": "Registry listings, case studies, outside Action adopters",
+      "status": "open",
+      "detail": "These require publishing to external marketplaces and recruiting teams. They cannot be completed inside the repository.",
+      "evidence": "docs/distribution.md and action.yml are ready; no live marketplace listing exists yet.",
+      "next": "Publish the plugin bundle, list on the MCP registry, and recruit three design partners with before/after metrics."
+    },
+    {
+      "id": "gateway-split",
+      "title": "Gateway monolith split",
+      "status": "limited",
+      "detail": "gateway.ts still carries the pipeline. The roadmap says to split it only after a measured Phase 2 baseline protects against regressions.",
+      "evidence": "packages/gateway/src/gateway.ts; tests cover the current behavior.",
+      "next": "Do the stage split after the frontier benchmark has a stable baseline, not before."
+    }
+  ]
+}

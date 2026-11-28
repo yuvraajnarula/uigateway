@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Gateway — Open Caveats</title>
+<style>
+:root{--bg:#07110f;--panel:#0d1b18;--line:#1e3731;--text:#e8f3ef;--muted:#9db6ae;--green:#55e0a3;--amber:#f4c96b;--red:#ff7d7d;--blue:#7dc8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#144236 0,transparent 60%),var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:56px 22px 80px}
+header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:34px}
+.eyebrow{color:var(--green);font:600 12px/1 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.02;margin:14px 0 12px;letter-spacing:-.03em}
+h2{font-size:24px;margin:42px 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{color:var(--muted);margin:8px 0}
+a{color:var(--blue)}code{background:#0a1613;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#bff5dd;font-size:.9em}
+.lead{max-width:760px;font-size:18px;color:#c8dcd5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.metrics div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.metrics span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.metrics strong{display:block;font-size:26px;margin:4px 0 2px}
+.metrics small{color:var(--muted)}
+.caveat{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:16px 18px;margin:12px 0}
+.caveat.closed{border-left-color:var(--green)}.caveat.open{border-left-color:var(--red)}.caveat.blocked{border-left-color:var(--amber)}.caveat.limited{border-left-color:var(--blue)}
+.caveat-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.caveat-head .status{margin-left:auto;font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.dot.closed{background:var(--green)}.dot.open{background:var(--red)}.dot.blocked{background:var(--amber)}.dot.limited{background:var(--blue)}
+.evidence,.next{font-size:14px}.next{color:#c8dcd5}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.09em}tr:last-child td{border-bottom:0}
+.tag{font:600 10px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;border-radius:999px;padding:5px 8px;border:1px solid var(--line)}.tag.ga{color:var(--green);border-color:#1c5b45}.tag.experimental{color:var(--amber);border-color:#5c4a1d}
+.note{font-size:14px;border-left:2px solid var(--line);padding-left:12px}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body><main>
+<header>
+  <div class="eyebrow">UI Gateway / evidence status</div>
+  <h1>What works. What is still open.</h1>
+  <p class="lead">A single page for the roadmap's open caveats. Every number below is read from the committed eval artifacts; none are hand-entered. Generated 2026-11-28T17:47:28.181Z.</p>
+</header>
+
+<section>
+<h2>Offline gateway</h2>
+<div class="metrics">
+  <div><span>acceptable-set hit rate</span><strong>98.3%</strong><small>95.0%–99.4% Wilson</small></div>
+  <div><span>silent wrong</span><strong>1.2%</strong><small>high-confidence errors</small></div>
+  <div><span>abstention</span><strong>6.4%</strong><small>coverage loss</small></div>
+  <div><span>ECE</span><strong>0.036</strong><small>in-sample</small></div>
+  <div><span>Brier</span><strong>0.014</strong><small>in-sample</small></div>
+</div>
+</section>
+
+<section>
+      <h2>Local-model benchmark</h2>
+      <p class="note">Real Ollama run, stratified subset. This is <strong>not</strong> a DeepSeek or Claude number.</p>
+      <div class="metrics">
+        <div><span>gemma3:1b</span><strong>6</strong><small>items</small></div>
+        <div><span>gateway hit rate</span><strong>66.7%</strong><small>closed-ID + scaffold</small></div>
+        <div><span>gateway compiles</span><strong>100.0%</strong><small>real tsc</small></div>
+        <div><span>plain-agent hit rate</span><strong>0.0%</strong><small>no gateway</small></div>
+        <div><span>plain-agent compiles</span><strong>16.7%</strong><small>real tsc</small></div>
+        <div><span>plain-agent constraints</span><strong>83.3%</strong><small>Design MD clean</small></div>
+      </div>
+    </section>
+
+<section>
+<h2>External repository pins</h2>
+<div class="metrics">
+  <div><span>pinned</span><strong>6/6</strong><small>resolved commits</small></div>
+  <div><span>clone-verified</span><strong>1</strong><small>detection + Design MD</small></div>
+</div>
+<table><thead><tr><th>Repository</th><th>Commit</th><th>Status</th></tr></thead><tbody><tr><td>shadcn-ui</td><td><code>0e5b2e621a9e</code></td><td>pin only</td></tr>
+<tr><td>material-ui</td><td><code>a26374c0ffa5</code></td><td>pin only</td></tr>
+<tr><td>chakra-ui</td><td><code>f8fb0c1110d6</code></td><td>pin only</td></tr>
+<tr><td>mantine</td><td><code>49e2bcbfe10f</code></td><td>pin only</td></tr>
+<tr><td>vite-react-template</td><td><code>7d0c054f41ba</code></td><td>detected · vite-react</td></tr>
+<tr><td>nextjs-app-router</td><td><code>91488f9db32a</code></td><td>pin only</td></tr></tbody></table>
+<p class="note">Pins were resolved with <code>git ls-remote</code>; the Vite React template was also shallow-cloned and run through <code>detectProject</code> + <code>deriveDesignMd</code>.</p>
+</section>
+
+<section>
+<h2>Adapters</h2>
+<table><thead><tr><th>Library</th><th>Maturity</th><th>KB entries</th></tr></thead><tbody><tr><td>shadcn</td><td><span class="tag ga">ga</span></td><td>23</td></tr>
+<tr><td>mui</td><td><span class="tag ga">ga</span></td><td>19</td></tr>
+<tr><td>chakra</td><td><span class="tag ga">ga</span></td><td>23</td></tr>
+<tr><td>mantine</td><td><span class="tag ga">ga</span></td><td>23</td></tr>
+<tr><td>nuxt-ui</td><td><span class="tag experimental">experimental</span></td><td>15</td></tr>
+<tr><td>radix</td><td><span class="tag experimental">experimental</span></td><td>14</td></tr>
+<tr><td>vue</td><td><span class="tag experimental">experimental</span></td><td>8</td></tr>
+<tr><td>svelte</td><td><span class="tag experimental">experimental</span></td><td>8</td></tr>
+<tr><td>angular</td><td><span class="tag experimental">experimental</span></td><td>8</td></tr>
+<tr><td>solid</td><td><span class="tag experimental">experimental</span></td><td>8</td></tr>
+<tr><td>bootstrap</td><td><span class="tag experimental">experimental</span></td><td>8</td></tr>
+<tr><td>antd</td><td><span class="tag experimental">experimental</span></td><td>8</td></tr></tbody></table>
+<p class="note">Nuxt UI and Radix are experimental until each has labeled eval data. Chakra is version-aware: v2 flat exports and v3 dotted namespaces are filtered from the same adapter.</p>
+</section>
+
+<section>
+<h2>Open caveats</h2>
+<article class="caveat open">
+      <div class="caveat-head"><span class="dot open"></span><h3>Independent blind human labels</h3><span class="status">Open</span></div>
+      <p>The committed golden set is still author-labeled. The blind-labeling and relabel CLIs exist, but no independent annotators have produced 500+ labels or a κ score.</p>
+      <p class="evidence"><strong>Evidence:</strong> evals/fixtures/blind-consensus.json is a 21-item alice/bob pilot; docs/metrics.md records this.</p>
+      <p class="next"><strong>Next:</strong> Run blind-labeling-cli with two named annotators, merge, report Cohen's κ, then relabel 15% for self-agreement.</p>
+    </article>
+<article class="caveat blocked">
+      <div class="caveat-head"><span class="dot blocked"></span><h3>Frontier-model benchmark numbers</h3><span class="status">Blocked externally</span></div>
+      <p>No DeepSeek, Claude, OpenAI or Groq API key is available here, and the Freebuff model is not exposed as a callable endpoint. The harness is real; the frontier numbers are not fabricated.</p>
+      <p class="evidence"><strong>Evidence:</strong> evals/src/run-local-benchmark.ts runs a real local Ollama arm. run-claude/run-groq/run-plain-agent support frontier providers.</p>
+      <p class="next"><strong>Next:</strong> Set DEEPSEEK_API_KEY (or ANTHROPIC/OPENAI/GROQ) and run the same stride; the report shape is already shared.</p>
+    </article>
+<article class="caveat limited">
+      <div class="caveat-head"><span class="dot limited"></span><h3>Calibration and benchmark on a held-out split</h3><span class="status">Limited evidence</span></div>
+      <p>ECE 0.036 meets the &lt;0.05 target in-sample. The logistic weights were fit on the same answered items they score, so this is not out-of-sample evidence.</p>
+      <p class="evidence"><strong>Evidence:</strong> calibration.json carries fitted_weights and the reliability bins; docs/metrics.md says explicitly it is in-sample.</p>
+      <p class="next"><strong>Next:</strong> Re-fit on a blind or held-out split and publish the out-of-sample ECE/Brier next to the in-sample one.</p>
+    </article>
+<article class="caveat closed">
+      <div class="caveat-head"><span class="dot closed"></span><h3>Reproducible external repository pins</h3><span class="status">Closed</span></div>
+      <p>Every fixture now has a resolved commit from git ls-remote. A real clone of the Vite React template was detected and produced a valid derived Design MD.</p>
+      <p class="evidence"><strong>Evidence:</strong> evals/fixtures/external-repos.json and evals/out/external-repos-report.json.</p>
+      <p class="next"><strong>Next:</strong> Run the remaining clones (shadcn, MUI, Chakra, Mantine, Next) where disk/time allow; pins are already fixed.</p>
+    </article>
+<article class="caveat closed">
+      <div class="caveat-head"><span class="dot closed"></span><h3>Remaining adapters</h3><span class="status">Closed</span></div>
+      <p>Nuxt UI and unified Radix were added, and Chakra is now version-aware: v2 gets flat exports, v3 gets dotted namespaces filtered from the same KB.</p>
+      <p class="evidence"><strong>Evidence:</strong> packages/adapters/src/{nuxt-ui,radix,chakra}; conformance covers all three.</p>
+      <p class="next"><strong>Next:</strong> Nuxt UI still emits a component sketch rather than a compiled Vue SFC; promote it only after a Vue compiler exists.</p>
+    </article>
+<article class="caveat open">
+      <div class="caveat-head"><span class="dot open"></span><h3>Registry listings, case studies, outside Action adopters</h3><span class="status">Open</span></div>
+      <p>These require publishing to external marketplaces and recruiting teams. They cannot be completed inside the repository.</p>
+      <p class="evidence"><strong>Evidence:</strong> docs/distribution.md and action.yml are ready; no live marketplace listing exists yet.</p>
+      <p class="next"><strong>Next:</strong> Publish the plugin bundle, list on the MCP registry, and recruit three design partners with before/after metrics.</p>
+    </article>
+<article class="caveat limited">
+      <div class="caveat-head"><span class="dot limited"></span><h3>Gateway monolith split</h3><span class="status">Limited evidence</span></div>
+      <p>gateway.ts still carries the pipeline. The roadmap says to split it only after a measured Phase 2 baseline protects against regressions.</p>
+      <p class="evidence"><strong>Evidence:</strong> packages/gateway/src/gateway.ts; tests cover the current behavior.</p>
+      <p class="next"><strong>Next:</strong> Do the stage split after the frontier benchmark has a stable baseline, not before.</p>
+    </article>
+</section>
+
+<section>
+<h2>Reproduce</h2>
+<p><code>npm run check</code> · <code>npm run eval</code> · <code>npm run eval:agent</code> · <code>npm run demo</code> · <code>npm run eval:repos -- --pins-only</code> · <code>UIGW_LOCAL_MODEL=qwen2.5:latest UIGW_EVAL_STRIDE=16 npm run eval:local</code> · <code>npm run site</code></p>
+</section>
+
+<footer>Generated by scripts/build-site.ts. Source of truth: evals/out/*.json, evals/fixtures/external-repos.json, and the adapter registry.</footer>
+</main></body></html>
