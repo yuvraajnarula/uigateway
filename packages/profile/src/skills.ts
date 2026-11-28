@@ -51,7 +51,7 @@ export function parseFrontmatter(text: string): { title?: string; description?: 
 }
 
 export function extractRules(text: string, maxRules = 50): string[] {
-  const body = text.replace(/^---\n[\s\S]*?\n---/, "");
+  const body = text.replace(/^---\n[\s\S]*?\n---/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   const rules: string[] = [];
   for (const line of body.split("\n")) {
     const match = /^\s*[-*]\s+(.+)$/.exec(line);
