@@ -109,8 +109,15 @@ type SqliteDatabase = InstanceType<SqliteModule["DatabaseSync"]>;
 const nodeRequire = createRequire(import.meta.url);
 
 function loadSqlite(): SqliteModule {
-  // Loaded lazily: Vite's dev server cannot resolve node:sqlite statically.
-  return nodeRequire("node:sqlite") as SqliteModule;
+  // Loaded lazily: Vite's dev server cannot resolve node:sqlite statically, and
+  // the default in-memory log must work on Node 20 where node:sqlite is absent.
+  try {
+    return nodeRequire("node:sqlite") as SqliteModule;
+  } catch {
+    throw new Error(
+      "--sqlite requires Node 22.5+ because it uses node:sqlite. Omit --sqlite to use the in-memory event log, or upgrade Node.",
+    );
+  }
 }
 
 export class InMemoryEventLog extends BaseEventLog {
