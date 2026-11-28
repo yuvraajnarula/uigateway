@@ -11,7 +11,7 @@
       "elements": ["hero-heading", "hero-subtext", "hero-cta"],
       "attributes": { "interaction": "click", "content_size": "large", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["shadcn/card"],
     "tags": ["hero", "banner", "non-author"],
     "blind": true
   },
@@ -27,7 +27,7 @@
       "elements": ["data-table", "sort-header", "row-checkbox", "pagination"],
       "attributes": { "interaction": "complex", "content_size": "large", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["shadcn/table"],
     "tags": ["table", "data-grid", "non-author"],
     "blind": true
   },
@@ -43,7 +43,7 @@
       "elements": ["confirm-modal", "confirm-btn", "cancel-btn"],
       "attributes": { "interaction": "click", "content_size": "medium", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["shadcn/dialog"],
     "tags": ["modal", "dialog", "confirmation", "non-author"],
     "blind": true
   },
@@ -59,7 +59,7 @@
       "elements": ["email-input", "password-input", "confirm-input", "submit-btn", "error-text"],
       "attributes": { "interaction": "input", "content_size": "medium", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["chakra/input", "chakra/button"],
     "tags": ["form", "registration", "validation", "non-author"],
     "blind": true
   },
@@ -75,7 +75,7 @@
       "elements": ["tab-list", "tab-trigger", "tab-panel"],
       "attributes": { "interaction": "click", "content_size": "medium", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["mantine/tabs"],
     "tags": ["tabs", "navigation", "non-author"],
     "blind": true
   },
@@ -91,7 +91,7 @@
       "elements": ["toast-banner", "toast-icon", "dismiss-btn"],
       "attributes": { "interaction": "click", "content_size": "small", "required": false }
     },
-    "acceptable": [],
+    "acceptable": ["mui/snackbar"],
     "tags": ["toast", "notification", "non-author"],
     "blind": true
   },
@@ -107,7 +107,7 @@
       "elements": ["card", "card-image", "card-title", "card-text", "card-link"],
       "attributes": { "interaction": "none", "content_size": "large", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["shadcn/card"],
     "tags": ["card", "grid", "content", "non-author"],
     "blind": true
   },
@@ -123,7 +123,7 @@
       "elements": ["action-btn", "btn-icon"],
       "attributes": { "interaction": "click", "content_size": "small", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["shadcn/button"],
     "tags": ["button", "action", "non-author"],
     "blind": true
   },
@@ -139,7 +139,7 @@
       "elements": ["sidebar", "nav-item", "nav-icon"],
       "attributes": { "interaction": "click", "content_size": "medium", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["chakra/accordion", "chakra/menu"],
     "tags": ["sidebar", "navigation", "non-author"],
     "blind": true
   },
@@ -155,7 +155,7 @@
       "elements": ["gallery-image", "thumbnail", "lightbox", "caption"],
       "attributes": { "interaction": "click", "content_size": "large", "required": false }
     },
-    "acceptable": [],
+    "acceptable": ["mantine/card"],
     "tags": ["gallery", "media", "non-author"],
     "blind": true
   },
@@ -171,7 +171,7 @@
       "elements": ["stepper", "step-label", "step-icon", "next-btn", "prev-btn"],
       "attributes": { "interaction": "click", "content_size": "medium", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["mui/tabs"],
     "tags": ["stepper", "wizard", "non-author"],
     "blind": true
   },
@@ -187,8 +187,152 @@
       "elements": ["alert-banner", "alert-close", "alert-icon"],
       "attributes": { "interaction": "click", "content_size": "small", "required": true }
     },
-    "acceptable": [],
+    "acceptable": ["shadcn/alert"],
     "tags": ["alert", "feedback", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-08",
+    "split": "dev",
+    "project": "existing-shadcn",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-dev-08",
+      "intent_type": "form",
+      "description": "Contact form with name, email, message fields, submit button and success confirmation.",
+      "elements": ["name-input", "email-input", "message-textarea", "submit-btn", "success-text"],
+      "attributes": { "interaction": "input", "content_size": "medium", "required": true }
+    },
+    "acceptable": ["shadcn/input", "shadcn/textarea", "shadcn/button"],
+    "tags": ["form", "contact", "validation", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-09",
+    "split": "dev",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-na-dev-09",
+      "intent_type": "overlay",
+      "description": "User profile dropdown menu with account settings, logout option and avatar trigger.",
+      "elements": ["profile-menu", "menu-item", "avatar-trigger"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": true }
+    },
+    "acceptable": ["mui/select", "mui/menu"],
+    "tags": ["dropdown", "menu", "profile", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-10",
+    "split": "dev",
+    "project": "existing-chakra",
+    "design_md_file": "design-md/existing-chakra.md",
+    "intent": {
+      "id": "intent-na-dev-10",
+      "intent_type": "feedback",
+      "description": "Inline validation message with icon, dismiss button and color-coded severity.",
+      "elements": ["validation-message", "message-icon", "dismiss-btn"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": true }
+    },
+    "acceptable": ["chakra/alert"],
+    "tags": ["alert", "validation", "feedback", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-dev-11",
+    "split": "dev",
+    "project": "existing-mantine",
+    "design_md_file": "design-md/existing-mantine.md",
+    "intent": {
+      "id": "intent-na-dev-11",
+      "intent_type": "data_display",
+      "description": "Paginated user list with search filter, column sorting and row actions.",
+      "elements": ["user-list", "search-input", "sort-header", "row-action", "pagination"],
+      "attributes": { "interaction": "complex", "content_size": "large", "required": true }
+    },
+    "acceptable": ["mantine/table"],
+    "tags": ["table", "list", "pagination", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-06",
+    "split": "test",
+    "project": "existing-mui",
+    "design_md_file": "design-md/existing-mui.md",
+    "intent": {
+      "id": "intent-na-test-06",
+      "intent_type": "overlay",
+      "description": "Cookie consent banner with accept/reject buttons, settings link and dismiss option.",
+      "elements": ["cookie-banner", "accept-btn", "reject-btn", "settings-link"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": true }
+    },
+    "acceptable": ["mui/snackbar", "mui/alert"],
+    "tags": ["cookie", "banner", "consent", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-07",
+    "split": "test",
+    "project": "existing-chakra",
+    "design_md_file": "design-md/existing-chakra.md",
+    "intent": {
+      "id": "intent-na-test-07",
+      "intent_type": "media",
+      "description": "Product image carousel with thumbnails, autoplay toggle and caption.",
+      "elements": ["carousel-image", "thumbnail", "autoplay-toggle", "caption"],
+      "attributes": { "interaction": "click", "content_size": "large", "required": false }
+    },
+    "acceptable": ["chakra/card"],
+    "tags": ["carousel", "gallery", "media", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-08",
+    "split": "test",
+    "project": "greenfield-react",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-test-08",
+      "intent_type": "navigation",
+      "description": "Breadcrumbs navigation with current page highlight and clickable parent links.",
+      "elements": ["breadcrumb", "breadcrumb-item", "separator"],
+      "attributes": { "interaction": "click", "content_size": "small", "required": true }
+    },
+    "acceptable": ["shadcn/separator"],
+    "tags": ["breadcrumbs", "navigation", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-09",
+    "split": "test",
+    "project": "existing-mantine",
+    "design_md_file": "design-md/existing-mantine.md",
+    "intent": {
+      "id": "intent-na-test-09",
+      "intent_type": "form",
+      "description": "Multi-step checkout form with progress indicator, form fields and continue/cancel buttons.",
+      "elements": ["stepper", "form-field", "continue-btn", "cancel-btn"],
+      "attributes": { "interaction": "input", "content_size": "large", "required": true }
+    },
+    "acceptable": ["mantine/tabs", "mantine/button"],
+    "tags": ["checkout", "form", "stepper", "non-author"],
+    "blind": true
+  },
+  {
+    "item_id": "na-test-10",
+    "split": "test",
+    "project": "existing-shadcn",
+    "design_md_file": "design-md/default.md",
+    "intent": {
+      "id": "intent-na-test-10",
+      "intent_type": "overlay",
+      "description": "Delete confirmation modal with item name, confirm and cancel actions.",
+      "elements": ["confirm-modal", "item-name", "confirm-btn", "cancel-btn"],
+      "attributes": { "interaction": "click", "content_size": "medium", "required": true }
+    },
+    "acceptable": ["shadcn/dialog"],
+    "tags": ["modal", "confirmation", "delete", "non-author"],
     "blind": true
   }
 ]
