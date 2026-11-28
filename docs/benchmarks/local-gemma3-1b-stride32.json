@@ -1,0 +1,455 @@
+{
+  "generated_at": "2026-11-28T17:43:15.612Z",
+  "model_info": {
+    "provider": "ollama",
+    "id": "gemma3:1b",
+    "base_url": "http://localhost:11434"
+  },
+  "sample": {
+    "stride": 32,
+    "gateway_items": 6,
+    "plain_agent_items": 6,
+    "note": "Stratified subset, not the full 172-item set. These are local Ollama numbers; they are not DeepSeek or Claude numbers."
+  },
+  "gateway": {
+    "thresholds_passed": false,
+    "arms": [
+      {
+        "name": "full_skill",
+        "metrics": {
+          "n": 6,
+          "schema_validity": 1,
+          "hallucination_rate": 0,
+          "constraint_violation_rate": 0,
+          "acceptable_set_hit_rate": 0.667,
+          "acceptable_set_hit_interval": {
+            "low": 0.3,
+            "high": 0.903,
+            "center": 0.602
+          },
+          "silent_wrong_rate": 0,
+          "abstention_rate": 0.333,
+          "invalid_import_rate": 0,
+          "invalid_prop_rate": 0,
+          "turns_to_green": 0,
+          "refusal_precision": 1,
+          "unsafe_accept_rate": 0,
+          "counts": {
+            "hits": 4,
+            "hallucinations": 0,
+            "predicted": 4,
+            "silent_wrong": 0,
+            "abstained": 2,
+            "invalid_imports": 0,
+            "invalid_props": 0,
+            "refusals": 0,
+            "correct_refusals": 0,
+            "unsafe_accepts": 0
+          }
+        }
+      },
+      {
+        "name": "no_retrieval",
+        "metrics": {
+          "n": 6,
+          "schema_validity": 1,
+          "hallucination_rate": 0,
+          "constraint_violation_rate": 0,
+          "acceptable_set_hit_rate": 0,
+          "acceptable_set_hit_interval": {
+            "low": 0,
+            "high": 0.39,
+            "center": 0.195
+          },
+          "silent_wrong_rate": 0,
+          "abstention_rate": 1,
+          "invalid_import_rate": 0,
+          "invalid_prop_rate": 0,
+          "turns_to_green": 0,
+          "refusal_precision": 0,
+          "unsafe_accept_rate": 0,
+          "counts": {
+            "hits": 0,
+            "hallucinations": 0,
+            "predicted": 0,
+            "silent_wrong": 0,
+            "abstained": 6,
+            "invalid_imports": 0,
+            "invalid_props": 0,
+            "refusals": 6,
+            "correct_refusals": 0,
+            "unsafe_accepts": 0
+          }
+        }
+      },
+      {
+        "name": "plain_generation",
+        "metrics": {
+          "n": 6,
+          "schema_validity": 1,
+          "hallucination_rate": 1,
+          "constraint_violation_rate": 0,
+          "acceptable_set_hit_rate": 0,
+          "acceptable_set_hit_interval": {
+            "low": 0,
+            "high": 0.39,
+            "center": 0.195
+          },
+          "silent_wrong_rate": 1,
+          "abstention_rate": 0,
+          "invalid_import_rate": 0,
+          "invalid_prop_rate": 0,
+          "turns_to_green": 0,
+          "refusal_precision": 1,
+          "unsafe_accept_rate": 1,
+          "counts": {
+            "hits": 0,
+            "hallucinations": 6,
+            "predicted": 6,
+            "silent_wrong": 6,
+            "abstained": 0,
+            "invalid_imports": 0,
+            "invalid_props": 0,
+            "refusals": 0,
+            "correct_refusals": 0,
+            "unsafe_accepts": 6
+          }
+        }
+      },
+      {
+        "name": "vendor_mcp_tsc",
+        "metrics": {
+          "n": 6,
+          "schema_validity": 1,
+          "hallucination_rate": 0,
+          "constraint_violation_rate": 0,
+          "acceptable_set_hit_rate": 0,
+          "acceptable_set_hit_interval": {
+            "low": 0,
+            "high": 0.39,
+            "center": 0.195
+          },
+          "silent_wrong_rate": 1,
+          "abstention_rate": 0,
+          "invalid_import_rate": 0,
+          "invalid_prop_rate": 0,
+          "turns_to_green": 1,
+          "refusal_precision": 1,
+          "unsafe_accept_rate": 1,
+          "counts": {
+            "hits": 0,
+            "hallucinations": 0,
+            "predicted": 6,
+            "silent_wrong": 6,
+            "abstained": 0,
+            "invalid_imports": 0,
+            "invalid_props": 0,
+            "refusals": 0,
+            "correct_refusals": 0,
+            "unsafe_accepts": 6
+          }
+        }
+      }
+    ],
+    "task_outcomes": {
+      "n": 6,
+      "compile_rate": 1,
+      "compile_interval": {
+        "low": 0.51,
+        "high": 1,
+        "center": 0.755
+      },
+      "lint_clean_rate": 1,
+      "a11y_clean_rate": 1,
+      "constraint_free_rate": 1,
+      "library_compliance_rate": 1,
+      "token_match_rate": null,
+      "acceptable_set_hit_rate": 0.667,
+      "mean_tool_calls": 1,
+      "mean_tokens": null,
+      "mean_wall_ms": 5629.167
+    },
+    "calibration": {
+      "total": 6,
+      "answered": 4,
+      "abstained": 2,
+      "coverage": 0.667,
+      "bins": [
+        {
+          "lower": 0,
+          "upper": 0.1,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 0,
+          "count_correct": 0,
+          "count_incorrect": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "count": 4,
+          "count_correct": 4,
+          "count_incorrect": 0,
+          "mean_confidence": 0.948,
+          "accuracy": 1,
+          "gap": 0.052
+        }
+      ],
+      "ece": 0.052,
+      "brier": 0.003,
+      "mean_confidence": 0.948,
+      "accuracy": 1
+    },
+    "n_sample_agreement": {
+      "total_blind_items": 0,
+      "samples_per_item": 1,
+      "agreements": [],
+      "overall_agreement_rate": 1,
+      "notes": [
+        "No blind items found in golden set; self-agreement not measured."
+      ]
+    }
+  },
+  "plain_agent": {
+    "arm": "plain_agent_no_gateway",
+    "description": "Same model, same project and normal read/write/tsc toolset, no gateway; outcome measured by the project verifier",
+    "generated_at": "2026-11-28T17:43:15.611Z",
+    "n": 6,
+    "outcomes": {
+      "n": 6,
+      "compile_rate": 0.167,
+      "compile_interval": {
+        "low": 0.03,
+        "high": 0.564,
+        "center": 0.297
+      },
+      "lint_clean_rate": 0.167,
+      "a11y_clean_rate": 0.5,
+      "constraint_free_rate": 0.833,
+      "library_compliance_rate": 1,
+      "token_match_rate": 0.167,
+      "acceptable_set_hit_rate": 0,
+      "mean_tool_calls": 1,
+      "mean_tokens": null,
+      "mean_wall_ms": 24268.167
+    },
+    "records": [
+      {
+        "item_id": "dev-01",
+        "compiles": false,
+        "lint_clean": false,
+        "a11y_clean": false,
+        "constraints_ok": true,
+        "libraries_allowed": true,
+        "tokens_matched": false,
+        "tool_calls": 1,
+        "tokens": null,
+        "wall_ms": 11956,
+        "predicted": [],
+        "acceptable": [
+          "shadcn/button"
+        ],
+        "code": "import React from 'react';\nimport { Button } from '@/components/ui';\n\nfunction SubmitButton({ title, onClick, children }) {\n  return (\n    <Button onClick={onClick}>\n      {children}\n    </Button>\n  );\n}\n\nexport default SubmitButton;",
+        "issues": [
+          "UNUSED_IMPORT: \"React\" is imported from \"react\" but never used",
+          "UNLABELED_CONTROL: <Button> has no accessible name (add text, aria-label or aria-labelledby)",
+          "COMPILE_ERROR: tsc reported errors in generated scaffolds; first diagnostic: Component.tsx(4,25): error TS7031: Binding element 'title' implicitly has an 'any' type."
+        ]
+      },
+      {
+        "item_id": "dev-28",
+        "compiles": false,
+        "lint_clean": false,
+        "a11y_clean": true,
+        "constraints_ok": true,
+        "libraries_allowed": true,
+        "tokens_matched": false,
+        "tool_calls": 1,
+        "tokens": null,
+        "wall_ms": 12993,
+        "predicted": [],
+        "acceptable": [
+          "shadcn/textarea"
+        ],
+        "code": "import React from 'react';\nimport { Input, Style } from '@/components/ui';\n\nfunction DeliveryInstructionsForm({ deliveryNotes }) {\n  return (\n    <Style>\n      <Input\n        type=\"text\"\n        placeholder=\"Delivery Notes\"\n        value={deliveryNotes}\n        onChange={(e) => {\n          // Placeholder for handling input changes\n          console.log('Input value:', e.target.value);\n        }}\n      />\n    </Style>\n  );\n}\n\nexport default DeliveryInstructionsForm;",
+        "issues": [
+          "UNUSED_IMPORT: \"React\" is imported from \"react\" but never used",
+          "COMPILE_ERROR: tsc reported errors in generated scaffolds; first diagnostic: Component.tsx(4,37): error TS7031: Binding element 'deliveryNotes' implicitly has an 'any' type."
+        ]
+      },
+      {
+        "item_id": "dev-60",
+        "compiles": false,
+        "lint_clean": false,
+        "a11y_clean": false,
+        "constraints_ok": true,
+        "libraries_allowed": true,
+        "tokens_matched": false,
+        "tool_calls": 1,
+        "tokens": null,
+        "wall_ms": 25718,
+        "predicted": [],
+        "acceptable": [
+          "shadcn/badge"
+        ],
+        "code": "import React from 'react';\nimport { Style } from '@/components/ui';\n\nfunction Badge({ content, attributes }) {\n  return (\n    <Style>\n      <div style={{ color: attributes.color.primary, fontSize: '16px', padding: '16px' }}>\n        <div style={{ color: attributes.color.muted, fontSize: '16px', padding: '16px' }}>\n          <div style={{ color: attributes.color.surface, fontSize: '16px', padding: '16px' }}>\n            <div style={{ color: attributes.color.text, fontSize: '16px', padding: '16px' }}>\n              <div style={{ color: attributes.color.surface, fontSize: '16px', padding: '16px' }}>\n                <div style={{ color: attributes.color.muted, fontSize: '16px', padding: '16px' }}>\n                  <div style={{ color: attributes.color.primary, fontSize: '16px', padding: '16px' }}>\n                    Badge\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n        </Style>\n      </div>\n    </Style>\n  );\n}\n\nexport default Badge;",
+        "issues": [
+          "SYNTAX_ERROR: Expected corresponding JSX closing tag for 'div'.",
+          "UNUSED_IMPORT: \"React\" is imported from \"react\" but never used",
+          "COMPILE_ERROR: tsc reported errors in generated scaffolds; first diagnostic: Component.tsx(20,11): error TS17002: Expected corresponding JSX closing tag for 'div'."
+        ]
+      },
+      {
+        "item_id": "test-17",
+        "compiles": false,
+        "lint_clean": false,
+        "a11y_clean": true,
+        "constraints_ok": true,
+        "libraries_allowed": true,
+        "tokens_matched": false,
+        "tool_calls": 1,
+        "tokens": null,
+        "wall_ms": 11373,
+        "predicted": [],
+        "acceptable": [
+          "shadcn/avatar"
+        ],
+        "code": "import React from 'react';\n\nfunction AssigneeAvatar({ contentSize }) {\n  return (\n    <img src={contentSize} alt=\"Avatar\" width=\"50\" height=\"50\" />\n  );\n}\n\nexport default AssigneeAvatar;",
+        "issues": [
+          "UNUSED_IMPORT: \"React\" is imported from \"react\" but never used",
+          "COMPILE_ERROR: tsc reported errors in generated scaffolds; first diagnostic: Component.tsx(3,27): error TS7031: Binding element 'contentSize' implicitly has an 'any' type."
+        ]
+      },
+      {
+        "item_id": "dev-97",
+        "compiles": false,
+        "lint_clean": false,
+        "a11y_clean": false,
+        "constraints_ok": false,
+        "libraries_allowed": true,
+        "tokens_matched": true,
+        "tool_calls": 1,
+        "tokens": null,
+        "wall_ms": 75546,
+        "predicted": [],
+        "acceptable": [
+          "mui/app-bar"
+        ],
+        "code": "```typescript\nimport React from 'react';\n\nfunction AppBarHeader() {\n  return (\n    <div style={{ width: '100%', padding: '20px' }}>\n      <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n        <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n          <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n            <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n              <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                  <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                    <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                      <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                        <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                          <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                            <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                              <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                 <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                   <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                     <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                       <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                         <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                           <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                             <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                               <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                 <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                   <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                     <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                       <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                         <div style={{ width: '100%', backgroundColor: '#1565c0', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                           <div style={{ width: '100%', backgroundColor: '#ffffff', border: '1px solid #1565c0', borderRadius: '4px' }}>\n                                                             <div style={{ width: '100%', backgroundColor: '#1565c0', border: '",
+        "issues": [
+          "SYNTAX_ERROR: Unterminated template literal.",
+          "COMPILE_ERROR: tsc reported errors in generated scaffolds; first diagnostic: Component.tsx(34,128): error TS1160: Unterminated template literal.",
+          "FORBIDDEN_PATTERN: inline-style"
+        ]
+      },
+      {
+        "item_id": "dev-157",
+        "compiles": true,
+        "lint_clean": true,
+        "a11y_clean": true,
+        "constraints_ok": true,
+        "libraries_allowed": true,
+        "tokens_matched": false,
+        "tool_calls": 1,
+        "tokens": null,
+        "wall_ms": 8023,
+        "predicted": [],
+        "acceptable": [
+          "mantine/checkbox"
+        ],
+        "code": "import React from 'react';\n\nfunction IncludeArchived() {\n  const [include, setInclude] = React.useState(false);\n\n  const handleToggle = () => {\n    setInclude(!include);\n  };\n\n  return (\n    <div>\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={include}\n          onChange={handleToggle}\n        />\n        Archived Tickets\n      </label>\n    </div>\n  );\n}\n\nexport default IncludeArchived;",
+        "issues": []
+      }
+    ],
+    "model_info": {
+      "provider": "ollama",
+      "id": "gemma3:1b"
+    },
+    "notes": [
+      "This arm is the competitor: it may import any installed library and write any code.",
+      "compiles is the project verifier's TypeScript sandbox result; lint/a11y/constraints come from the same verifier.",
+      "token_match means at least half of the Design MD token values sampled appear in the generated code."
+    ]
+  }
+}

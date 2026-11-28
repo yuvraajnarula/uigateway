@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-11-28T17:11:32.870Z",
+  "results": [
+    {
+      "name": "vite-react-template",
+      "repo": "https://github.com/vitejs/vite.git",
+      "ref": "main",
+      "resolved_commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+      "cloned": true,
+      "detected": true,
+      "framework": "vite-react",
+      "styling": [
+        "plain-css"
+      ],
+      "libraries": [],
+      "local_components": 0,
+      "needs_input": [
+        "project is marked existing but no UI libraries or local components were found"
+      ],
+      "design_md_ok": true,
+      "design_sources": [
+        "src/index.css"
+      ]
+    }
+  ]
+}
