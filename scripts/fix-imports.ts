@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 
 const DIST = "dist/packages";
@@ -30,14 +30,37 @@ function rewriteFile(file: string): void {
     const patterns = [
       `from "${alias}"`,
       `from '${alias}'`,
+      `import("${alias}")`,
+      `import('${alias}')`,
     ];
     for (const pattern of patterns) {
       if (content.includes(pattern)) {
-        content = content.split(pattern).join(`from "${importPath}"`);
+        content = content.split(pattern).join(pattern.startsWith("import(")
+          ? `import("${importPath}")`
+          : `from "${importPath}"`);
         changed = true;
       }
     }
   }
+
+  // Node ESM requires a file extension. TypeScript emitted extensionless
+  // relative specifiers because the source uses the bundler resolution; add
+  // .js for compiled local modules, leaving assets and already-correct paths.
+  content = content.replace(/(from\s+["']|import\(\s*["'])(\.[^"']*)(["'])/g, (whole, prefix, specifier, suffix) => {
+    if (/\.(js|mjs|cjs|json|css|node)$/.test(specifier)) return whole;
+    // A directory import compiles to <dir>/index.js, not <dir>.js.
+    const direct = join(fileDir, `${specifier}.js`);
+    if (existsSync(direct)) {
+      changed = true;
+      return `${prefix}${specifier}.js${suffix}`;
+    }
+    const index = join(fileDir, specifier, "index.js");
+    if (existsSync(index)) {
+      changed = true;
+      return `${prefix}${specifier.replace(/\/$/, "")}/index.js${suffix}`;
+    }
+    return whole;
+  });
 
   if (changed) {
     writeFileSync(file, content);
@@ -62,6 +85,12 @@ const cliFile = join(DIST, "transports/src/cli.js");
 const cliContent = readFileSync(cliFile, "utf8");
 if (cliContent.startsWith("#!/usr/bin/env tsx")) {
   writeFileSync(cliFile, "#!/usr/bin/env node\n" + cliContent.slice("#!/usr/bin/env tsx\n".length));
+}
+// Make the bin executable in the packed tarball (Windows ignores this bit).
+try {
+  chmodSync(cliFile, 0o755);
+} catch {
+  // non-POSIX filesystem
 }
 
 console.log("Rewrote @uigw/* imports to relative paths in dist/");
