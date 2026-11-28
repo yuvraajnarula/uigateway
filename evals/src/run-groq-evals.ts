@@ -52,6 +52,7 @@ async function main(): Promise<number> {
   const unrankedSelector = createOpenAiCompatibleSelectionModel({ ...options, maxTokens: 50 });
   const plainCall = createOpenAiCompatibleCall(options);
   const limit = parseLimit(process.env.UIGW_EVAL_LIMIT);
+  const stride = parseStride(process.env.UIGW_EVAL_STRIDE);
 
   const report = await runComparison({
     model: selector,
@@ -59,6 +60,7 @@ async function main(): Promise<number> {
     plainCall,
     modelInfo: { provider: "groq", id: model },
     ...(limit ? { limit } : {}),
+    ...(stride ? { stride } : {}),
     nSamples: 5,
     blindOnly: true,
   });
@@ -79,6 +81,15 @@ function parseLimit(raw: string | undefined): number | undefined {
   const value = Number(raw);
   if (!Number.isInteger(value) || value <= 0) {
     throw new Error("UIGW_EVAL_LIMIT must be a positive integer");
+  }
+  return value;
+}
+
+function parseStride(raw: string | undefined): number | undefined {
+  if (!raw) return undefined;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 2) {
+    throw new Error("UIGW_EVAL_STRIDE must be an integer >= 2");
   }
   return value;
 }
