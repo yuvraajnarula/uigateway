@@ -18,6 +18,7 @@ Options:
   --output-dir <dir>     Output directory for labels (default: out/blind-labels/<annotator>)
   --limit <n>            Limit items to label in this session
   --blind-only           Only label items with blind: true flag
+  --relabel <fraction>   Re-label this fraction (e.g. 0.15) to measure self-agreement
   --help, -h             Show this help
 
 Example:
@@ -48,6 +49,9 @@ Format: library/component (e.g., shadcn/button, mui/text-field)
   const limit = limitIdx !== -1 && limitIdx + 1 < args.length ? parseInt(args[limitIdx + 1], 10) : undefined;
 
   const blindOnly = args.includes("--blind-only");
+  const relabelIdx = args.indexOf("--relabel");
+  const relabelFraction =
+    relabelIdx !== -1 && relabelIdx + 1 < args.length ? Number(args[relabelIdx + 1]) : undefined;
 
   try {
     await blindLabelCommand(fixturesDir(), {
@@ -56,6 +60,7 @@ Format: library/component (e.g., shadcn/button, mui/text-field)
       outputDir,
       limit,
       blindOnly,
+      ...(relabelFraction && Number.isFinite(relabelFraction) ? { relabelFraction } : {}),
     });
     return 0;
   } catch (error) {

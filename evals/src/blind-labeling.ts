@@ -59,6 +59,8 @@ export async function blindLabelCommand(
     limit?: number;
     /** Only label items with blind: true. */
     blindOnly?: boolean;
+    /** Re-label this fraction (e.g. 0.15) on a second pass to measure self-agreement. */
+    relabelFraction?: number;
   },
 ): Promise<void> {
   const inputPath = options.inputFile ?? join(fixturesDir, "blind-labeling.json");
@@ -200,6 +202,50 @@ export async function blindLabelCommand(
       writeFileSync(sessionPath, JSON.stringify({ ...session, items_labeled: session.items_labeled }, null, 2));
 
       process.stdout.write(`  recorded: ${answer}\n`);
+    }
+
+    const fraction = options.relabelFraction ?? 0;
+    if (fraction > 0) {
+      const firstPass = readFileSync(labelsPath, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as BlindLabelRecord);
+      if (firstPass.length > 0) {
+        const wanted = Math.max(1, Math.round(firstPass.length * Math.min(1, fraction)));
+        const step = Math.max(1, Math.floor(firstPass.length / wanted));
+        const sampled = firstPass.filter((_, index) => index % step === 0).slice(0, wanted);
+        process.stdout.write(`\n=== RELABEL PASS (${sampled.length} of ${firstPass.length}, self-agreement) ===\n`);
+        process.stdout.write(`Re-answer the same items without looking at your first answer.\n`);
+        const relabels: Array<{ item_id: string; first: string; second: string; match: boolean }> = [];
+        for (const record of sampled) {
+          const item = items.find((candidate) => candidate.item_id === record.item_id);
+          if (!item) continue;
+          process.stdout.write(`\n${item.item_id} — ${item.intent_type}\n  Description: ${item.description}\n`);
+          const answer = await ask(`  Relabel component ID (or skip) > `);
+          if (!answer || answer === "skip" || answer === "quit") continue;
+          if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(answer)) {
+            process.stdout.write(`  Invalid format; skipped\n`);
+            continue;
+          }
+          relabels.push({ item_id: record.item_id, first: record.label ?? "", second: answer, match: record.label === answer });
+        }
+        const matches = relabels.filter((entry) => entry.match).length;
+        writeFileSync(
+          join(outputDir, "self-agreement.json"),
+          JSON.stringify(
+            {
+              annotator_id: options.annotatorId,
+              sampled: relabels.length,
+              matches,
+              rate: relabels.length > 0 ? matches / relabels.length : null,
+              relabels,
+            },
+            null,
+            2,
+          ),
+        );
+        process.stdout.write(`\nSelf-agreement: ${matches}/${relabels.length} (${((relabels.length ? matches / relabels.length : 0) * 100).toFixed(1)}%)\n`);
+      }
     }
   } finally {
     rl.close();
