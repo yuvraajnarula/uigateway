@@ -1,0 +1,192 @@
+{
+  "library": "shadcn",
+  "package_name": "shadcn",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "shadcn/button",
+      "name": "Button",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/input",
+      "name": "Input",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/textarea",
+      "name": "Textarea",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/label",
+      "name": "Label",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/card",
+      "name": "Card",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/table",
+      "name": "Table",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/dialog",
+      "name": "Dialog",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/select",
+      "name": "Select",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/badge",
+      "name": "Badge",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/alert",
+      "name": "Alert",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/tabs",
+      "name": "Tabs",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/navigation-menu",
+      "name": "NavigationMenu",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/avatar",
+      "name": "Avatar",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/progress",
+      "name": "Progress",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/checkbox",
+      "name": "Checkbox",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/switch",
+      "name": "Switch",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/skeleton",
+      "name": "Skeleton",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/separator",
+      "name": "Separator",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/tooltip",
+      "name": "Tooltip",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/radio-group",
+      "name": "RadioGroup",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/slider",
+      "name": "Slider",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/accordion",
+      "name": "Accordion",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "shadcn/popover",
+      "name": "Popover",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

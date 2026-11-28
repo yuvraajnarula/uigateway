@@ -1,0 +1,192 @@
+{
+  "library": "mantine",
+  "package_name": "@mantine/core",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "mantine/button",
+      "name": "Button",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/text-input",
+      "name": "TextInput",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/textarea",
+      "name": "Textarea",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/card",
+      "name": "Card",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/table",
+      "name": "Table",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/modal",
+      "name": "Modal",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/alert",
+      "name": "Alert",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/tabs",
+      "name": "Tabs",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/select",
+      "name": "Select",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/badge",
+      "name": "Badge",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/avatar",
+      "name": "Avatar",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/progress",
+      "name": "Progress",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/checkbox",
+      "name": "Checkbox",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/switch",
+      "name": "Switch",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/tooltip",
+      "name": "Tooltip",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/divider",
+      "name": "Divider",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/skeleton",
+      "name": "Skeleton",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/radio",
+      "name": "Radio",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/chip",
+      "name": "Chip",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/number-input",
+      "name": "NumberInput",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/slider",
+      "name": "Slider",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/pagination",
+      "name": "Pagination",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "mantine/rating",
+      "name": "Rating",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

@@ -1,0 +1,38 @@
+name: kb-freshness
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Compare installed library types with KB snapshots
+        run: npx tsx scripts/generate-kb.ts
+      - name: Conformance suite
+        run: npx vitest run packages/adapters/src/conformance.test.ts
+      - name: Open a PR when the generated surface changed
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(kb): refresh generated library snapshots"
+          title: "chore(kb): refresh generated library snapshots"
+          body: |
+            Generated from the installed `@mui/material`, `@chakra-ui/react`,
+            `@mantine/core` and shadcn exports. Review `unmatched` entries; a
+            library release that removes an export must be a manifest change, not
+            a silent drop. The conformance suite ran before this PR was opened.
+          branch: chore/kb-freshness
+          delete-branch: true
+          add-paths: |
+            evals/fixtures/kb-generated

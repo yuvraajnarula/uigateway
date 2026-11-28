@@ -25,6 +25,7 @@ export interface IngestedLibrary {
   package_name: string;
   availability: Availability;
   adapter_notes?: string;
+  maturity?: "ga" | "experimental";
   entries: ComponentEntry[];
   report: IngestReport;
 }
@@ -124,6 +125,7 @@ export function ingestManifest(source: KbSource): IngestedLibrary {
     package_name: manifest.package_name,
     availability: source.availability,
     ...(manifest.notes ? { adapter_notes: manifest.notes } : {}),
+    ...(manifest.maturity ? { maturity: manifest.maturity } : {}),
     entries,
     report: { library: manifest.library, accepted: entries.length, quarantined },
   };

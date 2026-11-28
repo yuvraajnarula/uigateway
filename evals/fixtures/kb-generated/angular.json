@@ -1,0 +1,72 @@
+{
+  "library": "angular",
+  "package_name": "@angular/core",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "angular/button",
+      "name": "ButtonComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/input",
+      "name": "InputComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/card",
+      "name": "CardComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/modal",
+      "name": "ModalComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/table",
+      "name": "TableComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/alert",
+      "name": "AlertComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/tabs",
+      "name": "TabsComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "angular/select",
+      "name": "SelectComponent",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

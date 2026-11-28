@@ -1,0 +1,72 @@
+{
+  "library": "bootstrap",
+  "package_name": "bootstrap",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "bootstrap/button",
+      "name": "Button",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/input",
+      "name": "Input",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/card",
+      "name": "Card",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/modal",
+      "name": "Modal",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/table",
+      "name": "Table",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/alert",
+      "name": "Alert",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/tabs",
+      "name": "Tabs",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "bootstrap/select",
+      "name": "Select",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

@@ -85,6 +85,8 @@ export const AdapterManifestSchema = z.object({
   package_name: z.string().default(""),
   source_url: z.string().optional(),
   notes: z.string().optional(),
+  /** GA adapters have labeled eval data; experimental ones do not. */
+  maturity: z.enum(["ga", "experimental"]).optional(),
   entries: z.array(z.unknown()),
 });
 export type AdapterManifest = z.infer<typeof AdapterManifestSchema>;

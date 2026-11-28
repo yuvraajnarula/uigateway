@@ -1,0 +1,72 @@
+{
+  "library": "svelte",
+  "package_name": "svelte",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "svelte/button",
+      "name": "Button",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/input",
+      "name": "Input",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/card",
+      "name": "Card",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/modal",
+      "name": "Modal",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/table",
+      "name": "Table",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/alert",
+      "name": "Alert",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/tabs",
+      "name": "Tabs",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "svelte/select",
+      "name": "Select",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

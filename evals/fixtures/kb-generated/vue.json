@@ -1,0 +1,72 @@
+{
+  "library": "vue",
+  "package_name": "vue",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "vue/button",
+      "name": "Button",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/input",
+      "name": "Input",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/card",
+      "name": "Card",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/modal",
+      "name": "Modal",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/table",
+      "name": "Table",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/alert",
+      "name": "Alert",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/tabs",
+      "name": "Tabs",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "vue/select",
+      "name": "Select",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

@@ -16,6 +16,7 @@ export interface KbLibraryMeta {
   package_name: string;
   availability: Availability;
   adapter_notes?: string;
+  maturity?: "ga" | "experimental";
   entry_count: number;
 }
 
@@ -76,6 +77,7 @@ export class KnowledgeBase {
         package_name: ingested.package_name,
         availability: ingested.availability,
         ...(ingested.adapter_notes ? { adapter_notes: ingested.adapter_notes } : {}),
+        ...(ingested.maturity ? { maturity: ingested.maturity } : {}),
         entry_count: ingested.entries.length,
       };
       entries.push(...ingested.entries);
