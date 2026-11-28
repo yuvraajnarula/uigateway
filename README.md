@@ -21,6 +21,21 @@ safely it returns a typed refusal that names what is missing.
 - **Protocol with ownership.** Leases, a hash-chained append-only event log,
   idempotency, and `RETURNED` as the only exit.
 
+## Installation
+
+```bash
+npm install ui-gateway
+```
+
+Then configure the MCP server for your target project:
+
+```bash
+npx ui-gateway mcp:config --project /absolute/path/to/your/app
+```
+
+This prints a ready-to-paste MCP client config. The gateway never writes to your
+project — it returns scaffolds, mappings, and typed refusals for you to apply.
+
 This repo implements Phases 0-8 of
 [`UI Gateway Final Project Roadmap.md`](./UI%20Gateway%20Final%20Project%20Roadmap.md).
 Phase 8 features (render/axe checks, bundle-size scoring) are opt-in. See
