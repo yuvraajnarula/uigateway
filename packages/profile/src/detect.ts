@@ -386,3 +386,60 @@ export function profileFromDir(dir: string): ProjectProfile {
 export function projectRootOf(file: string): string {
   return dirname(join(file));
 }
+
+interface CachedProfile {
+  key: string;
+  profile: ProjectProfile;
+}
+
+const profileCache = new Map<string, CachedProfile>();
+
+/**
+ * detectProject memoized on a cheap fingerprint of the files that drive
+ * detection. Repeated `detect_project` calls in one session do not rescan the
+ * whole tree; any package.json/lockfile/tsconfig/components.json mtime or size
+ * change invalidates the entry. Call `clearProjectCache()` in tests that edit
+ * fixtures in place.
+ */
+export function detectProjectCached(
+  projectDir: string,
+  options: DetectOptions = {},
+): ProjectProfile {
+  const root = projectDir;
+  const cacheKey = `${root}\u0000${options.mode ?? ""}`;
+  const fingerprint = projectFingerprint(root);
+  const cached = profileCache.get(cacheKey);
+  if (cached && cached.key === fingerprint) return cached.profile;
+  const profile = detectProject(root, options);
+  profileCache.set(cacheKey, { key: fingerprint, profile });
+  return profile;
+}
+
+export function clearProjectCache(): void {
+  profileCache.clear();
+}
+
+function projectFingerprint(root: string): string {
+  const names = [
+    "package.json",
+    "components.json",
+    "tsconfig.json",
+    "tsconfig.app.json",
+    "pnpm-lock.yaml",
+    "package-lock.json",
+    "yarn.lock",
+    "bun.lockb",
+    "bun.lock",
+  ];
+  return names
+    .map((name) => {
+      const path = join(root, name);
+      try {
+        const stats = statSync(path);
+        return `${name}:${stats.mtimeMs}:${stats.size}`;
+      } catch {
+        return `${name}:-`;
+      }
+    })
+    .join("|");
+}

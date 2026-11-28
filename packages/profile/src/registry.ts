@@ -28,7 +28,8 @@ export const KNOWN_LIBRARIES: LibraryDefinition[] = [
   { id: "chakra", packages: ["@chakra-ui/react"], styling: "css-in-js", adapter: "chakra" },
   { id: "mantine", packages: ["@mantine/core"], styling: "css-in-js", adapter: "mantine" },
   { id: "antd", packages: ["antd"], styling: "css-in-js", adapter: null },
-  { id: "radix", packages: ["@radix-ui/react-dialog"], styling: "plain-css", adapter: null },
+  { id: "nuxt-ui", packages: ["@nuxt/ui"], styling: "tailwind", adapter: "nuxt-ui" },
+  { id: "radix", packages: ["radix-ui"], styling: "plain-css", adapter: "radix" },
   { id: "daisyui", packages: ["daisyui"], styling: "tailwind", adapter: null },
   { id: "bootstrap", packages: ["bootstrap", "react-bootstrap"], styling: "plain-css", adapter: null },
 ];
@@ -41,6 +42,7 @@ export interface FrameworkDefinition {
 
 export const KNOWN_FRAMEWORKS: FrameworkDefinition[] = [
   { id: "next", packages: ["next"] },
+  { id: "nuxt", packages: ["nuxt", "nuxt3"] },
   { id: "vite-react", packages: ["vite", "react"], requiresAll: ["vite", "react"] },
   { id: "react", packages: ["react"] },
   { id: "vue", packages: ["vue"] },

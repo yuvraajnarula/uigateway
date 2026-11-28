@@ -54,6 +54,26 @@ export function deriveLocalComponents(
         exported: true,
       });
     }
+
+    // Re-exports are how many design systems surface a library component under
+    // a local name. Record them as local components that wrap the module, even
+    // though their props live in the dependency rather than this file.
+    for (const reExport of collectReExports(source)) {
+      const key = `${reExport.name}:${file}:reexport`;
+      if (seen.has(key)) continue;
+      if (components.some((component) => component.name === reExport.name && component.file === relativePosix(projectRoot, file))) {
+        continue;
+      }
+      seen.add(key);
+      components.push({
+        name: reExport.name,
+        file: relativePosix(projectRoot, file),
+        import_path: reExport.module,
+        props: [],
+        exported: true,
+        wraps: [reExport.module],
+      });
+    }
   }
 
   return components;
@@ -101,8 +121,58 @@ function collectComponentDeclarations(
         }
       }
     }
+
+    // Class components: props come from the first type argument of the
+    // `extends React.Component<Props>` heritage clause.
+    if (ts.isClassDeclaration(statement) && statement.name && isExported(statement)) {
+      if (!isComponentName(statement.name.text)) continue;
+      found.push({
+        name: statement.name.text,
+        props: propsFromClass(statement, propsTypes),
+      });
+    }
   }
 
+  return found;
+}
+
+function propsFromClass(
+  declaration: ts.ClassDeclaration,
+  propsTypes: Map<string, PropsTypeDeclaration>,
+): Array<{ name: string; optional: boolean }> {
+  const heritage = declaration.heritageClauses?.find(
+    (clause) => clause.token === ts.SyntaxKind.ExtendsKeyword,
+  );
+  const type = heritage?.types[0]?.typeArguments?.[0];
+  if (!type) return [];
+  const props: Array<{ name: string; optional: boolean }> = [];
+  for (const member of typeMembers(type, propsTypes)) {
+    if (ts.isPropertySignature(member) && member.name) {
+      props.push({
+        name: member.name.getText().replace(/["']/g, ""),
+        optional: Boolean(member.questionToken),
+      });
+    }
+  }
+  const deduped = new Map<string, { name: string; optional: boolean }>();
+  for (const prop of props) deduped.set(prop.name, prop);
+  return [...deduped.values()];
+}
+
+function collectReExports(source: ts.SourceFile): Array<{ name: string; module: string }> {
+  const found: Array<{ name: string; module: string }> = [];
+  for (const statement of source.statements) {
+    if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier) continue;
+    if (!ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const module = statement.moduleSpecifier.text;
+    const clause = statement.exportClause;
+    if (!clause || !ts.isNamedExports(clause)) continue;
+    for (const element of clause.elements) {
+      const exported = element.name.text;
+      if (!isComponentName(exported)) continue;
+      found.push({ name: exported, module });
+    }
+  }
   return found;
 }
 
