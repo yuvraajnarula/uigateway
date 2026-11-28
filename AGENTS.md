@@ -178,7 +178,8 @@ Quarantined entries fail conformance.
 - MCP is newline-delimited JSON-RPC over stdio, not Content-Length framing.
 - The MCP server writes readiness to stderr; stdout is protocol-only.
 - `evals/out/`, `.tmp/`, `*.sqlite` are ignored; do not commit them.
-- The repo is private and not published to npm. Distribution is
-  `SKILL.md` + `references/` + `examples/` plus a generated MCP config.
+- The repo is published to npm as `ui-gateway`. Distribution includes the npm
+  package plus `SKILL.md`, `references/`, `examples/`, and a generated MCP config.
+  Install with `npm install ui-gateway`, then run `npx ui-gateway mcp:config --project <app>`.
 - Chakra v3 dotted namespaces (`Table.Root`) are intentionally parked; the
   adapter targets v2 flat exports.

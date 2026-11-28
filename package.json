@@ -1,13 +1,50 @@
 {
   "name": "ui-gateway",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "UI Gateway: turns a design handoff into verified, library-specific UI component mappings.",
+  "license": "MIT",
+  "author": "yuvraajnarula",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuvraajnarula/uigateway.git"
+  },
+  "homepage": "https://github.com/yuvraajnarula/uigateway#readme",
+  "bugs": {
+    "url": "https://github.com/yuvraajnarula/uigateway/issues"
+  },
+  "keywords": [
+    "ui",
+    "gateway",
+    "design-system",
+    "component-mapping",
+    "shadcn",
+    "mui",
+    "chakra",
+    "mantine",
+    "mcp",
+    "typescript"
+  ],
   "workspaces": [
     "packages/*",
     "evals"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "packages/",
+    "evals/",
+    "scripts/",
+    "references/",
+    "SKILL.md",
+    "README.md",
+    "NON-GOALS.md",
+    "AGENTS.md"
+  ],
+  "bin": {
+    "ui-gateway": "packages/transports/src/cli.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",

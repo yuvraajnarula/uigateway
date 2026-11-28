@@ -148,6 +148,34 @@ Endpoints:
 - `GET /project?path=.` — detect a project profile.
 - `GET /kb?library=shadcn` — describe the knowledge base.
 
+## Publishing
+
+UI Gateway is published to npm as `ui-gateway`. The internal `@uigw/*` workspace
+packages are kept private; consumers install the root package which bundles the
+full gateway, CLI, MCP server, and HTTP server.
+
+```bash
+npm install ui-gateway
+```
+
+Then configure the MCP server for your target project:
+
+```bash
+npx ui-gateway mcp:config --project /absolute/path/to/your/app
+```
+
+This prints a ready-to-paste MCP client config. The gateway never writes to your
+project — it returns scaffolds, mappings, and typed refusals for you to apply.
+
+### Releasing
+
+```bash
+npm version patch    # or minor / major
+npm publish
+```
+
+The repo is MIT licensed. See `LICENSE` for details.
+
 ## How a handoff flows
 
 ```text
