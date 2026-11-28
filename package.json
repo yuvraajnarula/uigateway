@@ -37,12 +37,19 @@
     "evals/",
     "scripts/",
     "references/",
+    "examples/",
+    "docs/",
+    "site/",
+    "templates/",
+    "skills/",
+    "action.yml",
     "LICENSE",
     "SKILL.md",
     "README.md",
     "NON-GOALS.md",
     "AGENTS.md",
     "CHANGELOG.md",
+    "BENCHMARK.md",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "SECURITY.md"
@@ -105,11 +112,21 @@
     "test:watch": "vitest",
     "cli": "tsx packages/transports/src/cli.ts",
     "mcp": "tsx packages/transports/src/cli.ts mcp",
-    "mcp:config": "tsx scripts/mcp-config.ts",
+    "mcp:config": "tsx packages/transports/src/cli.ts mcp:config",
+    "docs:tools": "tsx scripts/generate-tool-docs.ts",
+    "docs:refusals": "tsx scripts/generate-refusal-catalog.ts",
+    "plugin:bundle": "node scripts/package-plugin.mjs",
+    "sbom": "node scripts/sbom.mjs",
+    "site": "tsx scripts/build-site.ts",
+    "kb:generate": "tsx scripts/generate-kb.ts",
+    "visual:diff": "node scripts/visual-diff.mjs",
     "demo": "tsx scripts/e2e-demo.ts",
     "eval": "tsx evals/src/run-evals.ts",
     "eval:agent": "tsx evals/src/run-agent-evals.ts",
     "eval:claude": "tsx evals/src/run-claude-evals.ts",
+    "eval:plain-agent": "tsx evals/src/run-plain-agent.ts",
+    "eval:local": "tsx evals/src/run-local-benchmark.ts",
+    "eval:repos": "tsx evals/src/run-external-repos.ts",
     "eval:groq": "tsx evals/src/run-groq-evals.ts",
     "eval:site": "tsx evals/src/site-eval.ts",
     "eval:page": "tsx evals/src/page-a11y-eval.ts",
@@ -119,6 +136,7 @@
     "build": "tsc -p tsconfig.build.json && npx tsx scripts/fix-imports.ts"
   },
   "dependencies": {
+    "typescript": "^5.7.2",
     "undici": "^6.21.0",
     "zod": "^3.24.1"
   },
@@ -140,10 +158,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   },
   "engines": {
-    "node": ">=22.5.0"
+    "node": ">=20"
   }
 }
