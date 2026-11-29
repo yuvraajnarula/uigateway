@@ -44,6 +44,9 @@ All notable changes to UI Gateway are documented in this file.
   (`unmappedIntentResult`, `noMatchFailure`) with unit tests, so building an
   unmapped result and the NO_MATCH failure are testable independently of the
   `runIntent` loop. Behavior is unchanged.
+- `SKILL.md` apply step now pins `library_version` (no cross-major reuse) and the
+  reporting section shows a non-COMPLETED (PARTIAL) template with the blocking
+  cause and fix.
 
 ## [0.1.1] - 2026-11-28
 

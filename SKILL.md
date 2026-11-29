@@ -119,6 +119,9 @@ handoff, the Design MD, or the KB.
    `PARTIAL`.
    - Preserve the scaffold's imports, component names, props, variants and
      `data-element` attributes. Formatting-only changes are fine.
+   - Keep the scaffold's `library_version` header: a scaffold verified against
+     one major line (for example MUI 6.x) must not be reused on another. If the
+     project is on a different major, re-detect and rebuild.
    - The gateway never writes files; you do.
    - If `dependency_changes` contains `requires_approval: true`, ask before
      installing anything.
@@ -235,6 +238,25 @@ applied and ask the exact questions. Do not dump the full gateway JSON. Read
 `blocking.fix` first — it names the concrete next step. For a shareable report,
 `ui-gateway receipt <result.json>` renders the outcome, the blocking cause and
 fix, the closest rejected candidates and confidence as standalone HTML.
+
+Non-COMPLETED shape (fill from the result; never invent fields):
+
+```markdown
+## UI Gateway result
+
+Outcome: PARTIAL (2/3 mapped, acceptance failed)
+
+Applied:
+- `submit-order` -> shadcn `Button` (verification: passed)
+
+Not applied:
+- `orders-table` — no candidate passed verification (closest: shadcn/Table, role overlap). Fix: add a local `OrdersTable` or relax the constraint.
+
+Blocking: acceptance / ACCEPTANCE_FAILED — acceptance criteria failed: all_intents_mapped. Do next: satisfy the failed criteria, or change acceptance_criteria if the criteria are wrong.
+
+Checks:
+- `all_intents_mapped`: failed
+```
 
 ## References
 
