@@ -16,7 +16,7 @@ import {
   type ImportDesignTokensResult,
 } from "@uigw/design-md";
 import { verifyPage } from "@uigw/verifier";
-import { PagePlanSchema, hashDesignMd } from "@uigw/protocol";
+import { PagePlanSchema, RETRYABLE, hashDesignMd, type ErrorCode } from "@uigw/protocol";
 
 export interface ToolOptions {
   gateway: Gateway;
@@ -517,12 +517,11 @@ export const TOOLS: ToolDefinition[] = [
 ];
 
 export function isToolErrorPayload(payload: unknown): boolean {
-  return (
-    payload !== null &&
-    typeof payload === "object" &&
-    (payload as { ok?: unknown }).ok === false &&
-    "error" in payload
-  );
+  if (payload === null || typeof payload !== "object") return false;
+  const record = payload as { ok?: unknown; error?: unknown };
+  // `ok: false` alone is not an error: PARTIAL and NEEDS_INPUT return a result
+  // the agent must read. Only a payload carrying an error is a failed call.
+  return record.ok === false && Boolean(record.error);
 }
 
 export async function callTool(
@@ -916,16 +915,16 @@ export async function callTool(
           projectDir: path,
         });
         if (!validation.ok) {
-          return toolError("INVALID_HANDOFF", validation.errors.join("; ") || "handoff validation failed");
+          return toolError("INVALID_HANDOFF", validation.errors.map((error) => error.message).join("; ") || "handoff validation failed");
         }
         const response = await options.gateway.submit(handoff);
         const projection = options.gateway.log.project(handoff.handoff_id);
-        if (!response.ok || !response.result) {
+        const result = response.result;
+        if (!result) {
           return { ...response, ok: false, mode: "submit", design_md: designMd };
         }
-        const result = response.result;
         return {
-          ok: true,
+          ok: response.ok,
           mode: "submit",
           design_md: designMd,
           design_hash: hashDesignMd(designMd),
@@ -1079,9 +1078,9 @@ function suggestedFixFor(reason: string): string {
   return "Read the refusal in the result, answer the missing information, then re-run map_ui.";
 }
 
-function toolError(code: string, message: string): {
+function toolError(code: ErrorCode, message: string): {
   ok: false;
   error: { code: string; message: string; retryable: boolean };
 } {
-  return { ok: false, error: { code, message, retryable: false } };
+  return { ok: false, error: { code, message, retryable: RETRYABLE[code] ?? false } };
 }

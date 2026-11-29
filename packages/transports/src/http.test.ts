@@ -67,8 +67,8 @@ describe("HTTP transport", () => {
       body: JSON.stringify(sampleHandoff()),
     });
     expect(handoff.status).toBe(200);
-    const handoffReport = (await handoff.json()) as { ok: boolean; errors: string[] };
-    expect(handoffReport.ok, handoffReport.errors.join("; ")).toBe(true);
+    const handoffReport = (await handoff.json()) as { ok: boolean; errors: Array<{ message: string }> };
+    expect(handoffReport.ok, handoffReport.errors.map((error) => error.message).join("; ")).toBe(true);
   });
 
   it("returns COMPILE_ERROR with the sandbox timeout from verify_page", async () => {

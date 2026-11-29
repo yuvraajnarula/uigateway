@@ -112,7 +112,7 @@ export function startHttpServer(options: HttpServerOptions): ReturnType<typeof c
 
       if (url.pathname === "/handoff" && method === "POST") {
         const result = await gateway.submit(req.body);
-        res.json(result, result.ok ? 200 : 400);
+        res.json(result, result.result ? 200 : 400);
         return;
       }
 

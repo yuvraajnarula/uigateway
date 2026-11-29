@@ -10,7 +10,7 @@ import {
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createRuntime } from "./runtime";
-import { callTool, TOOLS } from "./tools";
+import { callTool, isToolErrorPayload, TOOLS } from "./tools";
 
 const fixture = projectDir("greenfield-react");
 
@@ -27,7 +27,7 @@ function options() {
 interface BuildResult {
   ok: boolean;
   handoff: Handoff;
-  validation: { ok: boolean; errors: string[] };
+  validation: { ok: boolean; errors: Array<{ code: string; message: string; retryable: boolean }> };
   composition_plan: { regions: Array<{ intent_ids: string[] }> } | null;
 }
 
@@ -35,7 +35,7 @@ interface ValidateResult {
   ok: boolean;
   hash: string;
   design_errors: Array<{ line: number; message: string }>;
-  errors: string[];
+  errors: Array<{ code: string; message: string; retryable: boolean }>;
   expected_design_md_hash: string;
   design_md_hash_matches: boolean;
 }
@@ -287,7 +287,7 @@ describe("agent tool layer", () => {
       { type: "scaffolds_compile" },
     ]);
     expect(result.composition_plan?.regions).toHaveLength(SAMPLE_INTENTS.length);
-    expect(result.validation.ok, result.validation.errors.join("; ")).toBe(true);
+    expect(result.validation.ok, result.validation.errors.map((error) => error.message).join("; ")).toBe(true);
   });
 
   it("catches an invalid Design MD inside validate_handoff", async () => {
@@ -296,7 +296,8 @@ describe("agent tool layer", () => {
     const result = (await callTool("validate_handoff", { handoff: badHandoff }, options())) as ValidateResult;
     expect(result.ok).toBe(false);
     expect(result.design_errors.length).toBeGreaterThan(0);
-    expect(result.errors.some((error) => error.includes("Design MD"))).toBe(true);
+    expect(result.errors.some((error) => error.message.includes("Design MD"))).toBe(true);
+    expect(result.errors.every((error) => typeof error.code === "string" && typeof error.retryable === "boolean")).toBe(true);
   });
 
   it("reports schema failures without inventing Design MD errors", async () => {
@@ -319,7 +320,7 @@ describe("agent tool layer", () => {
       },
       tools,
     )) as BuildResult;
-    expect(built.validation.ok, built.validation.errors.join("; ")).toBe(true);
+    expect(built.validation.ok, built.validation.errors.map((error) => error.message).join("; ")).toBe(true);
 
     const submitted = (await callTool("submit_handoff", { handoff: built.handoff }, tools)) as SubmitResult;
     expect(submitted.ok).toBe(true);
@@ -358,5 +359,12 @@ describe("agent tool layer", () => {
     expect(result.ok).toBe(true);
     expect(result.libraries.mantine).toBeTruthy();
     expect(result.version).toBeTruthy();
+  });
+
+  it("treats a result-bearing non-success payload as an answer, not a failed call", () => {
+    expect(isToolErrorPayload({ ok: false, outcome: "PARTIAL", result: {}, error: null })).toBe(false);
+    expect(isToolErrorPayload({ ok: false, outcome: "NEEDS_INPUT", result: {}, error: null })).toBe(false);
+    expect(isToolErrorPayload({ ok: false, outcome: "REJECTED", result: null, error: { code: "CONFLICT" } })).toBe(true);
+    expect(isToolErrorPayload({ ok: true, result: {}, error: null })).toBe(false);
   });
 });
