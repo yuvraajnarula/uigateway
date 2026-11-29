@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const SCHEMA_VERSION = "1.0.0";
 export const SUPPORTED_SCHEMA_VERSIONS: readonly string[] = [SCHEMA_VERSION];
-export const DEFAULT_KB_VERSION = "kb-2026.11.1";
 
 export const HandoffIdSchema = z.string().min(1).max(128);
 export const HashSchema = z.string().regex(/^[a-f0-9]{64}$/, "expected a lowercase sha256 hex digest");
@@ -625,6 +624,28 @@ export const PageProviderSchema = z.object({
 });
 export type PageProvider = z.infer<typeof PageProviderSchema>;
 
+/**
+ * The single cause of a non-success outcome, in a shape an agent can act on
+ * without walking nested checks. `fix` holds concrete next steps.
+ */
+export const BlockingSchema = z.object({
+  kind: z.enum(["error", "input", "acceptance", "page_check"]),
+  code: z.string().min(1),
+  message: z.string().min(1),
+  retryable: z.boolean(),
+  fix: z.array(z.string()).default([]),
+  intent_id: z.string().optional(),
+});
+export type Blocking = z.infer<typeof BlockingSchema>;
+
+export const PageCheckIssueSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  file: z.string().optional(),
+  line: z.number().int().optional(),
+});
+export type PageCheckIssue = z.infer<typeof PageCheckIssueSchema>;
+
 export const PageScaffoldSchema = z.object({
   filename: z.string().min(1),
   code: z.string().min(1),
@@ -634,6 +655,14 @@ export const PageScaffoldSchema = z.object({
   notes: z.array(z.string()).default([]),
   files: z.array(PageAssetSchema).default([]),
   providers: z.array(PageProviderSchema).default([]),
+  /** Result of running the page checks on the composed page, filled by the gateway. */
+  verification: z
+    .object({
+      passed: z.boolean(),
+      checks: z.array(VerificationCheckSchema),
+      issues: z.array(PageCheckIssueSchema),
+    })
+    .optional(),
 });
 export type PageScaffold = z.infer<typeof PageScaffoldSchema>;
 
@@ -667,6 +696,8 @@ export const GatewayResultSchema = z.object({
   page: PageScaffoldSchema.optional(),
   token_projection: z.array(TokenProjectionSchema).optional(),
   warnings: z.array(WarningPayloadSchema).optional(),
+  /** Present for every outcome except COMPLETED. */
+  blocking: BlockingSchema.optional(),
   result_hash: HashSchema,
 });
 export type GatewayResult = z.infer<typeof GatewayResultSchema>;
@@ -675,12 +706,35 @@ export type Mapping = z.infer<typeof MappingSchema>;
 export type VerificationReport = z.infer<typeof VerificationReportSchema>;
 export type Coverage = z.infer<typeof CoverageSchema>;
 
+/**
+ * Outcomes that are not success. `ok` is true only for `COMPLETED`, so a caller
+ * never has to read two fields to learn whether the run succeeded.
+ */
+export const NonSuccessOutcomeSchema = z.enum([
+  "PARTIAL",
+  "NEEDS_INPUT",
+  "AMBIGUOUS",
+  "FAILED",
+  "EXPIRED",
+  "REJECTED",
+]);
+export type NonSuccessOutcome = z.infer<typeof NonSuccessOutcomeSchema>;
+
 export const SubmitResponseSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), result: GatewayResultSchema }),
+  z.object({
+    ok: z.literal(true),
+    outcome: z.literal("COMPLETED"),
+    result: GatewayResultSchema,
+    error: z.null(),
+  }),
   z.object({
     ok: z.literal(false),
-    outcome: z.enum(["REJECTED", "FAILED", "EXPIRED"]),
-    error: ErrorPayloadSchema,
+    outcome: NonSuccessOutcomeSchema,
+    /** Present for every outcome except REJECTED, where no result exists. */
+    result: GatewayResultSchema.nullable(),
+    error: ErrorPayloadSchema.nullable(),
+    /** The single cause, so the caller does not hunt through nested checks. */
+    blocking: BlockingSchema,
   }),
 ]);
 export type SubmitResponse = z.infer<typeof SubmitResponseSchema>;

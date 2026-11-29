@@ -9,7 +9,7 @@ blindly retry.
 | Code | Meaning | Retryable | Agent action |
 | --- | --- | --- | --- |
 | `INVALID_HANDOFF` | Schema, Design MD or structural validation failed. | No | Fix the report (`design_errors`, `semantic_issues`) and rebuild. Do not resubmit unchanged. |
-| `INTEGRITY_MISMATCH` | The `design_md_hash`, project profile hash, result hash or event chain hash does not match. | Yes | Re-run `detect_project`, rebuild the handoff, submit with a new id. If it persists, stop and report. |
+| `INTEGRITY_MISMATCH` | The `design_md_hash`, project profile hash, result hash or event chain hash does not match. | No | Re-run `detect_project`, rebuild the handoff, submit with a new id. Retrying the same bytes cannot succeed. |
 | `CONFLICT` | `handoff_id` was reused with different content, or operations conflict. | No | Use a new `handoff_id`. Do not overwrite another handoff's id. |
 | `UNSATISFIABLE_CONSTRAINTS` | The Design MD contradicts itself or the project. | No | Ask the user which constraint wins, or edit the Design MD; then rebuild. |
 | `NO_MATCH` | No verified component could be found. | No | Read `missing_information` / `alternatives`; ask the user. Consider a different intent split. |

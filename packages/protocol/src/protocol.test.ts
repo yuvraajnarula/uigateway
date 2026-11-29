@@ -18,6 +18,7 @@ import {
   canonicalize,
   createLease,
   hashDesignMd,
+  hashResult,
   iso,
   leaseIsExpired,
   replayEvents,
@@ -46,6 +47,27 @@ function minimalResult(handoffId: string): GatewayResult {
     summary: { mapped: 0, unmapped: 0, errored: 0, high_confidence: 0, low_confidence: 0 },
   });
 }
+
+describe("result hash determinism", () => {
+  it("ignores timestamps and the per-run owner", () => {
+    const base = minimalResult("handoff-hash");
+    const later = attachResultHash({
+      ...base,
+      started_at: iso(999),
+      completed_at: iso(1_000_000),
+      owner: "another-gateway-process",
+    });
+
+    expect(later.result_hash).toBe(base.result_hash);
+    expect(hashResult(later)).toBe(hashResult(base));
+  });
+
+  it("still changes when a decision changes", () => {
+    const base = minimalResult("handoff-hash");
+    const failed = attachResultHash({ ...base, outcome: "FAILED" });
+    expect(failed.result_hash).not.toBe(base.result_hash);
+  });
+});
 
 describe("canonical hashing", () => {
   it("sorts keys and is stable across shapes", () => {
