@@ -91,9 +91,12 @@ export function buildScaffold(input: {
   const elements = intent.elements ?? [];
   const first = elements[0];
   const label = input.intent.labels?.[first ?? ""] ?? humanize(first ?? "");
-  const dataElement = first ? ` data-element="${first}"` : "";
+  const dataElement = first ? ` data-element="${escapeAttribute(first)}"` : "";
   const attributes = renderRootAttributes(dataElement, input.props, input.variants);
-  const root = renderRoot(entry, attributes, label);
+  // A navigation intent carries its real href/route; the scaffold never invents
+  // one. Without a target the link is omitted rather than pointed at "#".
+  const linkTarget = intent.target;
+  const root = renderRoot(entry, attributes, label, linkTarget);
   const functionName = `Intent${pascal(intent.id)}`;
   // Only import the components the markup actually renders. A KB entry can
   // declare more parts than a given scaffold uses (for example CardActions on
@@ -107,7 +110,7 @@ export function buildScaffold(input: {
   // Clean scaffold: keep coverage markers in metadata, not in markup
   // (hidden spans removed from visible code; coverage is still tracked)
   const body = [
-    `<section data-intent="${intent.id}">`,
+    `<section data-intent="${escapeAttribute(intent.id)}">`,
     indent(root, 6),
     "</section>",
   ].join("\n");
@@ -135,6 +138,9 @@ export function buildScaffold(input: {
     required_props: input.props.map((p) => p.name),
     example_composition: `import { ${functionName} } from "./${suggestedFilename.replace(".tsx", "")}";\n\nexport default function Page() {\n  return <${functionName} />;\n}`,
     cleanup_notes: [
+      ...(intent.intent_type === "navigation" && !linkTarget
+        ? ["Add a target (href or route) to this navigation intent; the scaffold renders no link until it has one."]
+        : []),
       "Remove unused imports if any props are optional",
       "Verify TypeScript compiles with strict mode",
       "Add loading, empty, and error states as needed",
@@ -157,12 +163,19 @@ function renderRootAttributes(
   return pieces.length > 0 ? ` ${pieces.join(" ")}` : "";
 }
 
-function renderRoot(entry: ComponentEntry, attributes: string, text: string): string {
+function renderRoot(
+  entry: ComponentEntry,
+  attributes: string,
+  text: string,
+  linkTarget?: string,
+): string {
   const names = new Set(entry.imports.flatMap((spec) => spec.names));
   const has = (name: string): boolean => names.has(name);
   const open = `<${entry.name}${attributes}>`;
   const self = `<${entry.name}${attributes} />`;
-  const content = text || "Item";
+  // Labels are untrusted wireframe data. Escape them so JSX renders text
+  // instead of parsing markup, braces or quotes as code.
+  const content = escapeAttribute(text || "Item");
 
   switch (entry.name) {
     case "Card":
@@ -320,11 +333,12 @@ function renderRoot(entry: ComponentEntry, attributes: string, text: string): st
       break;
     case "NavigationMenu":
       if (has("NavigationMenuList") && has("NavigationMenuItem") && has("NavigationMenuLink")) {
+        if (!linkTarget) break;
         return [
           open,
           "  <NavigationMenuList>",
           "    <NavigationMenuItem>",
-          `      <NavigationMenuLink href="#">${content}</NavigationMenuLink>`,
+          `      <NavigationMenuLink href="${escapeAttribute(linkTarget)}">${content}</NavigationMenuLink>`,
           "    </NavigationMenuItem>",
           "  </NavigationMenuList>",
           "</NavigationMenu>",
@@ -361,7 +375,7 @@ function renderRoot(entry: ComponentEntry, attributes: string, text: string): st
   }
 
   if (entry.slots.includes("children") && text) {
-    return `<${entry.name}${attributes}>${text}</${entry.name}>`;
+    return `<${entry.name}${attributes}>${content}</${entry.name}>`;
   }
   return self;
 }
@@ -400,7 +414,13 @@ function pascal(value: string): string {
 }
 
 function escapeAttribute(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\{/g, "&#123;")
+    .replace(/\}/g, "&#125;")
+    .replace(/"/g, "&quot;");
 }
 
 function indent(text: string, spaces: number): string {
