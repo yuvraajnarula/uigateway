@@ -143,4 +143,35 @@ describe("HTTP transport", () => {
     expect(hash.ok).toBe(true);
     expect(hash.hash).toMatch(/^[a-f0-9]{64}$/);
   });
+
+  it("rejects a request body over the configured limit with 413", async () => {
+    const runtime = createRuntime({ projectDir: fixture, compile: false });
+    const limited = startHttpServer({
+      gateway: runtime.gateway,
+      kb: runtime.kb,
+      kbVersion: runtime.kb.version,
+      projectDir: fixture,
+      port: 0,
+      host: "127.0.0.1",
+      maxBodyBytes: 64,
+    });
+    await new Promise<void>((resolve, reject) => {
+      limited.once("listening", resolve);
+      limited.once("error", reject);
+    });
+    const address = limited.address() as AddressInfo;
+    try {
+      const response = await fetch(`http://127.0.0.1:${address.port}/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ design_md: "x".repeat(256) }),
+      });
+      expect(response.status).toBe(413);
+      const payload = (await response.json()) as { error: string };
+      expect(payload.error).toMatch(/too large|exceeds/i);
+    } finally {
+      limited.closeAllConnections();
+      await new Promise<void>((resolve) => limited.close(() => resolve()));
+    }
+  });
 });

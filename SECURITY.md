@@ -36,6 +36,13 @@ your report within 48 hours and provide an initial assessment within 7 days.
 | Event log | tampering or replay | hash-chained append-only events, idempotency by content hash, lease ownership |
 | Release supply chain | compromised dependency or build | `npm publish --provenance`, generated SBOM, CI checks on the packed tarball across Node 20/22/24 |
 | Untrusted Figma/text input | injected instructions become code | deterministic layer-to-intent mapping; text is escaped into descriptions; generated code still passes the verifier |
+| Oversized request body | memory exhaustion during validation (DoS) | the HTTP transport caps request bodies (`maxBodyBytes`, default 5 MiB) and returns `413` |
+
+## Accepted risks
+
+| Advisory | Status | Mitigation / plan |
+| --- | --- | --- |
+| GHSA-mrhx-c7xc-m3w5 (zod memory exhaustion on oversized constrained collections) | Accepted for 0.1.x | The HTTP transport caps body size (default 5 MiB). The fix is `zod@4` (a major with breaking schema changes); migration is tracked separately and automated by Renovate. `npm audit` runs report-only in CI until then. |
 
 ## Disclosure Policy
 

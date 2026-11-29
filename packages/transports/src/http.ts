@@ -15,6 +15,17 @@ export interface HttpServerOptions {
   host?: string;
   /** Bound for verify_page's compile sandbox; defaults to the verifier's own. */
   compileTimeoutMs?: number;
+  /** Maximum accepted request body size in bytes; defaults to 5 MiB. */
+  maxBodyBytes?: number;
+}
+
+const DEFAULT_MAX_BODY_BYTES = 5 * 1024 * 1024;
+
+class BodyTooLargeError extends Error {
+  constructor(public readonly limit: number) {
+    super(`request body exceeds ${limit} bytes`);
+    this.name = "BodyTooLargeError";
+  }
 }
 
 interface HttpRequest extends IncomingMessage {
@@ -39,6 +50,7 @@ interface HttpResponse extends ServerResponse {
  */
 export function startHttpServer(options: HttpServerOptions): ReturnType<typeof createServer> {
   const { gateway, projectDir, port = 3456, host = "localhost" } = options;
+  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   const kbFor = (): KnowledgeBase => {
     if (options.kb) return options.kb;
@@ -72,7 +84,7 @@ export function startHttpServer(options: HttpServerOptions): ReturnType<typeof c
 
     try {
       if (method === "POST") {
-        await parseBody(req);
+        await parseBody(req, maxBodyBytes);
       }
 
       if (url.pathname === "/health" && method === "GET") {
@@ -170,6 +182,10 @@ export function startHttpServer(options: HttpServerOptions): ReturnType<typeof c
 
       res.json({ error: "Not found" }, 404);
     } catch (error) {
+      if (error instanceof BodyTooLargeError) {
+        res.json({ error: error.message }, 413);
+        return;
+      }
       console.error("HTTP server error:", error);
       res.json({ error: (error as Error).message }, 500);
     }
@@ -194,10 +210,17 @@ function resolveHttpPath(path: string | undefined, fallback: string | undefined)
   return resolve(fallback ?? process.cwd(), path);
 }
 
-async function parseBody(req: HttpRequest): Promise<void> {
+async function parseBody(req: HttpRequest, maxBodyBytes: number): Promise<void> {
   return new Promise((resolve, reject) => {
     let body = "";
+    let size = 0;
     req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > maxBodyBytes) {
+        req.pause();
+        reject(new BodyTooLargeError(maxBodyBytes));
+        return;
+      }
       body += chunk;
     });
     req.on("end", () => {
