@@ -45,6 +45,7 @@ import { blockingFor, fixForCode } from "./blocking";
 import { aggregateOutcome, type IntentOutcome, type IntentOutcomeKind } from "./outcome";
 import { collectInstallPackages, selectTargetAdapters } from "./resolve";
 import { resolveProfile } from "./profile";
+import { noMatchFailure, unmappedIntentResult } from "./intent-result";
 import { composePage, type PageResponsiveMode } from "./composition";
 import { computeConfidence, toConfidenceSignals } from "./confidence";
 
@@ -404,7 +405,7 @@ export class Gateway {
       const missing = missingInformationFor(issues, intent.id);
       if (missing.length > 0) {
         outcomes.push({ intentId: intent.id, kind: "needs_input" });
-        intentResults.push(this.unmappedIntentResult(intent, intentIssues, [], missing));
+        intentResults.push(unmappedIntentResult(intent, intentIssues, [], missing));
         continue;
       }
 
@@ -630,7 +631,7 @@ export class Gateway {
         return {
           kind: "needs_input",
           dependencies,
-          result: this.unmappedIntentResult(
+          result: unmappedIntentResult(
             intent,
             [],
             match.candidates.map((candidate) => ({
@@ -649,7 +650,7 @@ export class Gateway {
         return {
           kind: "ambiguous",
           dependencies: [],
-          result: this.unmappedIntentResult(
+          result: unmappedIntentResult(
             intent,
             [],
             match.candidates.map((candidate) => ({
@@ -667,7 +668,7 @@ export class Gateway {
       return {
         kind: match.status === "unmapped" && match.missing_information.length > 0 ? "needs_input" : "error",
         dependencies,
-        result: this.unmappedIntentResult(
+        result: unmappedIntentResult(
           intent,
           [],
           match.candidates.map((candidate) => ({
@@ -682,75 +683,15 @@ export class Gateway {
       };
     }
 
-    const closest = lastMatch?.candidates[0];
-    const closestLabel = closest
-      ? `${closest.entry.component_id} (${closest.reasons.slice(0, 2).join("; ")})`
-      : "no candidate was close enough to try";
-    const firstFailure = lastFailures[0];
-    const suggestedFix = closest
-      ? `Make ${closest.entry.component_id} pass verification: ${firstFailure ?? "see failures"}`
-      : "Add a local component for this intent, or relax the Design MD constraint that excluded the library";
-    const failure = new GatewayError(
-      "NO_MATCH",
-      `no candidate satisfied verification after ${attempts} attempt(s); closest was ${closestLabel}` +
-        (firstFailure ? `, rejected because: ${firstFailure}` : ""),
-      {
-        intentId: intent.id,
-        details: {
-          closest_candidate: closest?.entry.component_id ?? null,
-          tried: [...excluded],
-          failures: lastFailures.slice(0, 6),
-          suggested_fix: [suggestedFix],
-        },
-      },
-    );
+    const failure = noMatchFailure(intent, lastMatch, lastFailures, excluded, attempts);
     return {
       kind: "error",
       dependencies,
       result: {
-        ...this.unmappedIntentResult(intent, [], [], [], undefined, lastFailures),
+        ...unmappedIntentResult(intent, [], [], [], undefined, lastFailures),
         status: "error",
         error: failure.toPayload(),
       },
-    };
-  }
-
-  private unmappedIntentResult(
-    intent: Intent,
-    issues: ReturnType<typeof validateSemantics>,
-    alternatives: IntentResult["alternatives"],
-    missingInformation: string[],
-    match?: MatchResult,
-    failures: string[] = [],
-  ): IntentResult {
-    const signals = match?.signals ?? { retrieval_score: 0, margin: 0, sample_agreement: null };
-    return {
-      intent_id: intent.id,
-      status: "unmapped",
-      interpretation: {
-        intent_id: intent.id,
-        summary: `${intent.intent_type} intent could not be mapped`,
-        assumed: [
-          ...(failures.length > 0 ? [`verifier rejected every candidate: ${failures.slice(0, 3).join(" | ")}`] : []),
-        ],
-        missing_information: missingInformation,
-        elements: intent.elements,
-      },
-      mappings: [],
-      alternatives,
-      scaffold: null,
-      coverage: null,
-      confidence: computeConfidence(signals, false),
-      confidence_signals: toConfidenceSignals(signals, false),
-      verification: null,
-      ...(match?.warnings && match.warnings.length > 0 ? { warnings: match.warnings } : {}),
-      ...(issues.length > 0
-        ? {
-            error: new GatewayError("INVALID_HANDOFF", issues.map((issue) => issue.message).join("; "), {
-              intentId: intent.id,
-            }).toPayload(),
-          }
-        : {}),
     };
   }
 

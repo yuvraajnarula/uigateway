@@ -40,6 +40,10 @@ All notable changes to UI Gateway are documented in this file.
 - The profile stage is extracted into `profile.ts` (`resolveProfile`) with its
   dependencies injected and unit tests for detection, greenfield and hash
   mismatch. `gateway.ts` is now a thin orchestrator over named stages.
+- The intent result-assembly stage is extracted into `intent-result.ts`
+  (`unmappedIntentResult`, `noMatchFailure`) with unit tests, so building an
+  unmapped result and the NO_MATCH failure are testable independently of the
+  `runIntent` loop. Behavior is unchanged.
 
 ## [0.1.1] - 2026-11-28
 
