@@ -23,5 +23,18 @@ export default defineConfig({
     environment: "node",
     testTimeout: 20000,
     hookTimeout: 20000,
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "json-summary"],
+      reportsDirectory: "./.tmp/coverage",
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["**/*.test.ts", "**/index.ts", "**/*.d.ts"],
+      thresholds: {
+        statements: 78,
+        branches: 74,
+        functions: 76,
+        lines: 78,
+      },
+    },
   },
 });
