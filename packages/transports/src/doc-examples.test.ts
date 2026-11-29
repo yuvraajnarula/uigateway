@@ -100,6 +100,9 @@ describe("doc examples", () => {
       for (const match of text.matchAll(pathPattern)) {
         const path = match[1]!;
         if (path.includes("<") || path.includes("*") || path.endsWith("/")) continue;
+        // Generated, gitignored artifacts (eval reports, temp files) are written
+        // by running the evals and do not exist in a fresh checkout.
+        if (path.startsWith("evals/out/") || path.startsWith(".tmp/")) continue;
         if (!existsSync(join(repoRoot, path))) problems.push(`${file}: missing path "${path}"`);
       }
     }
