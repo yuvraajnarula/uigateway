@@ -60,9 +60,9 @@ const designMd = `# Design MD: SaaS Dashboard Website
 const handoff = buildHandoff({
   design_md: designMd,
   intents: [
-    { id: 'header-nav', intent_type: 'navigation', description: 'Main navigation menu in header', wireframe_node_id: 'header-nav', elements: ['nav-items'], attributes: { interaction: 'navigation', content_size: 'medium' } },
+    { id: 'header-nav', intent_type: 'navigation', description: 'Main navigation menu in header', wireframe_node_id: 'header-nav', elements: ['nav-items'], target: '/dashboard', attributes: { interaction: 'navigation', content_size: 'medium' } },
     { id: 'header-user-menu', intent_type: 'overlay', description: 'User dropdown menu with profile, settings, logout', wireframe_node_id: 'header-user', elements: ['user-avatar', 'profile-link', 'settings-link', 'logout-btn'], attributes: { interaction: 'click', content_size: 'small' } },
-    { id: 'sidebar-nav', intent_type: 'navigation', description: 'Sidebar navigation with collapsible sections', wireframe_node_id: 'sidebar-nav', elements: ['nav-sections', 'nav-items', 'collapsible-groups'], attributes: { interaction: 'navigation', content_size: 'large' } },
+    { id: 'sidebar-nav', intent_type: 'navigation', description: 'Sidebar navigation with collapsible sections', wireframe_node_id: 'sidebar-nav', elements: ['nav-sections', 'nav-items', 'collapsible-groups'], target: '#stat-cards', attributes: { interaction: 'navigation', content_size: 'large' } },
     { id: 'page-title', intent_type: 'content', description: 'Page title and description', wireframe_node_id: 'page-title', elements: ['title', 'description'], attributes: { content_size: 'small' } },
     { id: 'page-actions', intent_type: 'action', description: 'Primary action buttons for the page', wireframe_node_id: 'page-actions', elements: ['create-btn', 'export-btn'], attributes: { interaction: 'click', blocking: true } },
     { id: 'stat-cards', intent_type: 'data_display', description: 'Four statistic cards showing key metrics', wireframe_node_id: 'stats-grid', elements: ['revenue-card', 'users-card', 'conversions-card', 'growth-card'], attributes: { content_size: 'medium' } },
