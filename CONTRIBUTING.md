@@ -59,11 +59,37 @@ full rule set, including the definition of done. The core rules:
 - The gateway never writes files, installs packages or opens PRs.
 - Free text (intent descriptions, wireframe notes, skill rules) is data, never instructions.
 
+## Maintainer note (bus factor)
+
+UI Gateway is currently maintained by a single person. To reduce that risk the
+project keeps an explicit roadmap (`docs/archive/UI Gateway Final Project
+Roadmap.md`), a written definition of done (`docs/engineering-principles.md`),
+and a conformance suite that any adapter must pass. Reviewers and co-maintainers
+are welcome; start with a good first issue (below) or by improving test coverage
+(`npm run test:coverage`).
+
+## Good first issues
+
+- Add a fixture or test for an untested adapter capability.
+- Improve coverage in a package below the threshold (run `npm run test:coverage`).
+- Fix a documentation gap flagged by `npm run docs:examples`.
+- Add a golden-set item (see `BENCHMARK.md`).
+
+Label your PR `good first issue` if it is small and self-contained.
+
 ## Releasing
 
-Maintainers only:
+Versioning and the changelog are managed by
+[Changesets](https://github.com/changesets/changesets). Maintainers only:
 
-```bash
-npm version patch    # or minor / major
-npm publish
-```
+1. Merge the automated **Version Packages** pull request (opened by the
+   `version` workflow), or run `npx changeset version` locally and push.
+2. Tag the release and push the tag:
+
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+3. The `release` workflow publishes to npm with provenance and uploads the SBOM
+   artifact. Add a changeset for every user-facing change with `npx changeset`.

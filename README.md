@@ -2,6 +2,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/ui-gateway.svg?style=flat-square)](https://www.npmjs.com/package/ui-gateway)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Node 20+](https://img.shields.io/badge/node-%3E%3D20-green.svg?style=flat-square)](https://nodejs.org/)
+[![ci](https://github.com/yuvraajnarula/uigateway/actions/workflows/ci.yml/badge.svg)](https://github.com/yuvraajnarula/uigateway/actions/workflows/ci.yml)
 
 # UI Gateway
 
@@ -20,6 +21,25 @@ safely it returns a typed refusal that names what is missing.
   rest still map. `strict` is opt-in.
 - **Protocol with ownership.** Leases, a hash-chained append-only event log,
   idempotency, and `RETURNED` as the only exit.
+
+## Quality
+
+- **CI:** typecheck, build, tests, coverage thresholds, docs examples, evals and
+  the end-to-end demo run on Linux, Windows and macOS; packed-install smoke tests
+  run on Node 20/22/24. See `.github/workflows/ci.yml`.
+- **Coverage:** `npm run test:coverage` enforces floors (statements/lines 78%,
+  branches 74%, functions 76%); current coverage is ~79% statements.
+- **Latency:** `npm run bench` reports handoff-to-result percentiles (p50/p90/p99).
+- **Evals:** the pre-registered harness compares the gateway against a plain-agent
+  baseline. The only committed model-backed sample (a 6-item CPU run, `gemma3:1b`)
+  is directional, not a frontier result:
+
+  | Arm | Hit rate | Compiles | Constraints | Mean wall |
+  | --- | --- | --- | --- | --- |
+  | gateway full skill | 66.7% (30.0–90.3) | 100% (51.0–100) | 100% | 5.6 s |
+  | plain agent, no gateway | 0% | 16.7% | 83.3% | 24.3 s |
+
+  Intervals are Wilson 95%. See `BENCHMARK.md` for method and reproduction.
 
 ## Installation
 
