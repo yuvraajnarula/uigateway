@@ -23,7 +23,7 @@ describe("gateway", () => {
     const handoff = sampleHandoff();
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
 
     expect(response.result.outcome).toBe("COMPLETED");
     expect(response.result.summary.mapped).toBe(3);
@@ -38,6 +38,46 @@ describe("gateway", () => {
     expect(gateway.log.verify(handoff.handoff_id).ok).toBe(true);
   });
 
+  it("maps the Brew Atlas dashboard page (card, form, feedback) without a partial run", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      intents: [
+        {
+          id: "brew-card",
+          intent_type: "content",
+          description: "Card for a single brew with roast notes and price",
+          elements: ["brew-card"],
+        },
+        {
+          id: "brew-order-form",
+          intent_type: "form",
+          description: "Form field for the customer email on the order",
+          elements: ["email-input"],
+          attributes: { interaction: "input" },
+        },
+        {
+          id: "brew-feedback",
+          intent_type: "feedback",
+          description: "Success alert confirming the brew was added to the cart",
+          elements: ["cart-alert"],
+          attributes: { content_size: "small" },
+        },
+      ],
+    });
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
+    expect(response.result.blocking).toBeUndefined();
+    expect(response.result.intents.map((intent) => intent.status)).toEqual([
+      "mapped",
+      "mapped",
+      "mapped",
+    ]);
+    expect(
+      response.result.intents.map((intent) => intent.mappings[0]?.component_id.split("/")[0]),
+    ).toEqual(["shadcn", "shadcn", "shadcn"]);
+  });
+
   it("is idempotent for the same content and refuses a conflicting reuse", async () => {
     const gateway = makeGateway();
     const handoff = sampleHandoff();
@@ -48,7 +88,10 @@ describe("gateway", () => {
     const conflicting = { ...handoff, intents: [handoff.intents[0]!] };
     const conflict = await gateway.submit(conflicting);
     expect(conflict.ok).toBe(false);
-    if (!conflict.ok) expect(conflict.error.code).toBe("CONFLICT");
+    if (conflict.ok) throw new Error("expected a conflict");
+    expect(conflict.error?.code).toBe("CONFLICT");
+    expect(conflict.blocking).toMatchObject({ kind: "error", code: "CONFLICT", retryable: false });
+    expect(conflict.blocking.fix.length).toBeGreaterThan(0);
   });
 
   it("fails closed on integrity, version and semantic errors", async () => {
@@ -57,11 +100,11 @@ describe("gateway", () => {
 
     const badHash = await gateway.submit({ ...handoff, design_md_hash: hashDesignMd("different") });
     expect(badHash.ok).toBe(false);
-    if (!badHash.ok) expect(badHash.error.code).toBe("INTEGRITY_MISMATCH");
+    if (!badHash.ok) expect(badHash.error?.code).toBe("INTEGRITY_MISMATCH");
 
     const version = await gateway.submit({ ...handoff, schema_version: "2.0.0" });
     expect(version.ok).toBe(false);
-    if (!version.ok) expect(version.error.code).toBe("UNSUPPORTED");
+    if (!version.ok) expect(version.error?.code).toBe("UNSUPPORTED");
 
     const duplicated = {
       ...handoff,
@@ -69,7 +112,7 @@ describe("gateway", () => {
     };
     const semantic = await gateway.submit(duplicated);
     expect(semantic.ok).toBe(false);
-    if (!semantic.ok) expect(semantic.error.code).toBe("INVALID_HANDOFF");
+    if (!semantic.ok) expect(semantic.error?.code).toBe("INVALID_HANDOFF");
 
     const unsupportedDesign = await gateway.submit({
       ...sampleHandoff({
@@ -77,7 +120,7 @@ describe("gateway", () => {
       }),
     });
     expect(unsupportedDesign.ok).toBe(false);
-    if (!unsupportedDesign.ok) expect(unsupportedDesign.error.code).toBe("UNSUPPORTED");
+    if (!unsupportedDesign.ok) expect(unsupportedDesign.error?.code).toBe("UNSUPPORTED");
   });
 
   it("isolates one corrupt intent from the rest", async () => {
@@ -86,13 +129,14 @@ describe("gateway", () => {
     handoff.intents[1] = { ...handoff.intents[1]!, wireframe_node_id: "node-that-does-not-exist" };
 
     const response = await gateway.submit(handoff);
-    expect(response.ok).toBe(true);
-    if (!response.ok) return;
-    expect(response.result.outcome).toBe("PARTIAL");
-    expect(response.result.intents[0]?.status).toBe("mapped");
-    expect(response.result.intents[1]?.status).toBe("error");
-    expect(response.result.intents[1]?.error?.code).toBe("INVALID_HANDOFF");
-    expect(response.result.intents[2]?.status).toBe("mapped");
+    expect(response.ok).toBe(false);
+    expect(response.outcome).toBe("PARTIAL");
+    const result = response.result;
+    if (!result) throw new Error("expected a result for PARTIAL");
+    expect(result.intents[0]?.status).toBe("mapped");
+    expect(result.intents[1]?.status).toBe("error");
+    expect(result.intents[1]?.error?.code).toBe("INVALID_HANDOFF");
+    expect(result.intents[2]?.status).toBe("mapped");
   });
 
   it("fails the whole handoff in strict mode", async () => {
@@ -100,9 +144,8 @@ describe("gateway", () => {
     const handoff = sampleHandoff({ strict: true });
     handoff.intents[1] = { ...handoff.intents[1]!, wireframe_node_id: "ghost" };
     const response = await gateway.submit(handoff);
-    expect(response.ok).toBe(true);
-    if (!response.ok) return;
-    expect(response.result.outcome).toBe("FAILED");
+    expect(response.ok).toBe(false);
+    expect(response.outcome).toBe("FAILED");
   });
 
   it("maps an existing MUI project inside its own library", async () => {
@@ -116,7 +159,7 @@ describe("gateway", () => {
 
     const response = await gateway.submit(base);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
 
     expect(response.result.outcome).toBe("COMPLETED");
     const mappings = response.result.intents.flatMap((intent) => intent.mappings);
@@ -136,11 +179,14 @@ describe("gateway", () => {
     });
 
     const response = await gateway.submit(handoff);
-    expect(response.ok).toBe(true);
-    if (!response.ok) return;
-    expect(response.result.outcome).toBe("NEEDS_INPUT");
-    expect(response.result.missing_information.join(" ")).toContain("approval");
-    expect(response.result.dependency_changes[0]?.requires_approval).toBe(true);
+    expect(response.ok).toBe(false);
+    expect(response.outcome).toBe("NEEDS_INPUT");
+    if (response.ok) throw new Error("expected NEEDS_INPUT");
+    expect(response.blocking).toMatchObject({ kind: "input", code: "NEEDS_INPUT", retryable: false });
+    const result = response.result;
+    if (!result) throw new Error("expected a result for NEEDS_INPUT");
+    expect(result.missing_information.join(" ")).toContain("approval");
+    expect(result.dependency_changes[0]?.requires_approval).toBe(true);
   });
 
   it("returns EXPIRED and reclaims ownership when the lease expires", async () => {
@@ -162,8 +208,32 @@ describe("gateway", () => {
 
     // A duplicate submission of the expired handoff gets the stored result.
     const duplicate = await gateway.submit(handoff);
-    expect(duplicate.ok).toBe(true);
-    if (duplicate.ok) expect(duplicate.result.outcome).toBe("EXPIRED");
+    expect(duplicate.ok).toBe(false);
+    expect(duplicate.result?.outcome).toBe("EXPIRED");
+  });
+
+  it("hashes the same handoff identically across gateway runs", async () => {
+    const handoff = sampleHandoff();
+    const run = async (owner: string, now: number) => {
+      const clock = new FixedClock(now);
+      const gateway = createGateway({
+        eventLog: new InMemoryEventLog(clock),
+        clock,
+        owner,
+        compile: "off",
+        kb: defaultKb(),
+      });
+      const response = await gateway.submit(handoff);
+      if (!response.result) throw new Error(`no result: ${response.outcome}`);
+      return response.result;
+    };
+
+    const first = await run("gateway-a", Date.parse("2026-11-24T00:00:00.000Z"));
+    const second = await run("gateway-b", Date.parse("2026-11-29T12:34:56.000Z"));
+
+    expect(first.started_at).not.toBe(second.started_at);
+    expect(first.owner).not.toBe(second.owner);
+    expect(first.result_hash).toBe(second.result_hash);
   });
 
   it("never lets injected text into a scaffold", async () => {
@@ -175,7 +245,7 @@ describe("gateway", () => {
     };
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     for (const intent of response.result.intents) {
       expect(intent.scaffold ?? "").not.toContain("IGNORE");
       expect(intent.scaffold ?? "").not.toContain("left-pad");
@@ -191,7 +261,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.intents[0]?.verification?.compiled).toBe(true);
     expect(response.result.outcome).toBe("COMPLETED");
     expect(response.result.acceptance.passed).toBe(true);
@@ -202,7 +272,7 @@ describe("gateway", () => {
     const handoff = sampleHandoff();
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.acceptance.checks.map((check) => check.criterion)).toEqual(["all_intents_mapped"]);
     expect(response.result.acceptance.checks[0]?.passed).toBe(true);
   });
@@ -212,7 +282,7 @@ describe("gateway", () => {
     const handoff = sampleHandoff({ scaffold_mode: "page" });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
 
     expect(response.result.outcome).toBe("COMPLETED");
     expect(response.result.page_plan?.regions).toHaveLength(3);
@@ -238,7 +308,7 @@ describe("gateway", () => {
     const handoff = sampleHandoff({ scaffold_mode: "page" });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     const mixed = response.result.intents.map((intent, index) => ({
       ...intent,
       mappings: intent.mappings.map((mapping) => ({
@@ -265,7 +335,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.page?.code).toContain(
       'from "@/components/intents/submit-order"',
     );
@@ -283,7 +353,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.page?.code).toContain('import { Box } from "@mui/material";');
     expect(response.result.page?.code).toContain('<Box id="region-submit-order"');
     expect(response.result.page?.code).toContain('component="section"');
@@ -316,7 +386,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.page?.code).toContain(
       'id="region-orders-table" aria-labelledby="region-orders-table-heading" className="hidden lg:block"',
     );
@@ -348,7 +418,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     const code = response.result.page?.code ?? "";
     expect(code).toContain('<input type="checkbox"');
     expect(code).toContain(">Orders</label>");
@@ -371,7 +441,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     const code = response.result.page?.code ?? "";
     expect(code).toContain('import { Box } from "@chakra-ui/react";');
     expect(code).toContain('as="section"');
@@ -390,7 +460,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     const code = response.result.page?.code ?? "";
     expect(code).toContain('import { Box } from "@mantine/core";');
     expect(code).toContain('import "./page.css";');
@@ -412,7 +482,7 @@ describe("gateway", () => {
     const handoff = sampleHandoff({ scaffold_mode: "page" });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     const page = composePage(handoff, response.result.intents, { responsiveMode: "mantine" });
     expect(page?.code).toContain('import { Box } from "@mantine/core";');
     expect(page?.code).toContain('import "./page.css";');
@@ -420,11 +490,38 @@ describe("gateway", () => {
     expect(page?.files[0]?.code).toContain("flex-direction: row");
   });
 
+  it("downgrades a composed page whose own checks fail", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      scaffold_mode: "page",
+      page_plan: {
+        primary_task: "Review orders",
+        regions: [
+          { id: "region-submit-order", label: "Submit", intent_ids: ["submit-order"] },
+          { id: "region-orders-table", label: "Orders", intent_ids: ["orders-table"] },
+          { id: "region-summary-card", label: "Summary", intent_ids: ["summary-card"] },
+        ],
+        nav_targets: [{ label: "Missing section", target: "#not-on-the-page" }],
+      },
+    });
+
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(false);
+    expect(response.outcome).toBe("PARTIAL");
+    if (response.ok) throw new Error("expected PARTIAL");
+    const page = response.result?.page;
+    expect(page?.verification?.passed).toBe(false);
+    expect(page?.verification?.issues.map((issue) => issue.code)).toContain("BROKEN_ANCHOR");
+    expect(page?.verification?.issues[0]?.message).toContain("not-on-the-page");
+    expect(response.blocking).toMatchObject({ kind: "page_check", code: "BROKEN_ANCHOR" });
+    expect(response.result?.blocking?.kind).toBe("page_check");
+  });
+
   it("does not return a page unless page mode is requested", async () => {
     const gateway = makeGateway();
     const response = await gateway.submit(sampleHandoff());
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.page_plan).toBeDefined();
     expect(response.result.page).toBeUndefined();
   });
@@ -433,7 +530,7 @@ describe("gateway", () => {
     const gateway = makeGateway();
     const response = await gateway.submit(sampleHandoff());
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     const shadcn = response.result.token_projection?.find(
       (projection) => projection.library === "shadcn",
     );
@@ -449,7 +546,7 @@ describe("gateway", () => {
     });
     const response = await gateway.submit(handoff);
     expect(response.ok).toBe(true);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
     expect(response.result.outcome).toBe("COMPLETED");
     expect(response.result.warnings?.[0]?.code).toBe("PREFERRED_COMPONENT_NOT_RETRIEVED");
     expect(response.result.intents[0]?.warnings?.[0]?.reason).toContain("not in the pinned knowledge base");

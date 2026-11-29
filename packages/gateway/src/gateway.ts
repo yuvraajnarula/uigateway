@@ -4,7 +4,7 @@ import { adapterFor, buildKnowledgeBase, createDefaultAdapters, libraryAdapters,
 import { checkSatisfiability, compileDesignMd } from "@uigw/design-md";
 import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/profile";
 import { matchIntent, toAlternatives, type MatchResult, type SelectionModel } from "@uigw/matcher";
-import { compileScaffolds, verifyScaffold, withCompilation, type RenderAxeOptions } from "@uigw/verifier";
+import { compileScaffolds, verifyPage, verifyScaffold, withCompilation, type RenderAxeOptions } from "@uigw/verifier";
 import { KnowledgeBase } from "@uigw/kb";
 import { processLayers, type LayerOperation, type LayerProcessingResult, type LayerTree, type ComponentInstance, resolveComponentRefs } from "./layers";
 import { createSkillLayerContext, executeSkillLayerOperations, type SkillLayerContext } from "@uigw/profile";
@@ -29,6 +29,7 @@ import {
   systemClock,
   toErrorPayload,
   validateSemantics,
+  type Blocking,
   type Clock,
   type DependencyChange,
   type ErrorPayload,
@@ -68,7 +69,6 @@ export interface GatewayOptions {
   /** Fixed KB (tests, tools). Default builds a fresh three-layer KB per handoff. */
   kb?: KnowledgeBase;
   /** Enable bundle-size scoring in ranking (Phase 8). */
-  bundleSizeScoring?: boolean;
   /** Enable render + axe accessibility check (Phase 8). Optional; requires axe-core and jsdom. */
   renderAxe?: RenderAxeOptions;
 }
@@ -100,7 +100,6 @@ export class Gateway {
   private readonly maxRetries: number;
   private readonly kbVersion: string;
   private readonly staticKb?: KnowledgeBase;
-  private readonly bundleSizeScoring: boolean;
   private readonly renderAxe?: RenderAxeOptions;
 
   constructor(options: GatewayOptions) {
@@ -119,7 +118,6 @@ export class Gateway {
     this.maxRetries = Math.min(2, Math.max(0, options.maxRetries ?? 2));
     this.kbVersion = options.kbVersion ?? buildKnowledgeBase({ adapters: this.adapters }).version;
     this.staticKb = options.kb;
-    this.bundleSizeScoring = options.bundleSizeScoring ?? false;
     this.renderAxe = options.renderAxe;
     if (options.projectDir) {
       // Ensure the directory exists at construction time; failures surface early.
@@ -181,12 +179,12 @@ export class Gateway {
         );
       }
       if (existing.state === "RETURNED" && existing.result) {
-        return { ok: true, result: existing.result };
+        return toSubmitResponse(existing.result);
       }
       if (existing.state === "IN_PROGRESS") {
         await this.expireIfNeeded(handoff.handoff_id);
         const recovered = this.eventLog.project(handoff.handoff_id);
-        if (recovered?.result) return { ok: true, result: recovered.result };
+        if (recovered?.result) return toSubmitResponse(recovered.result);
       }
       return failure(
         "FAILED",
@@ -455,6 +453,26 @@ export class Gateway {
     const page = composePage(handoff, intentResults, {
       responsiveModeFor: (libraries) => pageResponsiveModeForLibraries(libraries, targetAdapters),
     });
+    // A composed page is only as good as its checks: dead anchors, missing region
+    // ids and unlabeled controls are caught here, before the caller sees it.
+    if (page) {
+      const checked = verifyPage({
+        code: page.code,
+        files: page.files.map((file) => ({ filename: file.filename, code: file.code })),
+        ...(handoff.page_plan ? { page_plan: handoff.page_plan } : {}),
+      });
+      page.verification = {
+        passed: checked.passed,
+        checks: checked.checks,
+        issues: checked.issues.map((issue) => ({
+          code: issue.code,
+          message: issue.message,
+          ...(issue.file ? { file: issue.file } : {}),
+          ...(issue.line !== undefined ? { line: issue.line } : {}),
+        })),
+      };
+    }
+    const pageFailed = page !== undefined && !page.verification?.passed;
     const warnings = intentResults.flatMap((intent) => intent.warnings ?? []);
     const completedAt = iso(this.clock.now());
     const outcome = this.aggregateOutcome(handoff, outcomes, intentResults);
@@ -490,12 +508,21 @@ export class Gateway {
     });
 
     const acceptance = evaluateAcceptance(result, handoff.acceptance_criteria);
-    const finalOutcome = !acceptance.passed && outcome === "COMPLETED" ? "PARTIAL" : outcome;
+    const finalOutcome =
+      (!acceptance.passed || pageFailed) && outcome === "COMPLETED" ? "PARTIAL" : outcome;
+    const blocking = blockingFor({
+      outcome: finalOutcome,
+      errors,
+      missingInformation,
+      acceptance,
+      ...(page ? { page } : {}),
+    });
     const { result_hash: _previousHash, ...resultBody } = result;
     result = attachResultHash({
       ...resultBody,
       outcome: finalOutcome,
       acceptance,
+      ...(blocking ? { blocking } : {}),
     });
 
     return this.writeResult(handoff, result);
@@ -517,6 +544,7 @@ export class Gateway {
     let lastFailures: string[] = [];
     let dependencies: DependencyChange[] = [];
     let attempts = 0;
+    let lastMatch: MatchResult | undefined;
 
     // Execute skill layer operations if profile has layer-aware skills
     let currentLayerTree = layerTree;
@@ -551,11 +579,11 @@ export class Gateway {
         sampleCount: this.sampleCount,
         ...(excluded.length > 0 ? { exclude: excluded } : {}),
         ...(lastFailures.length > 0 ? { feedback: lastFailures } : {}),
-        ...(this.bundleSizeScoring ? { bundleSizeScoring: this.bundleSizeScoring } : {}),
         ...(currentLayerTree ? { layerTree: currentLayerTree } : {}),
         ...(currentComponentInstances ? { componentInstances: currentComponentInstances } : {}),
       });
 
+      lastMatch = match;
       dependencies = match.dependency_changes;
 
       if (match.status === "selected" && match.candidate && match.mapping && match.scaffold) {
@@ -657,10 +685,27 @@ export class Gateway {
       };
     }
 
+    const closest = lastMatch?.candidates[0];
+    const closestLabel = closest
+      ? `${closest.entry.component_id} (${closest.reasons.slice(0, 2).join("; ")})`
+      : "no candidate was close enough to try";
+    const firstFailure = lastFailures[0];
+    const suggestedFix = closest
+      ? `Make ${closest.entry.component_id} pass verification: ${firstFailure ?? "see failures"}`
+      : "Add a local component for this intent, or relax the Design MD constraint that excluded the library";
     const failure = new GatewayError(
       "NO_MATCH",
-      `no candidate satisfied verification after ${attempts} attempt(s)`,
-      { intentId: intent.id, details: { failures: lastFailures.slice(0, 6) } },
+      `no candidate satisfied verification after ${attempts} attempt(s); closest was ${closestLabel}` +
+        (firstFailure ? `, rejected because: ${firstFailure}` : ""),
+      {
+        intentId: intent.id,
+        details: {
+          closest_candidate: closest?.entry.component_id ?? null,
+          tried: [...excluded],
+          failures: lastFailures.slice(0, 6),
+          suggested_fix: [suggestedFix],
+        },
+      },
     );
     return {
       kind: "error",
@@ -871,6 +916,12 @@ export class Gateway {
     missingInformation?: string[];
   }): GatewayResult {
     const { handoff } = input;
+    const blocking = blockingFor({
+      outcome: input.outcome,
+      errors: input.errors,
+      missingInformation: input.missingInformation ?? [],
+      acceptance: { checks: [], passed: false },
+    });
     return attachResultHash({
       schema_version: SCHEMA_VERSION,
       handoff_id: handoff.handoff_id,
@@ -889,6 +940,7 @@ export class Gateway {
       errors: input.errors,
       missing_information: input.missingInformation ?? [],
       summary: { mapped: 0, unmapped: 0, errored: 0, high_confidence: 0, low_confidence: 0 },
+      ...(blocking ? { blocking } : {}),
     });
   }
 
@@ -999,7 +1051,7 @@ export class Gateway {
       { type: "RESULT", actor: this.owner, payload: { outcome: result.outcome, result, result_hash: result.result_hash } },
       { type: "RETURNED", actor: this.owner, payload: { result_hash: result.result_hash } },
     ]);
-    return { ok: true, result };
+    return toSubmitResponse(result);
   }
 }
 
@@ -1057,5 +1109,140 @@ function summarize(intents: IntentResult[]): GatewayResult["summary"] {
 }
 
 function failure(outcome: "REJECTED" | "FAILED" | "EXPIRED", error: GatewayError): SubmitResponse {
-  return { ok: false, outcome, error: error.toPayload() };
+  const payload = error.toPayload();
+  return {
+    ok: false,
+    outcome,
+    result: null,
+    error: payload,
+    blocking: {
+      kind: "error",
+      code: payload.code,
+      message: payload.message,
+      retryable: payload.retryable,
+      fix: fixForCode(payload.code),
+    },
+  };
+}
+
+/**
+ * `ok` is true only for COMPLETED. Every other outcome carries its result so the
+ * caller can still read mappings, alternatives and missing information, plus a
+ * single `blocking` cause.
+ */
+function toSubmitResponse(result: GatewayResult): SubmitResponse {
+  if (result.outcome === "COMPLETED") return { ok: true, outcome: "COMPLETED", result, error: null };
+  const error = result.errors[0] ?? null;
+  return {
+    ok: false,
+    outcome: result.outcome,
+    result,
+    error,
+    blocking:
+      result.blocking ??
+      blockingFor({
+        outcome: result.outcome,
+        errors: result.errors,
+        missingInformation: result.missing_information,
+        acceptance: result.acceptance,
+        ...(result.page ? { page: result.page } : {}),
+      }) ?? {
+        kind: "error",
+        code: "INTERNAL",
+        message: `handoff ended ${result.outcome}`,
+        retryable: false,
+        fix: [],
+      },
+  };
+}
+
+function blockingFor(input: {
+  outcome: GatewayResult["outcome"];
+  errors: ErrorPayload[];
+  missingInformation: string[];
+  acceptance: GatewayResult["acceptance"];
+  page?: GatewayResult["page"];
+}): Blocking | undefined {
+  if (input.outcome === "COMPLETED") return undefined;
+
+  if (input.outcome === "NEEDS_INPUT" || input.outcome === "AMBIGUOUS") {
+    const questions = input.missingInformation;
+    return {
+      kind: "input",
+      code: input.outcome,
+      message: questions[0] ?? `the gateway needs input before it can finish (${input.outcome})`,
+      retryable: false,
+      fix:
+        questions.length > 1
+          ? questions.slice(1)
+          : ["Answer `missing_information`, rebuild the handoff, and resubmit."],
+    };
+  }
+
+  const failedPageIssue =
+    input.page?.verification && !input.page.verification.passed
+      ? input.page.verification.issues[0]
+      : undefined;
+  if (input.outcome === "PARTIAL" && failedPageIssue) {
+    return {
+      kind: "page_check",
+      code: failedPageIssue.code,
+      message: failedPageIssue.message,
+      retryable: false,
+      fix: ["Fix the page plan or nav targets so the composed page passes its checks, then resubmit."],
+    };
+  }
+
+  const error = input.errors[0];
+  if (error) {
+    return {
+      kind: "error",
+      code: error.code,
+      message: error.message,
+      retryable: error.retryable,
+      fix: fixForCode(error.code),
+      ...(error.intent_id ? { intent_id: error.intent_id } : {}),
+    };
+  }
+
+  if (!input.acceptance.passed) {
+    const failed = input.acceptance.checks.filter((check) => !check.passed).map((check) => check.criterion);
+    return {
+      kind: "acceptance",
+      code: "ACCEPTANCE_FAILED",
+      message:
+        failed.length > 0
+          ? `acceptance criteria failed: ${failed.join(", ")}`
+          : "no acceptance criterion passed",
+      retryable: false,
+      fix: ["Satisfy the failed criteria, or change acceptance_criteria if the criteria are wrong."],
+    };
+  }
+
+  return undefined;
+}
+
+/** Concrete next step per error code. Kept short enough to paste into a report. */
+function fixForCode(code: ErrorPayload["code"]): string[] {
+  switch (code) {
+    case "KB_STALE":
+      return ["Call describe_kb and rebuild with the returned kb_version."];
+    case "INTEGRITY_MISMATCH":
+      return ["Re-detect the project and rebuild the handoff; do not reuse the stale pins."];
+    case "INVALID_HANDOFF":
+      return ["Fix the handoff fields named in details.issues and resubmit."];
+    case "UNSATISFIABLE_CONSTRAINTS":
+      return ["Resolve the contradiction in the Design MD or ask the user which constraint wins."];
+    case "UNSUPPORTED":
+      return ["Use a supported library, schema_version or framework."];
+    case "CONFLICT":
+      return ["Reuse a new handoff_id; an existing id belongs to different content."];
+    case "NO_MATCH":
+      return ["Add a local component, relax the constraint that excluded the library, or pre-register a verified package."];
+    case "LEASE_EXPIRED":
+    case "LEASE_CONFLICT":
+      return ["Call get_handoff, wait for ownership, then resubmit."];
+    default:
+      return [];
+  }
 }
