@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { adapterFor, buildKnowledgeBase, createDefaultAdapters, libraryAdapters, projectDesignTokens, type LibraryAdapter } from "@uigw/adapters";
+import { buildKnowledgeBase, createDefaultAdapters, libraryAdapters, projectDesignTokens, type LibraryAdapter } from "@uigw/adapters";
 import { checkSatisfiability, compileDesignMd } from "@uigw/design-md";
 import { analyzeDesignConflicts, detectProject, profileNeedsInput } from "@uigw/profile";
 import { matchIntent, toAlternatives, type MatchResult, type SelectionModel } from "@uigw/matcher";
@@ -46,6 +44,7 @@ import {
 import { evaluateAcceptance } from "./acceptance";
 import { blockingFor, fixForCode } from "./blocking";
 import { aggregateOutcome, type IntentOutcome, type IntentOutcomeKind } from "./outcome";
+import { collectInstallPackages, selectTargetAdapters } from "./resolve";
 import { composePage, type PageResponsiveMode } from "./composition";
 import { computeConfidence, toConfidenceSignals } from "./confidence";
 
@@ -316,7 +315,7 @@ export class Gateway {
       );
     }
 
-    const targetAdapters = this.targetAdapters(profile, design.preferred_libraries, supportedLibraries);
+    const targetAdapters = selectTargetAdapters(this.adapters, profile, design.preferred_libraries, supportedLibraries);
     const framework = profile?.framework.value ?? "react";
     const unsupportedAdapter = targetAdapters.find((adapter) => !adapter.capabilities.frameworks.includes(framework));
     if (unsupportedAdapter) {
@@ -432,7 +431,7 @@ export class Gateway {
       const libraries = mapped
         .map((intent) => intent.mappings[0]?.library)
         .filter((library): library is string => Boolean(library));
-      const installPackages = this.collectInstallPackages(libraries);
+      const installPackages = collectInstallPackages(this.projectDir, this.adapters, libraries);
       const compilation = compileScaffolds(
         mapped.map((intent) => ({ name: `intent_${intent.intent_id.replace(/[^a-zA-Z0-9]/g, "_")}`, code: intent.scaffold! })),
         Object.keys(installPackages).length > 0 ? { installPackages } : {},
@@ -823,41 +822,6 @@ export class Gateway {
     }
 
     return { ok: true, policy: PolicySchema.parse({}), mode: "greenfield" };
-  }
-
-  private targetAdapters(profile: ProjectProfile | undefined, preferred: string[], supportedLibraries: string[]): LibraryAdapter[] {
-    const installed = profile?.libraries.value.map((library) => library.id) ?? [];
-    const relevant = [...new Set([...installed, ...preferred])].filter((library) => supportedLibraries.includes(library));
-    if (relevant.length > 0) {
-      return relevant
-        .map((library) => adapterFor(this.adapters, library))
-        .filter((adapter): adapter is LibraryAdapter => Boolean(adapter));
-    }
-    return libraryAdapters(this.adapters);
-  }
-
-  /** Collect npm package names and installed versions for the libraries used by mapped intents. */
-  private collectInstallPackages(libraries: string[]): Record<string, string> {
-    if (!this.projectDir) return {};
-    const packageJsonPath = join(this.projectDir, "package.json");
-    let packageJson: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
-    try {
-      packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-    } catch {
-      return {};
-    }
-    const allDeps = { ...(packageJson.dependencies ?? {}), ...(packageJson.devDependencies ?? {}) };
-    const installPackages: Record<string, string> = {};
-    const uniqueLibraries = [...new Set(libraries)];
-    for (const library of uniqueLibraries) {
-      const adapter = adapterFor(this.adapters, library);
-      if (!adapter?.capabilities.package_name) continue;
-      const version = allDeps[adapter.capabilities.package_name];
-      if (version) {
-        installPackages[adapter.capabilities.package_name] = version;
-      }
-    }
-    return installPackages;
   }
 
   private async failWithLease(

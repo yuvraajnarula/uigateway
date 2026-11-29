@@ -34,6 +34,9 @@ All notable changes to UI Gateway are documented in this file.
 - The outcome stage is extracted into `outcome.ts` (`aggregateOutcome`,
   `IntentOutcome`) with unit tests covering strict mode and the
   all-unmapped-needs-input case. `gateway.ts` keeps only orchestration.
+- The adapter-selection and install-package stages are extracted into
+  `resolve.ts` (`selectTargetAdapters`, `collectInstallPackages`) with unit
+  tests. Behavior is unchanged.
 
 ## [0.1.1] - 2026-11-28
 
