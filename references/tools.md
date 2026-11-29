@@ -215,17 +215,21 @@ read `errors` and fix the cause.
 
 Input: `{ handoff: object }`.
 
-Returns the gateway response plus `state` and `ownership_returned`. Read
-`references/outcomes.md` before applying anything.
+`ok` is true only when `outcome` is `COMPLETED`; every other outcome returns
+`ok: false` with the result still attached (except `REJECTED`) and a single
+`blocking` cause (`kind`, `code`, `message`, `retryable`, `fix`) — the same
+object is on the result. Read `references/outcomes.md` before applying anything.
 
 Extra result fields when present:
 - `warnings`: typed non-fatal warnings, including `PREFERRED_COMPONENT_NOT_RETRIEVED`
   with `reason`, `suggested_fix` and the per-id `checks`.
 - `page_plan`: the contract the result was built against.
 - `page`: composed page shell (page mode only), with `region_order`,
-  `missing_intents`, import wiring, `files` (`page.css`) and `providers` for
-  mixed-library wrappers. Responsive code uses the mapped library's surface
-  (Tailwind, MUI `sx`, Chakra props or external CSS).
+  `missing_intents`, import wiring, `files` (`page.css`), `providers` for
+  mixed-library wrappers, and `verification` — the page checks the gateway ran
+  on its own output (`passed`, `checks`, `issues`). A failing page check
+  downgrades `COMPLETED` to `PARTIAL`. Responsive code uses the mapped
+  library's surface (Tailwind, MUI `sx`, Chakra props or external CSS).
 - `token_projection`: Design MD tokens projected to each target adapter
   (`css-variables`, `theme-object` or `project-tokens`).
 

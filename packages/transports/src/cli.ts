@@ -2,12 +2,20 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters } from "@uigw/adapters";
+import { checkFreshness } from "@uigw/kb";
 import { deriveDesignMd } from "@uigw/design-md";
-import { createGateway, validateDesignMd, validateHandoff } from "@uigw/gateway";
+import {
+  createGateway,
+  renderPreview,
+  validateDesignMd,
+  validateHandoff,
+} from "@uigw/gateway";
 import { buildHandoff, figmaToIntents, type HandoffInput } from "@uigw/orchestrator";
 import {
   InMemoryEventLog,
   SqliteEventLog,
+  type GatewayResult,
+  type SubmitResponse,
   type LayerTree,
   type LayerOperation,
   type ComponentInstance,
@@ -20,6 +28,7 @@ import { createRuntime } from "./runtime";
 import { cliModeInstructions, initProject } from "./init";
 import { checkFiles } from "./check";
 import { renderReceipt } from "./receipt";
+import { outcomeExitCode } from "./exit-codes";
 import { MCP_CLIENTS, renderMcpConfig, type McpClient } from "./mcp-config";
 
 const USAGE = `ui-gateway <command> [options]
@@ -29,9 +38,11 @@ Commands:
   validate <handoff.json> [--project <dir>]
   validate-design <design.md> [--project <dir>]
   derive-design-md [--project <dir>] [--out <design.md>]
-  check <paths...> [--project <dir>] [--design <design.md>] [--compile] [--json]
+  check <paths...> [--project <dir>] [--design <design.md>] [--compile] [--text]
   import-figma <figma.json> [--out <intents.json>]
   receipt <handoff.json> [--project <dir>] [--out <receipt.html>]
+  preview <result.json> [--out <preview.html>] [--title <text>]
+  kb-freshness <library> --current <version> [--package <npm-name>] [--docs <url>]...
   build-handoff <input.json> [--out <handoff.json>] [--project <dir>]
   status <handoff_id> --sqlite <file>
   detect [<dir>]
@@ -45,9 +56,13 @@ Commands:
   layers apply <handoff.json> <operations.json> [--project <dir>]
   layers select <handoff.json> <selector> [--project <dir>]
 
-Every command writes JSON to stdout. Exit code 1 means the command refused
-the input; 2 means an internal error.
+Every command writes JSON to stdout. Exit codes:
+  0 COMPLETED        1 REJECTED (input refused)   2 internal error
+  3 NEEDS_INPUT      4 PARTIAL                   5 FAILED
+  6 AMBIGUOUS        7 EXPIRED
+Validation-only commands (validate, validate-design, check, kb, init) use 0 or 1.
 `;
+
 
 async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
@@ -67,6 +82,10 @@ async function main(): Promise<number> {
       return importFigmaCommand(rest);
     case "receipt":
       return receiptCommand(rest);
+    case "preview":
+      return previewCommand(rest);
+    case "kb-freshness":
+      return kbFreshnessCommand(rest);
     case "build-handoff":
       return buildHandoffCommand(rest);
     case "status":
@@ -186,11 +205,20 @@ async function submitCommand(args: string[]): Promise<number> {
   const outPath = flag(args, "out");
   const output = `${JSON.stringify(response, null, 2)}\n`;
   if (outPath) {
-    writeFileSync(outPath, output, "utf8");
+    writeOut(outPath, output);
   } else {
     process.stdout.write(output);
   }
-  return response.ok ? 0 : 1;
+  return outcomeExitCode(response.outcome);
+}
+
+/**
+ * Write an artifact and confirm the path on stderr. stdout stays machine
+ * readable, and a caller can always tell whether the file was written.
+ */
+function writeOut(path: string, content: string): void {
+  writeFileSync(path, content, "utf8");
+  process.stderr.write(`wrote ${path}\n`);
 }
 
 function validateCommand(args: string[]): number {
@@ -230,7 +258,7 @@ function deriveDesignMdCommand(args: string[]): number {
     mode: profile.mode,
   });
   const out = flag(args, "out");
-  if (out) writeFileSync(out, result.design_md, "utf8");
+  if (out) writeOut(out, result.design_md);
   else process.stdout.write(result.design_md);
   process.stderr.write(
     `inferred ${result.inferred.length}, defaults ${result.defaults.length}, sources ${result.sources.join(", ") || "none"}\n`,
@@ -247,7 +275,7 @@ function importFigmaCommand(args: string[]): number {
   const result = figmaToIntents(JSON.parse(readFileSync(file, "utf8")));
   const json = `${JSON.stringify(result, null, 2)}\n`;
   const out = flag(args, "out");
-  if (out) writeFileSync(out, json, "utf8");
+  if (out) writeOut(out, json);
   else process.stdout.write(json);
   return result.intents.length > 0 ? 0 : 1;
 }
@@ -265,7 +293,7 @@ function checkCommand(args: string[]): number {
     ...(flag(args, "design") ? { designPath: flag(args, "design")! } : {}),
     ...(hasFlag(args, "compile") ? { compile: true } : {}),
   });
-  if (hasFlag(args, "json")) {
+  if (!hasFlag(args, "text")) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     return report.ok ? 0 : 1;
   }
@@ -300,17 +328,105 @@ async function receiptCommand(args: string[]): Promise<number> {
       ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
     });
     const response = await gateway.submit(handoff);
-    if (!response.ok || !response.result) {
+    if (!response.result) {
       process.stdout.write(`${JSON.stringify(response, null, 2)}\n`);
-      return 1;
+      return outcomeExitCode(response.outcome);
     }
     result = response.result;
   }
   const html = renderReceipt(result);
   const out = flag(args, "out");
-  if (out) writeFileSync(out, html, "utf8");
+  if (out) writeOut(out, html);
   else process.stdout.write(html);
   return 0;
+}
+
+/**
+ * Renders a gateway result (or submit response) as static HTML. This never
+ * submits a handoff: preview is for inspecting an existing result.
+ */
+function previewCommand(args: string[]): number {
+  const file = args.find((arg) => !arg.startsWith("--"));
+  if (!file) {
+    process.stderr.write("preview requires a result or submit-response JSON file\n");
+    return 1;
+  }
+  const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown> & {
+    ok?: unknown;
+    outcome?: unknown;
+    design_md?: unknown;
+    result?: unknown;
+  };
+  if (typeof raw.design_md === "string") {
+    process.stderr.write(
+      "preview expects a gateway result, not a handoff; submit the handoff first (or run receipt)\n",
+    );
+    return 1;
+  }
+  const result = (raw.result ?? raw) as GatewayResult;
+
+  if (typeof result.outcome !== "string" || !Array.isArray(result.intents)) {
+    process.stderr.write("preview did not find a gateway result in this file\n");
+    return 1;
+  }
+
+  const input =
+    raw.ok === false && typeof raw.outcome === "string"
+      ? (raw as unknown as SubmitResponse)
+      : result;
+  const title = flag(args, "title") ?? `UI Gateway preview: ${result.outcome}`;
+  const html = renderPreview(input, { title });
+  const out = flag(args, "out");
+  if (out) writeOut(out, html);
+  else process.stdout.write(html);
+  return 0;
+}
+
+/**
+ * Web-grounded freshness check. Prints proposals and citations; it never
+ * edits the KB, installs anything or opens a pull request.
+ */
+async function kbFreshnessCommand(args: string[]): Promise<number> {
+  const library = args.find((arg) => !arg.startsWith("--"));
+  const current = flag(args, "current");
+  if (!library || !current) {
+    process.stderr.write(
+      "kb-freshness requires a library and --current <version>, for example:\n  kb-freshness mui --current 6.4.0\n",
+    );
+    return 1;
+  }
+  const kb = buildKnowledgeBase({ adapters: createDefaultAdapters() });
+  const packageName = flag(args, "package") ?? kb.libraries[library]?.package_name;
+  if (!packageName) {
+    process.stderr.write(
+      `unknown library "${library}" without a package name; pass --package <npm-name>\n`,
+    );
+    return 1;
+  }
+  const docsUrls: string[] = [];
+  args.forEach((arg, index) => {
+    if (arg === "--docs" && args[index + 1] && !args[index + 1]!.startsWith("--")) {
+      docsUrls.push(args[index + 1]!);
+    }
+  });
+  const report = await checkFreshness(
+    {
+      library,
+      package_name: packageName,
+      current_version: current,
+      ...(docsUrls.length > 0 ? { docs_urls: docsUrls } : {}),
+    },
+    {
+      fetch: async (url) => {
+        const response = await fetch(url, {
+          headers: { accept: "application/json, text/html" },
+        });
+        return { status: response.status, body: await response.text() };
+      },
+    },
+  );
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  return report.fresh ? 0 : 1;
 }
 
 function buildHandoffCommand(args: string[]): number {
@@ -328,7 +444,7 @@ function buildHandoffCommand(args: string[]): number {
   });
   const out = flag(args, "out");
   const json = `${JSON.stringify(handoff, null, 2)}\n`;
-  if (out) writeFileSync(out, json, "utf8");
+  if (out) writeOut(out, json);
   else process.stdout.write(json);
   return 0;
 }
@@ -421,13 +537,13 @@ async function layersListCommand(args: string[]): Promise<number> {
     ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
   });
   const response = await gateway.submit(handoff);
-  if (!response.ok || !response.result) {
-    process.stdout.write(`${JSON.stringify({ ok: false, error: "submission failed" }, null, 2)}\n`);
-    return 1;
+  if (!response.result) {
+    process.stdout.write(`${JSON.stringify(response, null, 2)}\n`);
+    return outcomeExitCode(response.outcome);
   }
   const layerTree = (response.result as { layerTree?: LayerTree }).layerTree;
-  process.stdout.write(`${JSON.stringify({ ok: true, layerTree }, null, 2)}\n`);
-  return 0;
+  process.stdout.write(`${JSON.stringify({ ok: response.ok, outcome: response.outcome, layerTree }, null, 2)}\n`);
+  return outcomeExitCode(response.outcome);
 }
 
 async function layersApplyCommand(args: string[]): Promise<number> {
@@ -447,9 +563,9 @@ async function layersApplyCommand(args: string[]): Promise<number> {
     ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
   });
   const response = await gateway.submit(handoff);
-  if (!response.ok || !response.result) {
-    process.stdout.write(`${JSON.stringify({ ok: false, error: "submission failed" }, null, 2)}\n`);
-    return 1;
+  if (!response.result) {
+    process.stdout.write(`${JSON.stringify(response, null, 2)}\n`);
+    return outcomeExitCode(response.outcome);
   }
   const layerTree = (response.result as { layerTree?: LayerTree }).layerTree;
   if (!layerTree) {
@@ -478,9 +594,9 @@ async function layersSelectCommand(args: string[]): Promise<number> {
     ...(profile ? { kb: buildKnowledgeBase({ profile }) } : {}),
   });
   const response = await gateway.submit(handoff);
-  if (!response.ok || !response.result) {
-    process.stdout.write(`${JSON.stringify({ ok: false, error: "submission failed" }, null, 2)}\n`);
-    return 1;
+  if (!response.result) {
+    process.stdout.write(`${JSON.stringify(response, null, 2)}\n`);
+    return outcomeExitCode(response.outcome);
   }
   const layerTree = (response.result as { layerTree?: LayerTree }).layerTree;
   if (!layerTree) {

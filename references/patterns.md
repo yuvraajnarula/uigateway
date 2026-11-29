@@ -10,9 +10,9 @@ compose the mapped components into a page shell.
 {
   "primary_task": "Let the operator find an order and open its detail.",
   "regions": [
-    { "id": "region-toolbar", "label": "Search and filters", "intent_ids": ["search"] },
-    { "id": "region-results", "label": "Orders", "intent_ids": ["orders-table"] },
-    { "id": "region-detail", "label": "Order detail", "intent_ids": ["order-detail"] }
+    { "id": "region-toolbar", "label": "Search and filters", "intent_ids": ["search"], "order": 0 },
+    { "id": "region-results", "label": "Orders", "intent_ids": ["orders-table"], "order": 1 },
+    { "id": "region-detail", "label": "Order detail", "intent_ids": ["order-detail"], "order": 2 }
   ],
   "nav_targets": [
     { "label": "Orders", "target": "#region-results", "intent_id": "orders-table" }

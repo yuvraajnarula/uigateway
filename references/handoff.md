@@ -121,6 +121,15 @@ manually:
 A hash mismatch is a hard rejection. A correct hash with an invalid Design MD
 is still a rejection; `validate_handoff` now reports both.
 
+## Result hash
+
+`result_hash` is sha256 over the result body with four fields removed:
+`result_hash`, `started_at`, `completed_at` and `owner`. Timing and process
+identity are not decisions, so the same handoff hashes the same across gateway
+instances and clocks and the caller can re-hash a returned result to compare.
+Anything that changes the decision — outcome, mappings, scaffolds, acceptance,
+page verification — changes the hash.
+
 ## Idempotency and ownership
 
 - Re-submitting the same `handoff_id` with the same content returns the stored
@@ -142,7 +151,7 @@ See `examples/handoff.json` for a full, validated handoff and
   "correlation_id": "corr_demo",
   "design_md": "# Design MD: Demo\n\n## Tokens\n- color.primary: #0f172a\n...",
   "design_md_hash": "<from build_handoff>",
-  "kb_version": "kb-2026.11.1",
+  "kb_version": "kb-2026.11.2",
   "wireframe": {
     "root": {
       "id": "page-root",

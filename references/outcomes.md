@@ -1,13 +1,59 @@
 # Outcomes and reporting
 
-`submit_handoff` returns either:
+`submit_handoff` returns one shape:
 
-- `{ ok: true, result, state, ownership_returned }` — the gateway evaluated the
-  handoff. `result.outcome` is the final outcome.
-- `{ ok: false, outcome, error, state, ownership_returned }` — the handoff was
-  rejected, failed, or expired before a result was produced.
+- `{ ok: true, outcome: "COMPLETED", result, error: null }` — success.
+- `{ ok: false, outcome, result, error, blocking }` — every other outcome.
+  `result` is still present (read `mappings`, `alternatives`,
+  `missing_information` and `page`) except for `REJECTED`, where no result
+  exists.
 
-`get_handoff` returns the same result after the fact, plus `state`.
+`ok` and `outcome` always agree: `ok` is true only for `COMPLETED`. Do not treat
+`ok: false` as "no information returned"; read `outcome` to decide what to do.
+
+`get_handoff` returns the same result after the fact, plus `state` and
+`ownership_returned`.
+
+## Blocking
+
+Every non-success response carries one `blocking` object, and the same object is
+on the attached result, so a report does not have to walk nested checks:
+
+```json
+{
+  "kind": "error",
+  "code": "KB_STALE",
+  "message": "handoff pins kb_version \"...\" but the gateway holds \"...\"",
+  "retryable": true,
+  "fix": ["Call describe_kb and rebuild with the returned kb_version."]
+}
+```
+
+| `kind` | Set when | `code` |
+| --- | --- | --- |
+| `error` | a typed gateway error ended the run | the error code (`KB_STALE`, `NO_MATCH`, ...) |
+| `input` | the outcome is `NEEDS_INPUT` or `AMBIGUOUS` | the outcome |
+| `acceptance` | an acceptance criterion failed under `PARTIAL` | `ACCEPTANCE_FAILED` |
+| `page_check` | the composed page failed its own checks | the page issue code |
+
+`fix` lists concrete next steps; report the first one instead of inventing a
+workaround. `retryable: false` means resubmitting unchanged cannot succeed.
+
+## CLI exit codes
+
+`ui-gateway submit` (and the other commands that submit a handoff) exit with one
+code per outcome, so a script can tell the cases apart without parsing stdout:
+
+| Exit code | Outcome |
+| --- | --- |
+| 0 | `COMPLETED` |
+| 1 | `REJECTED` |
+| 2 | internal error |
+| 3 | `NEEDS_INPUT` |
+| 4 | `PARTIAL` |
+| 5 | `FAILED` |
+| 6 | `AMBIGUOUS` |
+| 7 | `EXPIRED` |
 
 ## Outcome table
 
@@ -20,9 +66,9 @@
 | `FAILED` | No acceptable result: no intent mapped, or `strict` turned any unmapped intent into a whole-handoff failure. | Report the errors and the intent interpretations. Do not write code. |
 | `EXPIRED` | The handoff deadline passed before evaluation. | Rebuild with a fresh deadline only if the user still wants it. |
 
-`SubmitResponse.ok === false` can have `outcome: "REJECTED"`, `"FAILED"`, or
-`"EXPIRED"`. `REJECTED` means pre-flight validation failed; there is no result
-to apply. Check `error.code` and `error.details`.
+`REJECTED` means pre-flight validation failed; `result` is null and there is
+nothing to apply. Check `error.code` and `error.details`. `FAILED` and `EXPIRED`
+may still carry a result with per-intent errors, so read it before reporting.
 
 ## Intent statuses
 
@@ -53,8 +99,11 @@ to apply. Check `error.code` and `error.details`.
    a retrieved candidate or fix the KB/policy problem. A warning does not
    invalidate the mapping, but do not silently ignore it.
 9. `result.page_plan` and, in page mode, `result.page` — check `region_order`,
-   `missing_intents` and `imports` before writing `Page.tsx`. Run
-   `verify_page` on the composed page.
+   `missing_intents` and `imports` before writing `Page.tsx`. `result.page.verification`
+   is the gateway's own page-check report: when `passed` is false the outcome is
+   `PARTIAL` and `issues` names each problem (for example `BROKEN_ANCHOR`). Fix
+   the plan or ask; do not ship a page whose checks failed. Also run
+   `verify_page` yourself on the final files.
 10. `result.token_projection` — projected tokens for the target adapters.
     Merge them into the project theme; do not replace an existing theme file.
 11. `ownership_returned` (or `get_handoff`) — the gateway has released the
