@@ -12,6 +12,7 @@ export const nuxtUiManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "@nuxt/ui",
+  library_version: "3.x/4.x",
   source_url: "https://ui.nuxt.com/components",
   notes:
     "Nuxt UI v3/v4 component surface. Components are auto-imported; explicit imports use the #components alias. Vue SFC output is not yet compiled by the shared TSX sandbox, so this adapter is experimental.",

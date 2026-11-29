@@ -7,6 +7,7 @@ export const angularManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "@angular/core",
+  library_version: "17.x+",
   source_url: "https://angular.io/",
   notes:
     "Angular 17+ standalone components with TypeScript decorators and signals. Verified via the Angular compiler (ngc / tsc with Angular templates).",

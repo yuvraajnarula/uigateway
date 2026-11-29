@@ -9,6 +9,7 @@ export const mantineManifest: AdapterManifest = {
   source_tier: "A",
   verification_level: "derived",
   package_name: "@mantine/core",
+  library_version: "7.x",
   source_url: "https://mantine.dev/core/",
   notes: "Published TypeScript declarations from @mantine/core v7+. Props and enums taken from library's .d.ts surface.",
   entries: [

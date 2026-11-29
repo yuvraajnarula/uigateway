@@ -16,7 +16,7 @@ import { svelteAdapter } from "./svelte";
 import type { LibraryAdapter } from "./types";
 import { vueAdapter } from "./vue";
 
-export const DEFAULT_KB_VERSION = "kb-2026.11.2";
+export const DEFAULT_KB_VERSION = "kb-2026.11.3";
 
 export function createDefaultAdapters(): LibraryAdapter[] {
   return [

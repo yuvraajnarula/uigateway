@@ -62,6 +62,8 @@ export const ComponentEntrySchema = z.object({
   verification_level: VerificationLevelSchema,
   license: z.string().min(1),
   package_name: z.string().default(""),
+  /** The library version line this entry was verified against. */
+  library_version: z.string().min(1).optional(),
   imports: z.array(ImportSpecSchema).min(1),
   description: z.string().min(1),
   intent_types: z.array(IntentTypeSchema).min(1),
@@ -72,6 +74,12 @@ export const ComponentEntrySchema = z.object({
   slots: z.array(z.string()).default([]),
   a11y: z.array(z.string()).default([]),
   source_url: z.string().optional(),
+  /**
+   * @deprecated Ignored since 0.2.0: per-component values were package-level
+   * duplicates, not measurements. Accepted for one minor for schema
+   * compatibility; removed in 0.3.0. Ranking never reads it.
+   */
+  bundle_size_kb: z.number().positive().optional(),
 });
 export type ComponentEntry = z.infer<typeof ComponentEntrySchema>;
 
@@ -81,6 +89,10 @@ export const AdapterManifestSchema = z.object({
   source_tier: SourceTierSchema,
   verification_level: VerificationLevelSchema,
   package_name: z.string().default(""),
+  /** The library version line the KB entries were verified against, for
+   *  example "6.x" or "2.x/3.x". Stamped onto every ingested entry. */
+  library_version: z.string().min(1).optional(),
+  /** Official docs URL. Freshness checks only accept this host. */
   source_url: z.string().optional(),
   notes: z.string().optional(),
   /** GA adapters have labeled eval data; experimental ones do not. */

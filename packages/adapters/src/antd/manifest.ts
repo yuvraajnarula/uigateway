@@ -9,6 +9,7 @@ export const antdManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "antd",
+  library_version: "5.x",
   source_url: "https://ant.design/",
   notes:
     "Ant Design 5 React components with TypeScript prop declarations, CSS-in-JS tokens and ConfigProvider theming.",

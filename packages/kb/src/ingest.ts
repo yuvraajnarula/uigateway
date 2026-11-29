@@ -23,6 +23,8 @@ export interface IngestedLibrary {
   source_tier: ComponentEntry["source_tier"];
   verification_level: ComponentEntry["verification_level"];
   package_name: string;
+  library_version: string;
+  source_url?: string;
   availability: Availability;
   adapter_notes?: string;
   maturity?: "ga" | "experimental";
@@ -44,6 +46,7 @@ export function ingestManifest(source: KbSource): IngestedLibrary {
       source_tier: "D",
       verification_level: "advisory",
       package_name: "",
+      library_version: "unversioned",
       availability: source.availability,
       entries: [],
       report: {
@@ -71,6 +74,7 @@ export function ingestManifest(source: KbSource): IngestedLibrary {
       source_tier: "D",
       verification_level: "advisory",
       package_name: manifest.package_name,
+      library_version: manifest.library_version ?? "unversioned",
       availability: source.availability,
       entries: [],
       report: {
@@ -93,6 +97,7 @@ export function ingestManifest(source: KbSource): IngestedLibrary {
       verification_level: manifest.verification_level,
       license: manifest.license,
       package_name: manifest.package_name,
+      library_version: manifest.library_version ?? "unversioned",
     });
 
     if (!parsed.success) {
@@ -123,6 +128,8 @@ export function ingestManifest(source: KbSource): IngestedLibrary {
     source_tier: manifest.source_tier,
     verification_level: manifest.verification_level,
     package_name: manifest.package_name,
+    library_version: manifest.library_version ?? "unversioned",
+    ...(manifest.source_url ? { source_url: manifest.source_url } : {}),
     availability: source.availability,
     ...(manifest.notes ? { adapter_notes: manifest.notes } : {}),
     ...(manifest.maturity ? { maturity: manifest.maturity } : {}),

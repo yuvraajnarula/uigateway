@@ -14,6 +14,10 @@ export interface KbLibraryMeta {
   source_tier: ComponentEntry["source_tier"];
   verification_level: ComponentEntry["verification_level"];
   package_name: string;
+  /** Version line the library entries were verified against. */
+  library_version: string;
+  /** Official docs URL, used to scope freshness checks. */
+  source_url?: string;
   availability: Availability;
   adapter_notes?: string;
   maturity?: "ga" | "experimental";
@@ -75,6 +79,8 @@ export class KnowledgeBase {
         source_tier: ingested.source_tier,
         verification_level: ingested.verification_level,
         package_name: ingested.package_name,
+        library_version: ingested.library_version,
+        ...(ingested.source_url ? { source_url: ingested.source_url } : {}),
         availability: ingested.availability,
         ...(ingested.adapter_notes ? { adapter_notes: ingested.adapter_notes } : {}),
         ...(ingested.maturity ? { maturity: ingested.maturity } : {}),

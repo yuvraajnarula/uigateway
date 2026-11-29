@@ -151,7 +151,7 @@ See `examples/handoff.json` for a full, validated handoff and
   "correlation_id": "corr_demo",
   "design_md": "# Design MD: Demo\n\n## Tokens\n- color.primary: #0f172a\n...",
   "design_md_hash": "<from build_handoff>",
-  "kb_version": "kb-2026.11.2",
+  "kb_version": "kb-2026.11.3",
   "wireframe": {
     "root": {
       "id": "page-root",

@@ -21,6 +21,7 @@ export const radixManifest: AdapterManifest = {
   source_tier: "A",
   verification_level: "partial",
   package_name: RADIX,
+  library_version: "1.x",
   source_url: "https://www.radix-ui.com/primitives/docs/overview/introduction",
   notes:
     "Unified radix-ui package with dotted namespaces. Unstyled primitives: the project supplies styling and class names. Experimental until labeled eval data exists.",

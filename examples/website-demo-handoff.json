@@ -4,7 +4,7 @@
   "correlation_id": "corr_381ab367-eaff-46fd-9736-1646883b703f",
   "design_md": "# Design MD: SaaS Dashboard Website\n\n## Tokens\n- color.primary: #0F172A\n- color.primary_foreground: #F8FAFC\n- color.secondary: #64748B\n- color.secondary_foreground: #F8FAFC\n- color.accent: #F97316\n- color.accent_foreground: #FFFFFF\n- color.background: #FFFFFF\n- color.foreground: #0F172A\n- color.muted: #F1F5F9\n- color.muted_foreground: #64748B\n- color.border: #E2E8F0\n- color.input: #E2E8F0\n- color.ring: #0F172A\n- color.destructive: #EF4444\n- color.destructive_foreground: #FFFFFF\n- radius.none: 0px\n- radius.sm: 4px\n- radius.md: 8px\n- radius.lg: 12px\n- radius.full: 9999px\n- font.sans: Inter, system-ui, sans-serif\n- font.mono: JetBrains Mono, monospace\n- space.xs: 4px\n- space.sm: 8px\n- space.md: 16px\n- space.lg: 24px\n- space.xl: 32px\n- space.2xl: 48px\n- shadow.sm: 0 1px 2px 0 rgb(0 0 0 / 0.05)\n- shadow.md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)\n- shadow.lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)\n- shadow.xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)\n- mode: light\n\n## Preferences\n- preferred_libraries: shadcn\n- reuse_order: local, installed, new\n- new_dependencies: allow\n- on_conflict: ask\n\n## Hard constraints\n- forbid_pattern: gradient\n- forbid_pattern: inline-style\n- forbid_pattern: arbitrary-tailwind\n- max_new_dependencies: 3\n\n## Soft constraints\n- preferred_library: shadcn\n",
   "design_md_hash": "f9415bb95b243f647edcccf3fa4c2e5e969d5f4c478a4192e8f1f3e382b1c7a3",
-  "kb_version": "kb-2026.11.2",
+  "kb_version": "kb-2026.11.3",
   "project_context": {
     "profile": {
       "mode": "greenfield",

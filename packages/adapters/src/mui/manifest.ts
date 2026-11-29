@@ -9,6 +9,7 @@ export const muiManifest: AdapterManifest = {
   source_tier: "A",
   verification_level: "derived",
   package_name: "@mui/material",
+  library_version: "6.x",
   source_url: "https://mui.com/material-ui/api/",
   notes: "Published TypeScript declarations. Props and enums are taken from the library's own .d.ts surface.",
   entries: [

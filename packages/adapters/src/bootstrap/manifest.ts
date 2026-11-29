@@ -9,6 +9,7 @@ export const bootstrapManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "bootstrap",
+  library_version: "5.x",
   source_url: "https://getbootstrap.com/",
   notes:
     "Bootstrap 5 component markup with data-attributes and utility classes. Verified via DOM structure and class conventions.",

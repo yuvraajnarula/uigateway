@@ -9,6 +9,7 @@ export const shadcnManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "shadcn",
+  library_version: "registry",
   source_url: "https://ui.shadcn.com/docs/components",
   notes:
     "Registry metadata (tier B) with published TypeScript prop shapes. Components are copied into the project, so imports are project-local.",

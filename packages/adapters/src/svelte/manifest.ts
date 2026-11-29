@@ -7,6 +7,7 @@ export const svelteManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "svelte",
+  library_version: "5.x",
   source_url: "https://svelte.dev/",
   notes:
     "Svelte 5 components with runes ($state, $derived, $effect) and TypeScript prop declarations. Verified via svelte-check.",

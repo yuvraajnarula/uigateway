@@ -47,6 +47,7 @@ export function localComponentEntries(profile?: ProjectProfile): ComponentEntry[
       verification_level: "derived",
       license: "project",
       package_name: "",
+      library_version: "project",
       imports: [{ module: component.import_path, names: [component.name] }],
       description: `Project component ${component.name} defined in ${component.file}; props derive from its own TypeScript types.`,
       intent_types: hint?.intent_types ?? ["other"],
@@ -108,6 +109,7 @@ export function createLocalComponentsAdapter(): LibraryAdapter {
           source_tier: "C",
           verification_level: "derived",
           package_name: "",
+          library_version: "project",
           notes: "Derived with the TypeScript compiler API from the project's own components.",
           entries: entries.map((entry) => ({
             ...entry,

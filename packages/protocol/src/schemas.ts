@@ -475,6 +475,8 @@ export const PropValueSchema = z.union([z.string(), z.number(), z.boolean()]);
 export const MappingSchema = z.object({
   component_id: z.string().min(1),
   library: z.string().min(1),
+  /** Library version line the selected entry was verified against. */
+  library_version: z.string().min(1).optional(),
   source: SourceSchema,
   imports: z.array(ImportSpecSchema).min(1),
   props: z.array(

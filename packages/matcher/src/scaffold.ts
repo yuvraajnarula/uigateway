@@ -91,12 +91,14 @@ export function buildScaffold(input: {
   const elements = intent.elements ?? [];
   const first = elements[0];
   const label = input.intent.labels?.[first ?? ""] ?? humanize(first ?? "");
+  // Real copy from the intent, in order of specificity. Never a placeholder.
+  const displayText = label || firstLine(input.intent.description ?? "");
   const dataElement = first ? ` data-element="${escapeAttribute(first)}"` : "";
   const attributes = renderRootAttributes(dataElement, input.props, input.variants);
   // A navigation intent carries its real href/route; the scaffold never invents
   // one. Without a target the link is omitted rather than pointed at "#".
   const linkTarget = intent.target;
-  const root = renderRoot(entry, attributes, label, linkTarget);
+  const root = renderRoot(entry, attributes, displayText, linkTarget);
   const functionName = `Intent${pascal(intent.id)}`;
   // Only import the components the markup actually renders. A KB entry can
   // declare more parts than a given scaffold uses (for example CardActions on
@@ -115,7 +117,11 @@ export function buildScaffold(input: {
     "</section>",
   ].join("\n");
 
+  const versionHeader = entry.library_version
+    ? [`// ${entry.library}@${entry.library_version} (KB-pinned; do not reuse across majors)`, ""]
+    : [];
   const code = [
+    ...versionHeader,
     ...importLines,
     "",
     `export function ${functionName}() {`,
@@ -143,7 +149,7 @@ export function buildScaffold(input: {
         : []),
       "Remove unused imports if any props are optional",
       "Verify TypeScript compiles with strict mode",
-      "Add loading, empty, and error states as needed",
+      "Page-level loading, empty and error states come from the page shell when page_plan.required_states asks for them; this component only renders its ready state.",
     ],
   };
 }
@@ -175,7 +181,10 @@ function renderRoot(
   const self = `<${entry.name}${attributes} />`;
   // Labels are untrusted wireframe data. Escape them so JSX renders text
   // instead of parsing markup, braces or quotes as code.
-  const content = escapeAttribute(text || "Item");
+  const content = escapeAttribute(text);
+  // No copy means no children: an empty component beats invented text.
+  if (!content) return self;
+  const itemValue = slug(text) || "item";
 
   switch (entry.name) {
     case "Card":
@@ -277,12 +286,12 @@ function renderRoot(
         return [
           open,
           `  <SelectTrigger><SelectValue placeholder="${content}" /></SelectTrigger>`,
-          `  <SelectContent><SelectItem value="option-1">${content}</SelectItem></SelectContent>`,
+          `  <SelectContent><SelectItem value="${itemValue}">${content}</SelectItem></SelectContent>`,
           "</Select>",
         ].join("\n");
       }
       if (has("MenuItem")) {
-        return [open, `  <MenuItem value="option-1">${content}</MenuItem>`, "</Select>"].join("\n");
+        return [open, `  <MenuItem value="${itemValue}">${content}</MenuItem>`, "</Select>"].join("\n");
       }
       break;
     case "Tabs":
@@ -290,9 +299,9 @@ function renderRoot(
         return [
           open,
           "  <TabsList>",
-          `    <TabsTrigger value="tab-1">${content}</TabsTrigger>`,
+          `    <TabsTrigger value="${itemValue}">${content}</TabsTrigger>`,
           "  </TabsList>",
-          '  <TabsContent value="tab-1" />',
+          `  <TabsContent value="${itemValue}" />`,
           "</Tabs>",
         ].join("\n");
       }
@@ -302,9 +311,9 @@ function renderRoot(
         return [
           open,
           "  <TabsList>",
-          `    <Tab value="tab-1">${content}</Tab>`,
+          `    <Tab value="${itemValue}">${content}</Tab>`,
           "  </TabsList>",
-          '  <TabsPanel value="tab-1" />',
+          `  <TabsPanel value="${itemValue}" />`,
           "</Tabs>",
         ].join("\n");
       }
@@ -347,12 +356,7 @@ function renderRoot(
       break;
     case "Avatar":
       if (has("AvatarImage") && has("AvatarFallback")) {
-        return [
-          open,
-          '  <AvatarImage src="/avatar.png" alt="" />',
-          `  <AvatarFallback>${content}</AvatarFallback>`,
-          "</Avatar>",
-        ].join("\n");
+        return [open, `  <AvatarFallback>${content}</AvatarFallback>`, "</Avatar>"].join("\n");
       }
       break;
     case "Tooltip":
@@ -392,6 +396,18 @@ function onlyRendered(imports: ImportSpec[], markup: string): ImportSpec[] {
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function slug(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+}
+
+function firstLine(value: string): string {
+  return value.split(/\n|\. /)[0]!.trim().slice(0, 80);
 }
 
 function humanize(value: string): string {

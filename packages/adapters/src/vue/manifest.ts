@@ -7,6 +7,7 @@ export const vueManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "vue",
+  library_version: "3.x",
   source_url: "https://vuejs.org/",
   notes:
     "Vue 3 Composition API components with TypeScript prop declarations. Single-file components use <script setup> and are verified via vue-tsc type checking.",

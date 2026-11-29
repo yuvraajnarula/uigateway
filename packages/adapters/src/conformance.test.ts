@@ -34,6 +34,25 @@ describe("adapter conformance", () => {
     ]);
   });
 
+  it("pins a library version line on every adapter and entry", () => {
+    const kb = buildKnowledgeBase({ adapters, profile: greenfield });
+    for (const adapter of adapters) {
+      for (const source of adapter.ingest({ profile: greenfield })) {
+        expect(source.manifest.library_version, adapter.capabilities.id).toBeTruthy();
+      }
+    }
+    for (const entry of kb.entries) {
+      expect(entry.library_version, entry.component_id).toBeTruthy();
+    }
+    expect(kb.libraries.shadcn?.library_version).toBe("registry");
+    expect(kb.libraries.mui?.library_version).toBe("6.x");
+    const withLocal = buildKnowledgeBase({
+      adapters,
+      profile: detectProject(projectDir("existing-mui")),
+    });
+    expect(withLocal.libraries.local?.library_version).toBe("project");
+  });
+
   it("detects an installed Chakra project and passes conformance there", () => {
     const profile = detectProject(projectDir("existing-chakra"));
     const kb = buildKnowledgeBase({ adapters, profile });

@@ -12,6 +12,7 @@ export const chakraManifest: AdapterManifest = {
   source_tier: "A",
   verification_level: "derived",
   package_name: "@chakra-ui/react",
+  library_version: "2.x/3.x",
   source_url: "https://chakra-ui.com/docs/components",
   notes:
     "Published Chakra UI v2 TypeScript declarations. Props, variants and parts come from the library's own .d.ts surface. Chakra v3 dotted namespaces (e.g., Table.Root, Modal.Content) are supported as separate KB entries importing from the same @chakra-ui/react package root.",

@@ -29,6 +29,10 @@ describe("matcher", () => {
     });
     expect(result.status).toBe("selected");
     expect(result.mapping?.component_id).toBe("shadcn/button");
+    expect(result.mapping?.library_version).toBe("registry");
+    expect(result.scaffold?.split("\n")[0]).toBe(
+      "// shadcn@registry (KB-pinned; do not reuse across majors)",
+    );
     expect(result.scaffold).toContain('import { Button } from "@/components/ui/button";');
     expect(result.scaffold).toContain('data-element="submit-button"');
     expect(result.scaffold).not.toContain("data-element=\"submit-button\" data-element");
@@ -216,6 +220,44 @@ describe("matcher", () => {
       exclude: [],
     });
     expect(result.status).toBe("selected");
+  });
+
+  it("never invents placeholder copy, values or assets", () => {
+    const base = intent("submit-order");
+    const emptyCard = buildScaffold({
+      intent: { ...base, elements: [], labels: {}, description: undefined },
+      entry: kb.get("shadcn/card")!,
+      props: [],
+      variants: {},
+    });
+    expect(emptyCard.code).not.toContain("Item");
+
+    const select = buildScaffold({
+      intent: { ...base, elements: ["sort-order"], labels: { "sort-order": "Sort order" } },
+      entry: kb.get("shadcn/select")!,
+      props: [],
+      variants: {},
+    });
+    expect(select.code).toContain('value="sort-order"');
+    expect(select.code).not.toContain("option-1");
+
+    const tabs = buildScaffold({
+      intent: { ...base, elements: ["tabs"], labels: { tabs: "Orders" } },
+      entry: kb.get("shadcn/tabs")!,
+      props: [],
+      variants: {},
+    });
+    expect(tabs.code).not.toContain("tab-1");
+    expect(tabs.code).toContain('value="orders"');
+
+    const avatar = buildScaffold({
+      intent: { ...base, elements: ["avatar"], labels: { avatar: "Ada" } },
+      entry: kb.get("shadcn/avatar")!,
+      props: [],
+      variants: {},
+    });
+    expect(avatar.code).not.toContain("avatar.png");
+    expect(avatar.code).toContain("<AvatarFallback>Ada</AvatarFallback>");
   });
 
   it("resolves a near-tie with the candidate whose props match the wireframe element", async () => {

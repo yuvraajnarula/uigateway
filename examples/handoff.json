@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "handoff_id": "handoff_53eea1c8-a78b-4acd-939a-a80a0697f0ae",
-  "correlation_id": "corr_a94f5cd1-c709-424e-a226-5367765513c5",
+  "handoff_id": "handoff_5b45c693-08cf-4ed8-be6e-d810b8a09edc",
+  "correlation_id": "corr_8ccf0e3c-f77f-4404-afd3-712e4fcab285",
   "design_md": "# Design MD: Operations Dashboard\n\n## Tokens\n- color.primary: #0F172A\n- color.surface: #ffffff\n- color.text: #0f172a\n- color.muted: #64748b\n- radius.md: 8px\n- font.sans: Inter\n- space.md: 16px\n- mode: light\n\n## Preferences\n- preferred_libraries: shadcn\n- reuse_order: local, installed, new\n- new_dependencies: allow\n- on_conflict: ask\n\n## Hard constraints\n- forbid_pattern: gradient\n- max_new_dependencies: 2\n\n## Soft constraints\n- preferred_library: shadcn\n",
   "design_md_hash": "c66ccf6b7df3a9b93c6928c74c8e332a04fda679915b20e6a2bed88ea6706094",
-  "kb_version": "kb-2026.11.2",
+  "kb_version": "kb-2026.11.3",
   "project_context": {
     "profile": {
       "mode": "greenfield",
@@ -52,8 +52,8 @@
         }
       },
       "conflicts": [],
-      "scanned_at": "2026-11-29T06:38:34.852Z",
-      "hash": "b08854627c341c3b62b14161104f7ba94c0bfe798e824e3d82e8620c77a43edc"
+      "scanned_at": "2026-11-29T07:49:56.279Z",
+      "hash": "ad460e949ffa844faef7a6ded08d3cc84b4705380a2ad02bc04fd9dc3c3573e0"
     },
     "policy": {
       "reuse_order": [

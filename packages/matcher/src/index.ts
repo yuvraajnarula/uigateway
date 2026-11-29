@@ -47,6 +47,11 @@ export interface MatchOptions {
   minScore?: number;
   /** Verifier failures from a previous attempt, fed back to the selector. */
   feedback?: string[];
+  /**
+   * @deprecated Ignored since 0.2.0; bundle sizes were removed from ranking.
+   * Accepted for one minor so callers do not break; removed in 0.3.0.
+   */
+  bundleSizeScoring?: boolean;
   /** Layer tree from Figma-like layer processing. */
   layerTree?: LayerTree;
   /** Resolved component instances from layer processing. */
@@ -240,6 +245,9 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
   const mapping: Mapping = {
     component_id: candidate.entry.component_id,
     library: candidate.entry.library,
+    ...(candidate.entry.library_version
+      ? { library_version: candidate.entry.library_version }
+      : {}),
     source: candidate.source,
     imports: scaffold.imports,
     props: derived.props,

@@ -7,6 +7,7 @@ export const solidManifest: AdapterManifest = {
   source_tier: "B",
   verification_level: "partial",
   package_name: "solid-js",
+  library_version: "1.x",
   source_url: "https://www.solidjs.com/",
   notes:
     "SolidJS components with signals, createMemo and createEffect. Verified via Solid's TypeScript transform and babel plugin.",

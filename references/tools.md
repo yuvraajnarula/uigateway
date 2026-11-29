@@ -56,7 +56,10 @@ The MCP/HTTP server normally returns the KB it was started with (`--project`);
 `project_dir` is used only when no server KB is configured.
 
 Returns the KB `version`, `content_hash`, `libraries`, `entries` and
-`self_test`. Call it before choosing intents. Use the returned `version` as the
+`self_test`. Each library carries `library_version` (the version line its entries
+were verified against, for example `6.x`) and `source_url`; each entry carries
+the same `library_version` and mappings repeat it. Keep generated code on that
+version line. Call it before choosing intents. Use the returned `version` as the
 handoff's `kb_version` if you assemble a handoff manually.
 
 If `library` is unknown, returns `UNSUPPORTED` with the available ids.
