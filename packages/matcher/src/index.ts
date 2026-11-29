@@ -47,8 +47,6 @@ export interface MatchOptions {
   minScore?: number;
   /** Verifier failures from a previous attempt, fed back to the selector. */
   feedback?: string[];
-  /** Enable bundle-size scoring in ranking (Phase 8). */
-  bundleSizeScoring?: boolean;
   /** Layer tree from Figma-like layer processing. */
   layerTree?: LayerTree;
   /** Resolved component instances from layer processing. */
@@ -118,7 +116,6 @@ export async function matchIntent(options: MatchOptions): Promise<MatchResult> {
     ),
     ...(options.exclude ? { exclude: options.exclude } : {}),
     ...(options.minScore !== undefined ? { minScore: options.minScore } : {}),
-    ...(options.bundleSizeScoring ? { bundleSizeScoring: options.bundleSizeScoring } : {}),
   });
 
   const signals: MatchSignals = {

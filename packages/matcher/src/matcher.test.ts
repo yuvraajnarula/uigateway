@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultAdapters } from "@uigw/adapters";
 import { compileDesignMd } from "@uigw/design-md";
-import { matchIntent, ruleBasedSelectionModel, createLlmSelectionModel, selectWithAgreement } from "@uigw/matcher";
+import { buildScaffold, deriveProps, matchIntent, ruleBasedSelectionModel, createLlmSelectionModel, selectWithAgreement } from "@uigw/matcher";
 import { PolicySchema, type Intent } from "@uigw/protocol";
 import { verifyScaffold } from "@uigw/verifier";
 import { defaultDesign, defaultKb, greenfieldProfile, sampleHandoff } from "../../../test/helpers";
@@ -46,6 +46,37 @@ describe("matcher", () => {
     expect(verification.passed).toBe(true);
     expect(verification.coverage.missing_in_scaffold).toEqual([]);
     expect(verification.report.compiled).toBeNull();
+  });
+
+  it("uses the navigation intent's real target instead of a placeholder href", () => {
+    const entry = kb.libraryEntries("shadcn").find((candidate) => candidate.component_id === "shadcn/navigation-menu");
+    if (!entry) throw new Error("shadcn/navigation-menu is missing from the KB");
+    const navIntent = intent("submit-order", {
+      id: "main-nav",
+      intent_type: "navigation",
+      description: "Main navigation to the orders section",
+      elements: ["orders-link"],
+      target: "#region-orders-table",
+      attributes: {
+        interaction: "navigation",
+        required: true,
+        blocking: false,
+        content_size: "medium",
+      },
+    });
+    const derived = deriveProps(entry, navIntent, design);
+
+    const withTarget = buildScaffold({ intent: navIntent, entry, ...derived });
+    expect(withTarget.code).toContain('href="#region-orders-table"');
+    expect(withTarget.code).not.toContain('href="#"');
+
+    const withoutTarget = buildScaffold({
+      intent: { ...navIntent, target: undefined },
+      entry,
+      ...derived,
+    });
+    expect(withoutTarget.code).not.toContain("href");
+    expect(withoutTarget.cleanup_notes.join(" ")).toContain("Add a target");
   });
 
   it("returns no match for a decoy intent instead of inventing a component", async () => {
