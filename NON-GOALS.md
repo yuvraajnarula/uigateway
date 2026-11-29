@@ -7,9 +7,6 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 - **Non-React frameworks.** Vue, Svelte, Angular and Solid now have library adapters with their own compiler checks and scaffold rules.
 - **Twelve library adapters.** shadcn, MUI, Chakra v2/v3, Mantine, Nuxt UI, unified Radix, Vue, Svelte, Angular, Solid, Bootstrap and Ant Design are supported.
 - **Multi-process orchestration.** SQLite leases coordinate cross-process contention on handoffs across multiple gateway processes.
-- **Hosted service.** Deployment and hosting infrastructure are in scope.
-- **UI / chat surface.** Application layer on top of the gateway is in scope.
-- **Model training / fine-tuning.** Selection training pipelines are in scope.
 
 ## Not in v2
 
