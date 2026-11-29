@@ -9,6 +9,8 @@ export interface SelectionCandidateView {
   score: number;
   /** Library is explicitly preferred by the Design MD. */
   preferred?: boolean;
+  /** Element tokens that match a declared prop name or value. */
+  matched_props?: string[];
 }
 
 export interface SelectionPrompt {
@@ -44,6 +46,22 @@ export const ruleBasedSelectionModel: SelectionModel = {
     if (!top) return { component_id: null, notes: "no candidates" };
     const margin = second ? top.score - second.score : top.score;
     if (margin < MIN_MARGIN) {
+      // A near-tie is not real ambiguity when exactly one close candidate
+      // declares a prop that the wireframe element names: an element called
+      // `customer-email` identifies the input whose `type` includes `email`.
+      // Stay abstained when nothing is unique or the match is far behind.
+      const nearTieBand = top.score - 0.12;
+      const withProps = prompt.candidates.filter(
+        (candidate) =>
+          candidate.score >= nearTieBand && (candidate.matched_props?.length ?? 0) > 0,
+      );
+      if (withProps.length === 1) {
+        const chosen = withProps[0]!;
+        return {
+          component_id: chosen.component_id,
+          notes: `near-tie resolved to ${chosen.component_id}, whose props match ${chosen.matched_props!.join(", ")}`,
+        };
+      }
       // A near-tie between a local wrapper and the library the Design MD names
       // is not real ambiguity. Apply the design_md conflict policy explicitly
       // instead of stalling on a duplicate component.
@@ -246,6 +264,7 @@ export function candidatesForPrompt(
     roles: candidate.entry.roles,
     score: candidate.score,
     ...(preferred.has(candidate.entry.library) ? { preferred: true } : {}),
+    ...(candidate.matched_props?.length ? { matched_props: candidate.matched_props } : {}),
   }));
 }
 
