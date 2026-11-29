@@ -163,7 +163,10 @@ its definition of done.
 
 Manifests are validated by `packages/kb/src/entry.ts`. `variants` only accepts
 string groups (`values` + string `default`); booleans belong in `props`.
-Quarantined entries fail conformance.
+Quarantined entries fail conformance. Every manifest declares `library_version`
+(the version line its entries were verified against, for example `6.x` or
+`2.x/3.x`); ingest stamps it onto each entry and the conformance test asserts it,
+so a scaffold cannot be silently reused across a major.
 
 ## Agent surface changes
 

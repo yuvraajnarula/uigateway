@@ -191,8 +191,15 @@ confirms the path on stderr, so stdout stays JSON. Exit codes follow the outcome
 handoff. `preview` renders a result as standalone, dependency-free HTML.
 `check` prints JSON by default; add `--text` for the one-line-per-finding list.
 `kb-freshness <library> --current <version>` fetches the npm registry and any
-`--docs <url>` pages and prints drift proposals with citations; it never edits
-the KB or opens a PR.
+`--docs <url>` pages and prints drift proposals with citations and a 0–1
+confidence score; it never edits the KB or opens a PR. Documentation URLs must
+be on the library's official host (from its `source_url`, plus any
+`--official <host>`), and non-official URLs are rejected rather than cited.
+
+Every KB library records the version line its entries were verified against
+(`describe_kb` → `libraries[].library_version`, entries and mappings carry the
+same field). Generated scaffolds start with `// library@line`, so a scaffold is
+never silently reused across majors.
 
 ## HTTP transport
 

@@ -25,3 +25,5 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 - The gateway does not promise the *best* component, only a verified acceptable one. Selection quality is measured (acceptable-set hit rate, silent-wrong rate), not assumed.
 - Semantic errors inside an internally consistent wireframe are only catchable at the producer. The interpretation receipt exists so the caller can diff its meaning against the gateway's.
 - Tier D sources (docs scraping) are never used for verification; the KB refuses to ingest them.
+- Per-component bundle sizes are not provided. The old values were package-level duplicates rather than measurements, so the field is a deprecated no-op and ranking does not claim a size signal.
+- KB entries pin the library *version line* they were verified against (`library_version`, for example `6.x`), not an exact patch. Exact patch drift is what `kb-freshness` proposes changes for.
