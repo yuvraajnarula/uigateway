@@ -24,6 +24,9 @@ All notable changes to UI Gateway are documented in this file.
 - `SKILL.md` stays in sync: step 3 reads `derive_design_md` `questions`, step 7
   lists the `MISSING_STATE` check, and the reporting section points at
   `ui-gateway receipt` and `blocking.fix`.
+- Adapter maturity is now gated by data: the conformance suite fails if a GA
+  adapter has no labeled eval items, or if an adapter reaches the 50-item
+  promotion target without being marked GA. No "supported on paper".
 
 ## [0.1.1] - 2026-11-28
 

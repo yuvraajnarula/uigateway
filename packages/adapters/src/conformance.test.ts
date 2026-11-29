@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { buildKnowledgeBase, createDefaultAdapters, runConformance, supportedLibraries } from "@uigw/adapters";
 import { compileDesignMd } from "@uigw/design-md";
 import { ingestManifest } from "@uigw/kb";
@@ -168,6 +170,35 @@ describe("adapter conformance", () => {
     const compilation = compileScaffolds(files);
     expect(compilation.diagnostics).toEqual([]);
     expect(compilation.compiled).toBe(true);
+  });
+
+  it("gates GA status on labeled eval data (no supported-on-paper adapters)", () => {
+    // A GA adapter must be backed by labeled items, and an adapter that has
+    // reached the promotion target must not be left experimental. This keeps
+    // maturity honest: data decides the label, not the other way round.
+    const GA_LABELED_ITEM_TARGET = 50;
+    const golden = JSON.parse(
+      readFileSync(join(process.cwd(), "evals", "fixtures", "golden-set.json"), "utf8"),
+    ) as { items: Array<{ acceptable: string[] }> };
+    const labeledByLibrary: Record<string, number> = {};
+    for (const item of golden.items) {
+      for (const componentId of item.acceptable) {
+        const library = componentId.split("/")[0]!;
+        labeledByLibrary[library] = (labeledByLibrary[library] ?? 0) + 1;
+      }
+    }
+
+    const kb = buildKnowledgeBase({ adapters, profile: greenfield });
+    for (const [library, meta] of Object.entries(kb.libraries)) {
+      if (library === "local" || !meta.maturity) continue;
+      const labeled = labeledByLibrary[library] ?? 0;
+      if (meta.maturity === "ga") {
+        expect(labeled, `${library} is GA but has ${labeled} labeled items`).toBeGreaterThanOrEqual(1);
+      }
+      if (labeled >= GA_LABELED_ITEM_TARGET) {
+        expect(meta.maturity, `${library} has ${labeled} labeled items but is not GA`).toBe("ga");
+      }
+    }
   });
 
   it("reports drift between KB versions", () => {
