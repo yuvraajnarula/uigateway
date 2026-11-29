@@ -37,6 +37,9 @@ All notable changes to UI Gateway are documented in this file.
 - The adapter-selection and install-package stages are extracted into
   `resolve.ts` (`selectTargetAdapters`, `collectInstallPackages`) with unit
   tests. Behavior is unchanged.
+- The profile stage is extracted into `profile.ts` (`resolveProfile`) with its
+  dependencies injected and unit tests for detection, greenfield and hash
+  mismatch. `gateway.ts` is now a thin orchestrator over named stages.
 
 ## [0.1.1] - 2026-11-28
 

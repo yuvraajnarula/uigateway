@@ -17,7 +17,6 @@ import {
   createLease,
   hashDesignMd,
   hashHandoff,
-  hashProfile,
   InMemoryEventLog,
   iso,
   issuesForIntent,
@@ -45,6 +44,7 @@ import { evaluateAcceptance } from "./acceptance";
 import { blockingFor, fixForCode } from "./blocking";
 import { aggregateOutcome, type IntentOutcome, type IntentOutcomeKind } from "./outcome";
 import { collectInstallPackages, selectTargetAdapters } from "./resolve";
+import { resolveProfile } from "./profile";
 import { composePage, type PageResponsiveMode } from "./composition";
 import { computeConfidence, toConfidenceSignals } from "./confidence";
 
@@ -245,7 +245,7 @@ export class Gateway {
       this.eventLog.append(handoff.handoff_id, [
         { type: "ACCEPTED", actor: this.owner },
       ]);
-      const project = this.resolveProfile(handoff);
+      const project = resolveProfile(handoff, { projectDir: this.projectDir, detector: this.detector, clock: this.clock });
       if (!project.ok) return this.reject(handoff, project.error);
       return this.recordResult(
         handoff,
@@ -265,7 +265,7 @@ export class Gateway {
       );
     }
 
-    const resolved = this.resolveProfile(handoff);
+    const resolved = resolveProfile(handoff, { projectDir: this.projectDir, detector: this.detector, clock: this.clock });
     if (!resolved.ok) return this.reject(handoff, resolved.error);
     const profile = resolved.profile;
 
@@ -783,45 +783,6 @@ export class Gateway {
       verification: null,
       error: error.toPayload(),
     };
-  }
-
-  private resolveProfile(
-    handoff: Handoff,
-  ):
-    | { ok: true; profile?: ProjectProfile; policy: Policy; mode: "greenfield" | "existing" }
-    | { ok: false; error: GatewayError } {
-    const context = handoff.project_context;
-    if (context) {
-      const actual = hashProfile(context.profile);
-      if (actual !== context.profile.hash) {
-        return {
-          ok: false,
-          error: new GatewayError("INTEGRITY_MISMATCH", "project profile does not match profile_hash", {
-            details: { expected: context.profile.hash, actual },
-          }),
-        };
-      }
-      return {
-        ok: true,
-        profile: context.profile,
-        policy: PolicySchema.parse(context.policy ?? {}),
-        mode: context.mode ?? context.profile.mode,
-      };
-    }
-
-    if (this.projectDir) {
-      try {
-        const profile = this.detector(this.projectDir, { clock: this.clock });
-        return { ok: true, profile, policy: PolicySchema.parse({}), mode: profile.mode };
-      } catch (error) {
-        return {
-          ok: false,
-          error: new GatewayError("INVALID_HANDOFF", `could not detect project profile: ${(error as Error).message}`),
-        };
-      }
-    }
-
-    return { ok: true, policy: PolicySchema.parse({}), mode: "greenfield" };
   }
 
   private async failWithLease(
