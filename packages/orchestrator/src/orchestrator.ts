@@ -52,17 +52,29 @@ export class Orchestrator {
       const response = await this.gateway.submit(current);
       const ownershipReturned = this.gateway.log.project(current.handoff_id)?.state === "RETURNED";
 
-      if (!response.ok) {
+      if (!response.result) {
         return {
           handoff: current,
-          status: response.outcome === "EXPIRED" ? "EXPIRED" : response.outcome === "REJECTED" ? "FAILED" : "FAILED",
-          rejected: response.error,
+          status: response.outcome === "EXPIRED" ? "EXPIRED" : "FAILED",
+          ...(response.error ? { rejected: response.error } : {}),
           ownership_returned: ownershipReturned,
           resubmissions,
         };
       }
 
       const result = response.result;
+      if (result.outcome === "NEEDS_INPUT" || result.outcome === "AMBIGUOUS") {
+        // The caller owes us an answer, not a corrected handoff: resubmitting
+        // unchanged would produce the same request for information.
+        return {
+          handoff: current,
+          result,
+          status: result.outcome,
+          ownership_returned: ownershipReturned,
+          resubmissions,
+        };
+      }
+
       const problems = this.reverify(current, result);
       if (problems.length === 0) {
         return {

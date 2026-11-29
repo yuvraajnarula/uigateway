@@ -21,7 +21,7 @@ class FakeGateway {
   async submit(handoff: Handoff): Promise<SubmitResponse> {
     this.calls += 1;
     const response = this.handler(handoff, this.calls);
-    if (response.ok) this.result = response.result;
+    if (response.result) this.result = response.result;
     return response;
   }
 }
@@ -46,10 +46,39 @@ describe("orchestrator", () => {
     expect(orchestrator.reverify(handoff, outcome.result!)).toEqual([]);
   });
 
+  it("returns NEEDS_INPUT instead of resubmitting a request for information", async () => {
+    const source = await realResult();
+    const fake = new FakeGateway((handoff) => ({
+      ok: false,
+      outcome: "NEEDS_INPUT",
+      error: null,
+      blocking: {
+        kind: "input",
+        code: "NEEDS_INPUT",
+        message: "Which UI library should this use?",
+        retryable: false,
+        fix: [],
+      },
+      result: resultFor(handoff, {
+        ...source,
+        outcome: "NEEDS_INPUT",
+        missing_information: ["Which UI library should this use?"],
+      }),
+    }));
+    const orchestrator = new Orchestrator({ gateway: fake as unknown as Gateway, maxResubmissions: 1 });
+    const outcome = await orchestrator.run(sampleHandoff());
+
+    expect(outcome.status).toBe("NEEDS_INPUT");
+    expect(outcome.result?.missing_information).toEqual(["Which UI library should this use?"]);
+    expect(fake.calls).toBe(1);
+  });
+
   it("rejects a result whose hash was tampered with", async () => {
     const source = await realResult();
     const fake = new FakeGateway((handoff) => ({
       ok: true,
+      outcome: "COMPLETED",
+      error: null,
       result: { ...resultFor(handoff, source), result_hash: "f".repeat(64) },
     }));
     const orchestrator = new Orchestrator({ gateway: fake as unknown as Gateway, maxResubmissions: 0 });
@@ -64,6 +93,8 @@ describe("orchestrator", () => {
     const source = await realResult();
     const fake = new FakeGateway((handoff) => ({
       ok: true,
+      outcome: "COMPLETED",
+      error: null,
       result: resultFor(handoff, {
         ...source,
         acceptance: { checks: [], passed: false },
@@ -83,9 +114,9 @@ describe("orchestrator", () => {
 
     const fake = new FakeGateway((current, attempt) => {
       if (attempt === 1) {
-        return { ok: true, result: { ...resultFor(current, source), result_hash: "e".repeat(64) } };
+        return { ok: true, outcome: "COMPLETED", error: null, result: { ...resultFor(current, source), result_hash: "e".repeat(64) } };
       }
-      return { ok: true, result: resultFor(current, source) };
+      return { ok: true, outcome: "COMPLETED", error: null, result: resultFor(current, source) };
     });
     const orchestrator = new Orchestrator({ gateway: fake as unknown as Gateway, maxResubmissions: 1 });
     const outcome = await orchestrator.run(handoff);
