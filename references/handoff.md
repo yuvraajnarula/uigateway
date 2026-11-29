@@ -29,6 +29,12 @@ with `id`, `label`, `intent_ids`, `order` and `required`), `nav_targets`,
 one region. `scaffold_mode: "page"` requires a plan; `build_handoff` derives
 one when omitted. See `references/patterns.md`.
 
+`state_components` maps a required state name (`loading`, `empty`, `error`,
+`disabled`) to a KB component id. When a state has an entry, the composed page
+renders that declared component (wrapped in a `role="status"` element with an
+accessible name) instead of the generic fallback text; states without an entry
+keep the fallback. An unknown id is a typed refusal, never a guess.
+
 The direct `buildHandoff` TypeScript helper defaults to `all_intents_mapped` plus
 `scaffolds_compile`; pass an explicit array if you want the MCP tool's lighter
 default.

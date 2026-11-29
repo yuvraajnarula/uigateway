@@ -44,6 +44,8 @@ export interface PagePlanInput {
   nav_targets?: PagePlan["nav_targets"];
   responsive?: PageResponsiveBehavior[];
   required_states?: PageRequiredState[];
+  /** Branded components for required states, keyed by state name (KB ids). */
+  state_components?: Record<string, string>;
 }
 
 export interface ProjectInput {
@@ -195,6 +197,7 @@ function buildPagePlan(input: PagePlanInput | undefined, intents: Intent[]): Pag
           ]
         : []),
     required_states: input?.required_states ?? DEFAULT_PAGE_STATES,
+    state_components: input?.state_components ?? {},
   };
 
   return PagePlanSchema.parse(plan);

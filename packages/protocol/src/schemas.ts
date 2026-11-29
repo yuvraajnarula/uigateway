@@ -412,6 +412,13 @@ export const PagePlanSchema = z.object({
   nav_targets: z.array(PagePlanNavTargetSchema).max(50).default([]),
   responsive: z.array(PageResponsiveBehaviorSchema).max(50).default([]),
   required_states: z.array(PageRequiredStateSchema).max(10).default([]),
+  /**
+   * Optional branded components for required states, keyed by state name. Each
+   * value is a KB-declared component id (for example `mui/skeleton`); the
+   * composer renders it for that state instead of the plain semantic fallback.
+   * Ids that are not in the KB are ignored (never invented).
+   */
+  state_components: z.record(z.string()).default({}),
 });
 export type PagePlan = z.infer<typeof PagePlanSchema>;
 

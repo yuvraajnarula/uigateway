@@ -70,7 +70,7 @@ export interface GatewayOptions {
   /** Fixed KB (tests, tools). Default builds a fresh three-layer KB per handoff. */
   kb?: KnowledgeBase;
   /**
-   * @deprecated Ignored since 0.2.0; bundle sizes were removed from ranking.
+   * @deprecated Ignored since 0.1.2; bundle sizes were removed from ranking.
    * Accepted for one minor so callers do not break; removed in 0.3.0.
    */
   bundleSizeScoring?: boolean;
@@ -448,8 +448,18 @@ export class Gateway {
       }
     }
 
+    // Branded state components come only from KB-declared ids; unknown ids are
+    // ignored so the composer falls back to semantic HTML (never invents).
+    const stateComponents: Record<string, { tag: string; module: string; names: string[] }> = {};
+    for (const [state, componentId] of Object.entries(handoff.page_plan?.state_components ?? {})) {
+      const entry = kb.get(componentId);
+      const spec = entry?.imports[0];
+      if (!entry || !spec) continue;
+      stateComponents[state] = { tag: entry.name, module: spec.module, names: spec.names };
+    }
     const page = composePage(handoff, intentResults, {
       responsiveModeFor: (libraries) => pageResponsiveModeForLibraries(libraries, targetAdapters),
+      ...(Object.keys(stateComponents).length > 0 ? { stateComponents } : {}),
     });
     // A composed page is only as good as its checks: dead anchors, missing region
     // ids and unlabeled controls are caught here, before the caller sees it.

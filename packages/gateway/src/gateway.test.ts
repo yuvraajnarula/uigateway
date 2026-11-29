@@ -490,6 +490,56 @@ describe("gateway", () => {
     expect(page?.files[0]?.code).toContain("flex-direction: row");
   });
 
+  it("renders a KB-declared component for a required state instead of the fallback", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      scaffold_mode: "page",
+      page_plan: {
+        primary_task: "Review orders",
+        regions: [
+          { id: "region-submit-order", label: "Submit", intent_ids: ["submit-order"] },
+          { id: "region-orders-table", label: "Orders", intent_ids: ["orders-table"] },
+          { id: "region-summary-card", label: "Summary", intent_ids: ["summary-card"] },
+        ],
+        required_states: ["loading"],
+        state_components: { loading: "shadcn/button" },
+      },
+    });
+    handoff.page_plan!.state_components = { loading: "shadcn/button" };
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
+    const page = response.result.page;
+    expect(page?.code).toContain('state === "loading"');
+    expect(page?.code).toContain('<div role="status"><Button aria-label="Loading page…"/></div>');
+    expect(page?.code).not.toContain("<p role=\"status\">Loading page…");
+    expect(page?.verification?.passed).toBe(true);
+  });
+
+  it("falls back to semantic HTML for an unknown state component id (never invents)", async () => {
+    const gateway = makeGateway();
+    const handoff = sampleHandoff({
+      scaffold_mode: "page",
+      page_plan: {
+        primary_task: "Review orders",
+        regions: [
+          { id: "region-submit-order", label: "Submit", intent_ids: ["submit-order"] },
+          { id: "region-orders-table", label: "Orders", intent_ids: ["orders-table"] },
+          { id: "region-summary-card", label: "Summary", intent_ids: ["summary-card"] },
+        ],
+        required_states: ["loading"],
+        state_components: { loading: "shadcn/does-not-exist" },
+      },
+    });
+    handoff.page_plan!.state_components = { loading: "shadcn/does-not-exist" };
+    const response = await gateway.submit(handoff);
+    expect(response.ok).toBe(true);
+    if (!response.ok) throw new Error(`expected success, got ${response.outcome}`);
+    const page = response.result.page;
+    expect(page?.code).toContain("Loading page…");
+    expect(page?.verification?.passed).toBe(true);
+  });
+
   it("downgrades a composed page whose own checks fail", async () => {
     const gateway = makeGateway();
     const handoff = sampleHandoff({

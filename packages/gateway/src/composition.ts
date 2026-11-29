@@ -15,7 +15,14 @@ export interface ComposePageOptions {
   /** Styling surface used when per-region inference is not provided. */
   responsiveMode?: PageResponsiveMode;
   /** Choose a mode from the libraries mapped inside one region. */
-  responsiveModeFor?: (libraries: string[]) => PageResponsiveMode;
+  responsiveModeFor?: (libraries: string[]) => PageResponsiveMode;
+
+  /**
+   * Branded components for required states, keyed by state name. Each entry is
+   * a KB-declared component the composer renders for that state instead of the
+   * plain semantic fallback. Nothing here is invented by the composer.
+   */
+  stateComponents?: Record<string, { tag: string; module: string; names: string[] }>;
 }
 
 interface RegionShell {
@@ -147,6 +154,12 @@ export function composePage(
       `            <a href="${escapeAttribute(target.target)}">${escapeText(target.label)}</a>`,
   );
 
+  for (const stateComponent of Object.values(options.stateComponents ?? {})) {
+    const names = imports.get(stateComponent.module) ?? new Set<string>();
+    for (const name of stateComponent.names) names.add(name);
+    imports.set(stateComponent.module, names);
+  }
+
   const importSpecs: ImportSpec[] = [...imports.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([module, names]) => ({ module, names: [...names].sort() }));
@@ -172,7 +185,7 @@ export function composePage(
   const pageSignature = states.length > 0
     ? '({ state = "ready" }: { state?: PageState })'
     : "()";
-  const stateMessages = stateMessagesFor(states);
+  const stateMessages = stateMessagesFor(states, options.stateComponents);
   const contentOpen = hideStates.length > 0
     ? [`      <div hidden={${hideStates.map((state) => `state === "${state}"`).join(" || ")}}>`]
     : [];
@@ -515,19 +528,25 @@ function disclosureCss(className: string, breakpoint: string): string {
   ].join("\n");
 }
 
-function stateMessagesFor(states: string[]): string[] {
-  const messages: string[] = [];
+function stateMessagesFor(states: string[], stateComponents: Record<string, { tag: string; module: string; names: string[] }> = {}): string[] {
+  const messages: string[] = [];
+
+  const render = (state: string, fallback: string, label: string): string => {
+    const component = stateComponents[state];
+    if (!component) return fallback;
+    return `      {state === "${state}" && <div role="status"><${component.tag} aria-label="${label}"/></div>}`;
+  };
   if (states.includes("loading")) {
-    messages.push('      {state === "loading" && <p role="status">Loading page…</p>}');
+    messages.push(render("loading", '      {state === "loading" && <p role="status">Loading page…</p>}', "Loading page…"));
   }
   if (states.includes("empty")) {
-    messages.push('      {state === "empty" && <p role="status">Nothing to show yet.</p>}');
+    messages.push(render("empty", '      {state === "empty" && <p role="status">Nothing to show yet.</p>}', "Nothing to show yet."));
   }
   if (states.includes("error")) {
-    messages.push('      {state === "error" && <p role="alert">Could not load this page. Try again.</p>}');
+    messages.push(render("error", '      {state === "error" && <p role="alert">Could not load this page. Try again.</p>}', "Could not load this page. Try again."));
   }
   if (states.includes("disabled")) {
-    messages.push('      {state === "disabled" && <p role="status">This page is not available.</p>}');
+    messages.push(render("disabled", '      {state === "disabled" && <p role="status">This page is not available.</p>}', "This page is not available."));
   }
   return messages;
 }
