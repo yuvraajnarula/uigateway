@@ -64,11 +64,12 @@ async function main(): Promise<void> {
 
   const gateway = makeGateway();
   const submitted = await gateway.submit(handoff);
-  if (!submitted.ok) {
-    throw new Error(`fixture handoff failed: ${submitted.error.message}`);
+  if (!submitted.result) {
+    throw new Error(`fixture handoff failed: ${submitted.error?.message ?? submitted.outcome}`);
   }
 
-  const firstPage = composePage(handoff, submitted.result.intents, { responsiveMode: "tailwind" });
+  const result = submitted.result;
+  const firstPage = composePage(handoff, result.intents, { responsiveMode: "tailwind" });
   if (!firstPage) throw new Error("gateway did not compose a page");
 
   writeFileSync(
@@ -168,7 +169,7 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
   try {
     for (const mode of MODES) {
-              const page = composePage(handoff, submitted.result.intents, { responsiveMode: mode });
+              const page = composePage(handoff, result.intents, { responsiveMode: mode });
         if (!page) throw new Error(`no page for mode ${mode}`);
         if (page.files.length > 1) {
           writeFileSync(join(root, "page-state.tsx"), page.files[1].code);

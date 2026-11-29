@@ -12,6 +12,9 @@ describe("agent tool contract", () => {
       expect(report.validated).toBe(5);
       expect(report.submitted).toBe(5);
       expect(report.mapped_rate).toBeGreaterThanOrEqual(0.7);
+      // Build + submit per item: the contract path should not need retries.
+      expect(report.tool_calls_per_item).toBe(2);
+      expect(report.max_tool_calls).toBe(2);
     },
     30000,
   );

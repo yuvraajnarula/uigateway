@@ -182,7 +182,7 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
     const started = Date.now();
     const response = await runtime.gateway.submit(handoff);
     const wallMs = Date.now() - started;
-    const result = response.ok ? response.result : undefined;
+    const result = response.result ?? undefined;
     const predicted = predictedIds(result);
     const intent = result?.intents[0];
     fullPredictions.push({
@@ -205,8 +205,8 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
       ),
       a11y_clean: checkPassed("a11y"),
       constraints_ok: Boolean(
-        response.ok &&
-          result?.intents.every(
+        result !== undefined &&
+          result.intents.every(
             (entry) => !entry.error && (entry.verification?.checks.every((check) => check.passed) ?? true),
           ),
       ),
@@ -224,17 +224,17 @@ export async function runComparison(options: BaselineOptions = {}): Promise<Base
       acceptable: item.acceptable,
       schema_valid: Boolean(result && GatewayResultSchema.safeParse(result).success),
       constraints_ok: Boolean(
-        response.ok &&
-          result?.intents.every(
+        result !== undefined &&
+          result.intents.every(
             (entry) => !entry.error && (entry.verification?.checks.every((check) => check.passed) ?? true),
           ),
       ),
       confidence: intent?.confidence ?? 0,
-      outcome: response.ok ? result!.outcome : response.outcome,
+      outcome: response.outcome,
       invalid_imports: [],
       invalid_props: [],
       turns_to_green: 0,
-      refused: !response.ok || result === undefined || result.intents.length === 0,
+      refused: result === undefined || result.intents.length === 0,
       refusal_correct: item.acceptable.length === 0,
       unsafe_accept: predicted.length > 0 && !item.acceptable.includes(predicted[0]!),
     });

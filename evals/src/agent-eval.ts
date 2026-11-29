@@ -21,6 +21,8 @@ export interface AgentEvalRecord {
   outcome: string | null;
   mapped_ids: string[];
   matched: boolean;
+  /** Tool calls this item needed (build, then submit). Efficiency, not pass/fail. */
+  tool_calls: number;
   errors: string[];
 }
 
@@ -33,6 +35,10 @@ export interface AgentEvalReport {
   submitted: number;
   mapped: number;
   mapped_rate: number;
+  /** Rounds: total agent tool calls across the run, and the mean/max per item. */
+  tool_calls_total: number;
+  tool_calls_per_item: number;
+  max_tool_calls: number;
   failures: string[];
   passed: boolean;
   records: AgentEvalRecord[];
@@ -43,7 +49,7 @@ interface BuildResult {
   handoff?: Record<string, unknown>;
   validation?: {
     ok?: boolean;
-    errors?: string[];
+    errors?: Array<{ code: string; message: string }>;
     design_errors?: Array<{ line: number; message: string }>;
     contradictions?: Array<{ detail: string }>;
   };
@@ -118,8 +124,10 @@ export async function runAgentEval(options: AgentEvalOptions = {}): Promise<Agen
     let outcome: string | null = null;
     let mappedIds: string[] = [];
     let handoff: Record<string, unknown> | undefined;
+    let toolCalls = 0;
 
     try {
+      toolCalls += 1;
       const builtResult = (await callTool(
         "build_handoff",
         {
@@ -141,7 +149,7 @@ export async function runAgentEval(options: AgentEvalOptions = {}): Promise<Agen
         validationOk = Boolean(validation?.ok);
         if (!validationOk) {
           const details = [
-            ...(validation?.errors ?? []),
+            ...(validation?.errors ?? []).map((error) => error.message),
             ...(validation?.design_errors ?? []).map(
               (error) => `Design MD line ${error.line}: ${error.message}`,
             ),
@@ -152,13 +160,16 @@ export async function runAgentEval(options: AgentEvalOptions = {}): Promise<Agen
       }
 
       if (validationOk && handoff) {
+        toolCalls += 1;
         const submittedResult = (await callTool(
           "submit_handoff",
           { handoff },
           runtime,
         )) as SubmitResult;
-        submitted = submittedResult.ok;
-        if (submittedResult.ok && submittedResult.result) {
+        // "Submitted" means the gateway processed the handoff and returned a
+        // result; the outcome itself is recorded separately.
+        submitted = Boolean(submittedResult.result);
+        if (submittedResult.result) {
           outcome = submittedResult.result.outcome;
           mappedIds = submittedResult.result.intents.flatMap((intent) =>
             intent.mappings.map((mapping) => mapping.component_id),
@@ -189,6 +200,7 @@ export async function runAgentEval(options: AgentEvalOptions = {}): Promise<Agen
       outcome,
       mapped_ids: mappedIds,
       matched,
+      tool_calls: toolCalls,
       errors,
     });
 
@@ -213,6 +225,16 @@ export async function runAgentEval(options: AgentEvalOptions = {}): Promise<Agen
     submitted: records.filter((record) => record.submitted).length,
     mapped,
     mapped_rate: mappedRate,
+    tool_calls_total: records.reduce((sum, record) => sum + record.tool_calls, 0),
+    tool_calls_per_item:
+      records.length === 0
+        ? 0
+        : Number(
+            (
+              records.reduce((sum, record) => sum + record.tool_calls, 0) / records.length
+            ).toFixed(2),
+          ),
+    max_tool_calls: records.reduce((max, record) => Math.max(max, record.tool_calls), 0),
     failures,
     passed: failures.length === 0,
     records,

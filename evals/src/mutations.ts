@@ -216,12 +216,12 @@ export async function runMutationHarness(gateway: Gateway, baseHandoff: Handoff)
 }
 
 function describeResponse(response: Awaited<ReturnType<Gateway["submit"]>>): MutationResult["actual"] {
-  if (!response.ok) {
-    return { ok: false, code: response.error.code, outcome: response.outcome };
+  if (!response.result) {
+    return { ok: false, code: response.error?.code, outcome: response.outcome };
   }
   const intentError = response.result.intents.find((intent) => intent.error)?.error;
   return {
-    ok: true,
+    ok: response.ok,
     code: response.result.errors[0]?.code ?? intentError?.code,
     outcome: response.result.outcome,
   };
@@ -232,13 +232,13 @@ function matches(
   response: Awaited<ReturnType<Gateway["submit"]>>,
 ): boolean {
   if ("error_code" in expected) {
-    if (!response.ok) return response.error.code === expected.error_code;
+    if (!response.result) return response.error?.code === expected.error_code;
     return response.result.errors.some((error) => error.code === expected.error_code);
   }
   if ("intent_error_code" in expected) {
-    if (!response.ok) return false;
+    if (!response.result) return false;
     return response.result.intents.some((intent) => intent.error?.code === expected.intent_error_code);
   }
-  if (!response.ok) return false;
+  if (!response.result) return false;
   return response.result.outcome === expected.outcome;
 }

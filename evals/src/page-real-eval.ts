@@ -171,21 +171,22 @@ async function main(): Promise<void> {
         },
       });
       const response = await gateway.submit(handoff);
-      if (!response.ok) throw new Error(`${testCase.name}: submit failed: ${response.error.message}`);
-      const pageCode = response.result.page?.code;
+      const result = response.result;
+      if (!result) throw new Error(`${testCase.name}: submit failed: ${response.error?.message ?? response.outcome}`);
+      const pageCode = result.page?.code;
       if (!pageCode) throw new Error(`${testCase.name}: no composed page`);
-      const unmapped = response.result.intents.filter((intent) => !intent.scaffold);
+      const unmapped = result.intents.filter((intent) => !intent.scaffold);
       if (unmapped.length > 0) {
         throw new Error(`${testCase.name}: unmapped intents ${unmapped.map((intent) => intent.intent_id).join(", ")}`);
       }
-      const theme = response.result.token_projection?.find(
+      const theme = result.token_projection?.find(
         (projection) => projection.library === testCase.provider,
       );
       if (!theme?.files[0]) throw new Error(`${testCase.name}: no native theme projection`);
       writeFileSync(join(root, "theme.tokens.ts"), theme.files[0].code);
 
       const intentScaffoldFiles: Array<{ filename: string; code: string }> = [];
-      for (const intent of response.result.intents) {
+      for (const intent of result.intents) {
         if (!intent.scaffold) continue;
         const filename = `${intent.intent_id
           .toLowerCase()
@@ -195,7 +196,7 @@ async function main(): Promise<void> {
         writeFileSync(join(root, filename), intent.scaffold!);
       }
       writeFileSync(join(root, "Page.tsx"), pageCode);
-      for (const file of response.result.page?.files ?? []) {
+      for (const file of result.page?.files ?? []) {
         writeFileSync(join(root, file.filename), file.code);
       }
       writeFileSync(join(root, "main.tsx"), mainEntry(testCase.provider));
@@ -212,7 +213,7 @@ async function main(): Promise<void> {
         logLevel: "silent",
       });
 
-      const verifyFiles = [...intentScaffoldFiles, ...response.result.page?.files ?? []];
+      const verifyFiles = [...intentScaffoldFiles, ...result.page?.files ?? []];
       const staticCheck = verifyPage({
         code: pageCode,
         files: verifyFiles,
