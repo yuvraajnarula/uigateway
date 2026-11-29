@@ -27,6 +27,10 @@ All notable changes to UI Gateway are documented in this file.
 - Adapter maturity is now gated by data: the conformance suite fails if a GA
   adapter has no labeled eval items, or if an adapter reaches the 50-item
   promotion target without being marked GA. No "supported on paper".
+- The single-blocking stage is extracted from `gateway.ts` into `blocking.ts`
+  (`blockingFor`/`fixForCode`) with its own tests, so the "one blocking object"
+  rule is testable and swappable independently of the pipeline. Behavior is
+  unchanged.
 
 ## [0.1.1] - 2026-11-28
 
