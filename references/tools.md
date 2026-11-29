@@ -358,8 +358,9 @@ Input: `{ handoff_id?: string }`.
 
 Reads the event log and groups repeated refusal reasons (`NEEDS_INPUT`,
 `AMBIGUOUS`, `FAILED`, `PARTIAL`) with counts, affected handoffs and a suggested
-fix. Use it to turn recurring refusals into a local component or a Design MD
-change.
+fix. When the result carries a `blocking` object, its concrete `fix` steps are
+used verbatim; otherwise a keyword heuristic fills in. Use it to turn recurring
+refusals into a local component or a Design MD change.
 
 ### `get_handoff`
 

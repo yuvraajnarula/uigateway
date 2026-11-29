@@ -960,16 +960,27 @@ export async function callTool(
       const requested = asString(args.handoff_id);
       const ids = requested ? [requested] : options.gateway.log.listHandoffIds();
       const reasons = new Map<string, { reason: string; count: number; handoffs: string[]; suggested_fix: string }>();
+      // A result's blocking object already names the concrete next step; prefer
+      // it over the string heuristic so a refusal cluster carries the exact fix.
+      const preciseFixes = new Map<string, string>();
       let refusals = 0;
       for (const id of ids) {
         const projection = options.gateway.log.project(id);
         const result = projection?.result as
-          | { outcome?: string; missing_information?: string[]; intents?: Array<{ status: string; interpretation?: { missing_information?: string[] }; error?: { message?: string } }> }
+          | {
+              outcome?: string;
+              missing_information?: string[];
+              blocking?: { message?: string; fix?: string[] };
+              intents?: Array<{ status: string; interpretation?: { missing_information?: string[] }; error?: { message?: string } }>;
+            }
           | undefined;
         if (!result) continue;
         const outcome = result.outcome ?? "UNKNOWN";
         if (!["NEEDS_INPUT", "AMBIGUOUS", "FAILED", "PARTIAL"].includes(outcome)) continue;
         refusals += 1;
+        if (result.blocking?.message && (result.blocking.fix?.length ?? 0) > 0) {
+          preciseFixes.set(result.blocking.message, result.blocking.fix!.join(" "));
+        }
         const messages = [
           ...(result.missing_information ?? []),
           ...(result.intents ?? []).flatMap((intent) => [
@@ -982,7 +993,7 @@ export async function callTool(
             reason: message,
             count: 0,
             handoffs: [],
-            suggested_fix: suggestedFixFor(message),
+            suggested_fix: preciseFixes.get(message) ?? suggestedFixFor(message),
           };
           entry.count += 1;
           if (entry.handoffs.length < 5) entry.handoffs.push(id);

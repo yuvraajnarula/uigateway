@@ -367,4 +367,34 @@ describe("agent tool layer", () => {
     expect(isToolErrorPayload({ ok: false, outcome: "REJECTED", result: null, error: { code: "CONFLICT" } })).toBe(true);
     expect(isToolErrorPayload({ ok: true, result: {}, error: null })).toBe(false);
   });
+
+  it("refusal_ledger prefers the result's concrete blocking fix over the heuristic", async () => {
+    const stubGateway = {
+      log: {
+        listHandoffIds: () => ["h1"],
+        project: (id: string) =>
+          id === "h1"
+            ? {
+                result: {
+                  outcome: "NEEDS_INPUT",
+                  missing_information: ["which library should the toolbar use?"],
+                  blocking: {
+                    message: "which library should the toolbar use?",
+                    fix: ["Set design_md.preferences.library, then resubmit."],
+                  },
+                },
+              }
+            : undefined,
+      },
+    };
+    const result = (await callTool("refusal_ledger", {}, {
+      gateway: stubGateway,
+    } as unknown as Parameters<typeof callTool>[2])) as {
+      ok: boolean;
+      reasons: Array<{ reason: string; suggested_fix: string }>;
+    };
+    expect(result.ok).toBe(true);
+    const entry = result.reasons.find((reason) => reason.reason === "which library should the toolbar use?");
+    expect(entry?.suggested_fix).toBe("Set design_md.preferences.library, then resubmit.");
+  });
 });

@@ -10,6 +10,9 @@ All notable changes to UI Gateway are documented in this file.
   "Closest rejected candidates" with the reason each was rejected. Every
   non-COMPLETED receipt names what was chosen, the closest rejected candidates
   and the exact fields the caller must change.
+- `refusal_ledger` prefers a result's concrete `blocking.fix` over the keyword
+  heuristic, so a refusal cluster carries the exact next action when the gateway
+  already computed one.
 
 ## [0.1.1] - 2026-11-28
 
