@@ -24,6 +24,11 @@ export interface DeriveDesignMdResult {
   defaults: string[];
   /** Token names the caller must supply before the design is complete. */
   unknown: string[];
+  /**
+   * Precise next steps for the caller: which defaulted brand tokens to confirm
+   * and which constraints to resolve. Empty when nothing needs a human answer.
+   */
+  questions: string[];
   sources: string[];
   design: CompiledDesign;
   satisfiable: boolean;
@@ -90,6 +95,15 @@ export function deriveDesignMd(
         inferred: compiled.token_definitions.map((token) => token.name),
         defaults: [],
         unknown: [],
+        questions: [
+          ...satisfiability.contradictions.map(
+            (contradiction) =>
+              `Resolve the ${contradiction.code} conflict between ${contradiction.a} and ${contradiction.b}.`,
+          ),
+          ...(satisfiability.unsupported.length > 0
+            ? [`Choose a supported UI library (unsupported: ${satisfiability.unsupported.join(", ")}).`]
+            : []),
+        ],
         sources,
         design: compiled,
         satisfiable: satisfiability.satisfiable,
@@ -147,6 +161,25 @@ export function deriveDesignMd(
     ...(options.mode ? { mode: options.mode } : {}),
   });
 
+  // Turn "we filled this in with a neutral default" into a precise question, so
+  // a caller who wants a branded design knows exactly what to confirm. Keep it
+  // to the brand-defining tokens rather than every spacing/radius value.
+  const BRAND_TOKENS = ["color.primary", "color.background", "color.foreground", "font.sans"];
+  const questions: string[] = [];
+  for (const name of BRAND_TOKENS) {
+    if (defaults.includes(name)) {
+      questions.push(`Confirm ${name}: no value was found in the project; using the default ${tokenMap[name]}.`);
+    }
+  }
+  for (const contradiction of satisfiability.contradictions) {
+    questions.push(`Resolve the ${contradiction.code} conflict between ${contradiction.a} and ${contradiction.b}.`);
+  }
+  if (satisfiability.unsupported.length > 0) {
+    questions.push(
+      `Choose a supported UI library (unsupported: ${satisfiability.unsupported.join(", ")}).`,
+    );
+  }
+
   return {
     ok:
       compiled.errors.length === 0 &&
@@ -156,6 +189,7 @@ export function deriveDesignMd(
     inferred: Object.keys(inferred).filter((name) => name in DEFAULT_TOKENS || name.startsWith("color.") || name.startsWith("radius.") || name.startsWith("font.") || name.startsWith("space.")),
     defaults,
     unknown: [],
+    questions,
     sources: [...new Set(sources)],
     design: compiled,
     satisfiable: satisfiability.satisfiable,

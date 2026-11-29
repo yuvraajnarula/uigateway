@@ -272,6 +272,7 @@ function deriveDesignMdCommand(args: string[]): number {
   process.stderr.write(
     `inferred ${result.inferred.length}, defaults ${result.defaults.length}, sources ${result.sources.join(", ") || "none"}\n`,
   );
+  for (const question of result.questions) process.stderr.write(`? ${question}\n`);
   return result.ok ? 0 : 1;
 }
 

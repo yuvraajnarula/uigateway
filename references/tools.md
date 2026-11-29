@@ -349,8 +349,11 @@ Input: `{ path?: string, design_md?: string, mode?: "greenfield" | "existing" }`
 
 Derives a strict Design MD from CSS custom properties, Tailwind theme values,
 DTCG token files or an existing `DESIGN.md`. Returns `design_md`, `hash`,
-`inferred`, `defaults`, `unknown`, `sources`, `satisfiable`, contradictions and
-validation. The neutral palette fills only tokens the project does not define.
+`inferred`, `defaults`, `unknown`, `questions`, `sources`, `satisfiable`,
+contradictions and validation. The neutral palette fills only tokens the project
+does not define; `questions` lists the precise next steps (which defaulted brand
+tokens to confirm, which constraints to resolve) so the caller is never forced to
+author a full Design MD from scratch.
 
 ### `refusal_ledger`
 

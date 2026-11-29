@@ -821,6 +821,7 @@ export async function callTool(
           inferred: derived.inferred,
           defaults: derived.defaults,
           unknown: derived.unknown,
+          questions: derived.questions,
           sources: derived.sources,
           satisfiable: derived.satisfiable,
           contradictions: derived.contradictions,

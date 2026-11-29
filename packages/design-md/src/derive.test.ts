@@ -24,6 +24,14 @@ describe("deriveDesignMd", () => {
       expect(result.satisfiable).toBe(true);
       expect(result.ok).toBe(true);
       expect(compileDesignMd(result.design_md).errors).toEqual([]);
+      expect(Array.isArray(result.questions)).toBe(true);
     });
   }
+
+  it("asks precise questions for brand tokens it had to default", () => {
+    const dir = join(process.cwd(), "evals", "fixtures", "projects", "greenfield-react");
+    const result = deriveDesignMd(dir, { supportedLibraries: ["shadcn"] });
+    expect(result.questions.length).toBeGreaterThan(0);
+    expect(result.questions.some((question) => question.includes("color.primary"))).toBe(true);
+  });
 });

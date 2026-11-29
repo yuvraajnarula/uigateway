@@ -13,6 +13,10 @@ All notable changes to UI Gateway are documented in this file.
 - `refusal_ledger` prefers a result's concrete `blocking.fix` over the keyword
   heuristic, so a refusal cluster carries the exact next action when the gateway
   already computed one.
+- `derive_design_md` (tool and CLI) returns `questions`: precise next steps for
+  defaulted brand tokens and unresolved constraints, so a caller gets a usable
+  starting point plus a short question list instead of authoring a full Design
+  MD from scratch.
 
 ## [0.1.1] - 2026-11-28
 
