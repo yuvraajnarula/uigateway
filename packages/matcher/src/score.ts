@@ -63,6 +63,10 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
   const tokenSet = new Set(tokens);
   const elementTokens = tokenize((intent.elements ?? []).join(" "));
   const candidates: RankedCandidate[] = [];
+  // A prop match can lower the prose score below the cutoff even though the
+  // component is the right control. Keep those candidates for the selector's
+  // near-tie rule; they are not promoted over the cutoff on their own.
+  const propBacked: RankedCandidate[] = [];
 
   const eligible = kb.query({ libraries: [...allowedLibraries] }).filter((entry) => {
     if (excluded.has(entry.component_id)) return false;
@@ -148,7 +152,18 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
       0.1 * libraryScore +
       0.1 * preferredComponent;
 
-    if (score < minScore) continue;
+    if (score < minScore) {
+      if (matchedProps.length > 0 && score >= minScore - 0.1) {
+        propBacked.push({
+          entry,
+          source,
+          score: round(score),
+          reasons,
+          matched_props: matchedProps,
+        });
+      }
+      continue;
+    }
     candidates.push({
       entry,
       source,
@@ -158,6 +173,7 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
     });
   }
 
+  candidates.push(...propBacked);
   const adapterOrder = new Map(input.adapterLibraries.map((library, index) => [library, index]));
   candidates.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;

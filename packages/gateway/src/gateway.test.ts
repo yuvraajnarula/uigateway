@@ -52,7 +52,7 @@ describe("gateway", () => {
           id: "brew-order-form",
           intent_type: "form",
           description: "Form field for the customer email on the order",
-          elements: ["email-input"],
+          elements: ["customer-email"],
           attributes: { interaction: "input" },
         },
         {
@@ -74,8 +74,8 @@ describe("gateway", () => {
       "mapped",
     ]);
     expect(
-      response.result.intents.map((intent) => intent.mappings[0]?.component_id.split("/")[0]),
-    ).toEqual(["shadcn", "shadcn", "shadcn"]);
+      response.result.intents.map((intent) => intent.mappings[0]?.component_id),
+    ).toEqual(["shadcn/card", "shadcn/input", "shadcn/alert"]);
   });
 
   it("is idempotent for the same content and refuses a conflicting reuse", async () => {

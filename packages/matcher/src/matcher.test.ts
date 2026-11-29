@@ -218,6 +218,49 @@ describe("matcher", () => {
     expect(result.status).toBe("selected");
   });
 
+  it("resolves a near-tie with the candidate whose props match the wireframe element", async () => {
+    const result = await matchIntent({
+      intent: intent("submit-order", {
+        id: "customer-email",
+        intent_type: "form",
+        description: "Form field for the customer email on the order",
+        elements: ["customer-email"],
+        attributes: { ...intent("submit-order").attributes, interaction: "input" },
+      }),
+      kb,
+      design,
+      policy: allowPolicy,
+      adapters,
+      profile,
+      model: ruleBasedSelectionModel,
+    });
+    expect(result.status).toBe("selected");
+    expect(result.mapping?.component_id).toBe("shadcn/input");
+    expect(result.candidate?.matched_props).toContain("email");
+  });
+
+  it("abstains when two near-tie candidates both match props, or the match is far behind", async () => {
+    const basePrompt = { intent: intent("submit-order"), design_summary: "", skills: [] };
+    const both = await ruleBasedSelectionModel.select({
+      ...basePrompt,
+      candidates: [
+        { component_id: "a/one", library: "a", description: "", roles: ["field"], score: 0.42, matched_props: ["email"] },
+        { component_id: "b/two", library: "b", description: "", roles: ["field"], score: 0.418, matched_props: ["email"] },
+      ],
+    });
+    expect(both.component_id).toBeNull();
+
+    const farBehind = await ruleBasedSelectionModel.select({
+      ...basePrompt,
+      candidates: [
+        { component_id: "a/one", library: "a", description: "", roles: ["field"], score: 0.62 },
+        { component_id: "b/two", library: "b", description: "", roles: ["field"], score: 0.61 },
+        { component_id: "c/three", library: "c", description: "", roles: ["field"], score: 0.321, matched_props: ["email"] },
+      ],
+    });
+    expect(farBehind.component_id).toBeNull();
+  });
+
   it("warns when a preferred component id is not in the pinned KB", async () => {
     const result = await matchIntent({
       intent: intent("submit-order", { preferred_components: ["shadcn/teleporter"] }),
