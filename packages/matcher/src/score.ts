@@ -7,6 +7,8 @@ export interface RankedCandidate {
   source: Source;
   score: number;
   reasons: string[];
+  /** Element tokens that match a declared prop name or value. */
+  matched_props?: string[];
 }
 
 export interface RankInput {
@@ -57,15 +59,9 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
     if (catalogLibraries.includes(library)) allowedLibraries.add(library);
   }
 
-  // Attribute values are part of the intent, not decoration: `interaction:
-  // "input"` says the wireframe expects a field, so it belongs in the query.
-  const attributeValues = Object.values(intent.attributes ?? {}).filter(
-    (value): value is string => typeof value === "string",
-  );
-  const tokens = tokenize(
-    [intent.description ?? "", ...(intent.elements ?? []), ...attributeValues].join(" "),
-  );
+  const tokens = tokenize(`${intent.description ?? ""} ${(intent.elements ?? []).join(" ")}`);
   const tokenSet = new Set(tokens);
+  const elementTokens = tokenize((intent.elements ?? []).join(" "));
   const candidates: RankedCandidate[] = [];
 
   const eligible = kb.query({ libraries: [...allowedLibraries] }).filter((entry) => {
@@ -95,22 +91,21 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
     const roleScore = Math.min(1, roleHits.length / 2);
     if (roleHits.length > 0) reasons.push(`roles ${[...new Set(roleHits)].join(", ")}`);
 
-    // Prop vocabulary is evidence of what a component accepts, not of its prose:
-    // an input that declares `type: email` should answer an "email field" intent
-    // even when its description never repeats the word. This is a separate,
-    // small signal so it cannot drown out the prose BM25 score.
-    const propWords = new Set(
-      entry.props.flatMap((prop) => [prop.name, ...(prop.values ?? [])]).flatMap(tokenize),
-    );
-    const propHits = tokens.filter((token) => propWords.has(token));
-    const propScore = Math.min(1, propHits.length / 2);
-    if (propHits.length > 0) reasons.push(`props ${[...new Set(propHits)].join(", ")}`);
     // Saturating absolute BM25, not max-normalized: normalizing by the best
     // candidate in the corpus inflates an irrelevant best-of-a-bad-set match
     // to 1.0 (which is how a chart intent chose an avatar).
     const rawLexical = lexical[index] ?? 0;
     const lexicalScore = rawLexical > 0 ? rawLexical / (rawLexical + 1.5) : 0;
     if (lexicalScore >= 0.55) reasons.push(`strong lexical match (${lexicalScore.toFixed(2)})`);
+
+    // Element tokens are the wireframe's own names for the control; matching a
+    // declared prop name or value is evidence of purpose, not appearance, so it
+    // is kept as a tie-break signal rather than folded into the score.
+    const propWords = new Set(
+      entry.props.flatMap((prop) => [prop.name, ...(prop.values ?? [])]).flatMap(tokenize),
+    );
+    const matchedProps = [...new Set(elementTokens.filter((token) => propWords.has(token)))];
+    if (matchedProps.length > 0) reasons.push(`props ${matchedProps.join(", ")}`);
 
     const typeScore = entry.intent_types.includes(intent.intent_type) ? 1 : 0.15;
     if (typeScore === 1) reasons.push(`declared for ${intent.intent_type}`);
@@ -151,11 +146,16 @@ export function rankCandidates(input: RankInput): RankedCandidate[] {
       0.15 * nameScore +
       0.15 * sourceScore +
       0.1 * libraryScore +
-      0.1 * preferredComponent +
-      0.08 * propScore;
+      0.1 * preferredComponent;
 
     if (score < minScore) continue;
-    candidates.push({ entry, source, score: round(score), reasons });
+    candidates.push({
+      entry,
+      source,
+      score: round(score),
+      reasons,
+      ...(matchedProps.length > 0 ? { matched_props: matchedProps } : {}),
+    });
   }
 
   const adapterOrder = new Map(input.adapterLibraries.map((library, index) => [library, index]));
