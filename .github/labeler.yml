@@ -1,0 +1,28 @@
+area:protocol:
+  - packages/protocol/**
+area:design-md:
+  - packages/design-md/**
+area:profile:
+  - packages/profile/**
+area:kb:
+  - packages/kb/**
+area:adapters:
+  - packages/adapters/**
+area:matcher:
+  - packages/matcher/**
+area:verifier:
+  - packages/verifier/**
+area:gateway:
+  - packages/gateway/**
+area:orchestrator:
+  - packages/orchestrator/**
+area:transports:
+  - packages/transports/**
+area:evals:
+  - evals/**
+area:docs:
+  - docs/**
+  - references/**
+  - "**/*.md"
+area:ci:
+  - .github/**

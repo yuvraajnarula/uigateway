@@ -91,6 +91,30 @@ Reproduce with:
 UIGW_LOCAL_MODEL=gemma3:1b UIGW_EVAL_STRIDE=32 UIGW_LOCAL_SAMPLES=1 npm run eval:local
 ```
 
+## Frontier run (pending)
+
+The key-backed frontier table is **not yet committed**. To publish it:
+
+```bash
+export ANTHROPIC_API_KEY=...
+# Full 172-item run (or UIGW_EVAL_STRIDE=4 to save budget)
+npm run eval:claude
+npm run eval:plain-agent
+# Copy the generated report into the repo
+cp evals/out/claude-baseline-report.json docs/benchmarks/
+```
+
+Then fill the table below with the measured rates and Wilson intervals and
+replace every `pending`:
+
+| Arm | Hit rate | Compiles | Constraints | Mean wall |
+| --- | --- | --- | --- | --- |
+| gateway full skill | pending | pending | pending | pending |
+| plain agent, no gateway | pending | pending | pending | pending |
+
+An independent reviewer should be able to reproduce this table from the
+committed JSON alone.
+
 ## Pre-registered decision rule
 
 The gateway arm is worth keeping only if it beats the plain-agent arm on
@@ -111,7 +135,7 @@ changed after seeing the result.
 | Pinned external repos | 6/6 commits resolved with `git ls-remote`; Vite React template clone detected and derived a Design MD (`docs/benchmarks/external-repos.json`) |
 | Local-model arm (Ollama) | implemented (`npm run eval:local`); a small stratified sample is recorded below |
 | Blind labeling + 15% relabel | implemented (`--relabel 0.15`); annotators still a pilot |
-| Published frontier benchmark table | not claimed until a key-backed run is executed; the local sample is not a substitute |
+| Published frontier benchmark table | pending a key-backed run; see "Frontier run (pending)" above |
 
 The existing author-labeled offline result is documented in `docs/metrics.md`
 and must stay labelled "author-labeled" until independent human labels exist.

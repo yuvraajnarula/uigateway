@@ -13,6 +13,8 @@ Please report security vulnerabilities to ynarula678@gmail.com.
 Do not open a public GitHub issue for security concerns. We will acknowledge
 your report within 48 hours and provide an initial assessment within 7 days.
 
+Maintainers are listed in [`.github/CODEOWNERS`](./.github/CODEOWNERS).
+
 ## Security Practices
 
 - UI Gateway never writes files to your project, installs packages or opens pull requests.

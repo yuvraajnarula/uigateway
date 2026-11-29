@@ -1,0 +1,7 @@
+# Default owner for everything in the repository.
+# Add a second maintainer here once onboarded (GitHub handle, prefixed with @).
+* @yuvraajnarula
+
+# Area-specific reviewers can be added as the team grows, for example:
+# packages/protocol/ @yuvraajnarula
+# packages/adapters/ @yuvraajnarula

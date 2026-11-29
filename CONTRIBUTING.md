@@ -77,6 +77,18 @@ are welcome; start with a good first issue (below) or by improving test coverage
 
 Label your PR `good first issue` if it is small and self-contained.
 
+## Becoming a maintainer
+
+UI Gateway is currently single-maintainer. To reduce that risk we want a second
+maintainer. The path is:
+
+1. Land a few merged PRs (features, fixes, or test coverage).
+2. Pick up an issue labeled `help wanted`.
+3. Ask in a `help wanted` issue or discussion to be added as a maintainer.
+
+Maintainers get triage/write access, are added to `.github/CODEOWNERS`, and help
+review PRs and cut releases. Branch protection requires one review and green CI.
+
 ## Releasing
 
 Versioning and the changelog are managed by

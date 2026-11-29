@@ -40,6 +40,8 @@ safely it returns a typed refusal that names what is missing.
   | plain agent, no gateway | 0% | 16.7% | 83.3% | 24.3 s |
 
   Intervals are Wilson 95%. See `BENCHMARK.md` for method and reproduction.
+  A key-backed frontier run at full stride is pending; `BENCHMARK.md` has the
+  exact steps and a table to fill from the committed JSON.
 
 ## Installation
 
@@ -261,10 +263,19 @@ project — it returns scaffolds, mappings, and typed refusals for you to apply.
 
 ### Releasing
 
-```bash
-npm version patch    # or minor / major
-npm publish
-```
+Versioning and the changelog are managed by
+[Changesets](https://github.com/changesets/changesets). Maintainers merge the
+automated **Version Packages** pull request, then push a `vX.Y.Z` tag; the
+`release` workflow publishes to npm with provenance and uploads the SBOM. See
+`CONTRIBUTING.md`.
+
+## Maintainers
+
+- [@yuvraajnarula](https://github.com/yuvraajnarula)
+
+Maintainers are the default owners in [`.github/CODEOWNERS`](./.github/CODEOWNERS).
+Want to help maintain the project? See the "Becoming a maintainer" section in
+[`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 The repo is MIT licensed. See `LICENSE` for details.
 
