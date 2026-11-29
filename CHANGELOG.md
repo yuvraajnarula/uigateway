@@ -2,6 +2,15 @@
 
 All notable changes to UI Gateway are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- `ui-gateway receipt` now renders the single `blocking` cause (kind, code,
+  message) and its concrete `fix` steps, and labels the alternatives column
+  "Closest rejected candidates" with the reason each was rejected. Every
+  non-COMPLETED receipt names what was chosen, the closest rejected candidates
+  and the exact fields the caller must change.
+
 ## [0.1.1] - 2026-11-28
 
 ### Added

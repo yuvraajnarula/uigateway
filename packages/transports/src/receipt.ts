@@ -35,6 +35,22 @@ export function renderReceipt(result: GatewayResult): string {
     )
     .join("");
 
+  // The single blocking cause is the most actionable part of a non-success
+  // result: name it, then list the concrete fields the caller must change.
+  const blocking = result.blocking
+    ? `<section class="blocking">
+  <h2>Blocking: ${escapeHtml(result.blocking.kind)} / <code>${escapeHtml(result.blocking.code)}</code></h2>
+  <p>${escapeHtml(result.blocking.message)}</p>
+  ${
+    result.blocking.fix.length > 0
+      ? `<h3>Do this next</h3><ul>${result.blocking.fix
+          .map((step) => `<li>${escapeHtml(step)}</li>`)
+          .join("")}</ul>`
+      : ""
+  }
+</section>`
+    : "";
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -52,6 +68,9 @@ export function renderReceipt(result: GatewayResult): string {
   .status.mapped { color: var(--ok); font-weight: 600; }
   .status.error, .status.unmapped { color: var(--bad); font-weight: 600; }
   .pass { color: var(--ok); } .fail { color: var(--bad); }
+  .blocking { border: 1px solid var(--bad); border-radius: 8px; padding: .5rem 1rem 1rem; margin: 1rem 0 1.5rem; }
+  .blocking h2 { color: var(--bad); font-size: 1.1rem; margin: .5rem 0; }
+  .blocking h3 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: .75rem 0 .25rem; }
   code { font-size: .9em; } ul { padding-left: 1.25rem; }
   .badge { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: .1rem .55rem; font-size: .8rem; }
 </style>
@@ -64,9 +83,10 @@ export function renderReceipt(result: GatewayResult): string {
   KB <code>${escapeHtml(result.kb_version)}</code> ·
   ${escapeHtml(result.started_at)} → ${escapeHtml(result.completed_at)}
 </div>
+${blocking}
 <h2>Intents</h2>
 <table>
-  <thead><tr><th>Intent</th><th>Status</th><th>Mapping</th><th>Confidence</th><th>Verification</th><th>Alternatives</th></tr></thead>
+  <thead><tr><th>Intent</th><th>Status</th><th>Mapping</th><th>Confidence</th><th>Verification</th><th>Closest rejected candidates</th></tr></thead>
   <tbody>${intents || `<tr><td colspan="6">no intents</td></tr>`}</tbody>
 </table>
 <h2>Acceptance</h2>

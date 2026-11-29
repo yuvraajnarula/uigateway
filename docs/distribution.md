@@ -36,5 +36,6 @@ narrow: verified mappings and typed refusals, not "the model always picks right"
 ## Case studies
 
 Use `evals/out/*.json` and `ui-gateway receipt` output as the before/after
-evidence. A receipt is self-contained HTML: mapped intents, refusals, reasons and
-confidence signals.
+evidence. A receipt is self-contained HTML: mapped intents, the single blocking
+cause with its concrete fix, the closest rejected candidates and why, refusals
+and confidence signals.
