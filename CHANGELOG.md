@@ -38,7 +38,35 @@ All notable changes to UI Gateway are documented in this file.
 - README tool list matches `TOOLS` (11 tools) and documents `mcp:config`, `init`
   and the CLI fallback.
 
-## [Unreleased]
+## [0.2.0] - 2026-11-29
+
+### Breaking
+- `SubmitResponse.ok` is true only for `COMPLETED`; every other outcome returns
+  `ok: false` with the result attached and a `blocking` cause. Read `outcome`,
+  not `ok`, to decide what happened.
+- CLI exit codes follow the outcome (0 `COMPLETED`, 1 `REJECTED`, 3
+  `NEEDS_INPUT`, 4 `PARTIAL`, 5 `FAILED`, 6 `AMBIGUOUS`, 7 `EXPIRED`).
+- Bundle-size ranking is gone: `bundle_size_kb` values were package-level
+  duplicates, not measurements. The field, the `bundleSizeScoring` option and
+  the `bundle-size` helpers are deprecated no-ops for one minor (below); the
+  script that wrote the fabricated values is removed.
+
+### Migration
+- Replace `if (response.ok)` with a check on `response.outcome`, and report
+  `blocking.code` / `blocking.fix` for non-success runs.
+- Update CI scripts that treated any response as success: only exit 0 means
+  `COMPLETED`; 3, 4, 6 and 7 still carry a result.
+- Drop `bundleSizeScoring` from gateway/matcher calls. Passing it is accepted
+  but ignored until 0.3.0; no per-component size data exists, and the
+  `bundle-size` exports must not be used for size claims.
+- Read `library_version` from `describe_kb` entries/mappings and keep generated
+  scaffolds on the same major; the scaffold header records `library@line`.
+
+### Deprecated
+- `bundle_size_kb` (KB entry schema), `bundleSizeScoring` (gateway/matcher
+  options) and the `@uigw/kb` `bundle-size` exports (`fetchBundleSizeFromBundlephobia`,
+  `fetchBundleSizes`, `bytesToKb`, `estimateComponentBundleSize`) are accepted
+  and ignored for one minor, then removed in 0.3.0.
 
 ### Added
 - Library adapters for Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design (10 total)
@@ -59,6 +87,13 @@ All notable changes to UI Gateway are documented in this file.
   `max_tool_calls`.
 - Tests for Design MD prose and hostile wireframe labels, a Brew Atlas
   card/form/feedback regression, and adapter-count/changelog drift checks.
+- KB entries and mappings carry `library_version` (the version line the entries
+  were verified against), `describe_kb` exposes it per library, and every
+  scaffold starts with a `// library@line` header so it is not reused across
+  majors. The KB version moves to `kb-2026.11.3`.
+- Freshness checks accept an `official_hosts` allowlist: a documentation URL on
+  any other host is rejected and never cited. Reports carry
+  `confidence_score` (0–1) alongside the human confidence band.
 
 ### Changed
 - README updated to reflect the current adapter set and npm publishing
@@ -107,6 +142,11 @@ All notable changes to UI Gateway are documented in this file.
 - Wireframe labels are escaped before they reach JSX text or attributes, so a
   label containing markup, quotes or braces renders as text and cannot inject
   elements or statements into a scaffold.
+- Scaffolds no longer invent placeholder content: the `"Item"` fallback,
+  `option-1`/`tab-1` values and the fake `/avatar.png` are gone. Copy comes from
+  the intent label, then element name, then description; with none the component
+  renders without children. Loading/empty/error states come from the page shell
+  (`page_plan.required_states`), not from advice text in each component.
 
 ### Removed
 - Bundle-size scoring and the per-component `bundle_size_kb` values: they were
@@ -121,10 +161,10 @@ All notable changes to UI Gateway are documented in this file.
   management, definition of done) and using "must" only for rules a release can
   be blocked on. Linked from `AGENTS.md` and `CONTRIBUTING.md`.
 
-  **Version note:** documentation only. No handoff schema, error code, tool
-  contract, output shape or `kb_version` change, and no behavior change, so this
-  is a patch release. The file ships in the npm package's `docs/` directory,
-  which is already listed in `files`; no packaging change is needed.
+  **Release note:** 0.2.0 is a breaking release (pre-1.0: the minor bump is the
+  breaking signal). It changes the `SubmitResponse` shape, CLI exit codes, the
+  KB version and the bundle-size surface. The engineering-principles doc ships
+  in the npm package's existing `docs/` directory.
 
 ## [0.1.0] - 2026-11-28
 
