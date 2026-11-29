@@ -36,7 +36,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "leftIcon", "rightIcon"],
       a11y: ["keyboard-focusable", "disabled-state"],
-      bundle_size_kb: 323.5,
     },
     {
       component_id: "chakra/input",
@@ -59,7 +58,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 323.2,
     },
     {
       component_id: "chakra/textarea",
@@ -102,7 +100,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["semantic-table"],
-      bundle_size_kb: 323.3,
     },
     {
       component_id: "chakra/modal",
@@ -129,7 +126,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "title", "body", "footer"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 323.8,
     },
     {
       component_id: "chakra/alert",
@@ -150,7 +146,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["title", "description", "children"],
       a11y: ["role-alert-optional", "text-contrast"],
-      bundle_size_kb: 323.7,
     },
     {
       component_id: "chakra/tabs",
@@ -555,7 +550,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["caption", "children"],
       a11y: ["keyboard-navigation", "table-semantics"],
-      bundle_size_kb: 156.0,
     },
     {
       component_id: "chakra/table.cell",
@@ -572,7 +566,6 @@ export const chakraManifest: AdapterManifest = {
       parts: [],
       slots: ["children"],
       a11y: ["table-cell-semantics"],
-      bundle_size_kb: 156.0,
     },
     {
       component_id: "chakra/table.row",
@@ -586,7 +579,6 @@ export const chakraManifest: AdapterManifest = {
       parts: [],
       slots: ["children"],
       a11y: ["table-row-semantics"],
-      bundle_size_kb: 156.0,
     },
     {
       component_id: "chakra/modal.root",
@@ -615,7 +607,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["dialog-modal", "keyboard-focusable", "escape-to-close"],
-      bundle_size_kb: 189.0,
     },
     {
       component_id: "chakra/tabs.root",
@@ -641,7 +632,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["list", "trigger", "content"],
       a11y: ["keyboard-navigation", "aria-selected"],
-      bundle_size_kb: 128.0,
     },
     {
       component_id: "chakra/dialog.root",
@@ -672,7 +662,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "title", "body", "footer"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 118.0,
     },
     {
       component_id: "chakra/select.root",
@@ -706,7 +695,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["trigger", "value", "content", "item"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 132.0,
     },
     {
       component_id: "chakra/card.root",
@@ -729,7 +717,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "header", "body", "footer"],
       a11y: ["heading-structure"],
-      bundle_size_kb: 106.0,
     },
     {
       component_id: "chakra/checkbox.root",
@@ -757,7 +744,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["control", "indicator", "label"],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 92.0,
     },
     {
       component_id: "chakra/switch.root",
@@ -785,7 +771,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["control", "thumb", "label"],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 91.0,
     },
     {
       component_id: "chakra/progress.root",
@@ -811,7 +796,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["track", "range", "label"],
       a11y: ["role-progressbar"],
-      bundle_size_kb: 84.0,
     },
     {
       component_id: "chakra/avatar.root",
@@ -831,7 +815,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["image", "fallback"],
       a11y: ["alt-text"],
-      bundle_size_kb: 72.0,
     },
     {
       component_id: "chakra/field.root",
@@ -854,7 +837,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["label", "helper", "error"],
       a11y: ["label-required", "error-message"],
-      bundle_size_kb: 76.0,
     },
     {
       component_id: "chakra/popover.root",
@@ -883,7 +865,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "header", "body"],
       a11y: ["keyboard-focusable", "escape-to-close"],
-      bundle_size_kb: 98.0,
     },
     {
       component_id: "chakra/menu.root",
@@ -909,7 +890,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "item"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 112.0,
     },
     {
       component_id: "chakra/accordion.root",
@@ -934,7 +914,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "trigger", "content"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 88.0,
     },
     {
       component_id: "chakra/alert.root",
@@ -958,7 +937,6 @@ export const chakraManifest: AdapterManifest = {
       ],
       slots: ["children", "title", "description"],
       a11y: ["alert-semantics", "keyboard-focusable"],
-      bundle_size_kb: 98.0,
     },
   ],
 };

@@ -28,7 +28,6 @@ export const solidManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["keyboard-focusable", "disabled-state", "aria-pressed"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/input",
@@ -47,7 +46,6 @@ export const solidManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required", "error-message"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/card",
@@ -64,7 +62,6 @@ export const solidManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["heading-structure"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/modal",
@@ -81,7 +78,6 @@ export const solidManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["dialog-modal", "escape-to-close", "focus-trap"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/table",
@@ -99,7 +95,6 @@ export const solidManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["table-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/alert",
@@ -117,7 +112,6 @@ export const solidManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["alert-semantics", "role-alert"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/tabs",
@@ -134,7 +128,6 @@ export const solidManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["tabs-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "solid/select",
@@ -153,7 +146,6 @@ export const solidManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["combobox-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
   ],
 };

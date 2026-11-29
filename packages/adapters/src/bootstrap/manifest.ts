@@ -30,7 +30,6 @@ export const bootstrapManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["keyboard-focusable", "disabled-state", "aria-pressed"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/input",
@@ -49,7 +48,6 @@ export const bootstrapManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required", "error-message"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/card",
@@ -66,7 +64,6 @@ export const bootstrapManifest: AdapterManifest = {
       variants: [],
       slots: ["header", "body", "footer"],
       a11y: ["heading-structure"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/modal",
@@ -84,7 +81,6 @@ export const bootstrapManifest: AdapterManifest = {
       variants: [],
       slots: ["header", "body", "footer"],
       a11y: ["dialog-modal", "escape-to-close", "focus-management"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/table",
@@ -102,7 +98,6 @@ export const bootstrapManifest: AdapterManifest = {
       variants: [],
       slots: ["caption", "thead", "tbody"],
       a11y: ["table-semantics", "scope-headers"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/alert",
@@ -120,7 +115,6 @@ export const bootstrapManifest: AdapterManifest = {
       ],
       slots: ["children", "dismiss"],
       a11y: ["alert-semantics", "role-alert"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/tabs",
@@ -137,7 +131,6 @@ export const bootstrapManifest: AdapterManifest = {
       ],
       slots: ["nav-links", "tab-panels"],
       a11y: ["tabs-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "bootstrap/select",
@@ -155,7 +148,6 @@ export const bootstrapManifest: AdapterManifest = {
       variants: [],
       slots: ["options"],
       a11y: ["combobox-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
   ],
 };

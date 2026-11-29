@@ -28,7 +28,6 @@ export const vueManifest: AdapterManifest = {
       ],
       slots: ["default", "icon"],
       a11y: ["keyboard-focusable", "disabled-state", "aria-pressed"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/input",
@@ -47,7 +46,6 @@ export const vueManifest: AdapterManifest = {
       variants: [],
       slots: ["default", "prepend", "append"],
       a11y: ["label-required", "error-message"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/card",
@@ -64,7 +62,6 @@ export const vueManifest: AdapterManifest = {
       variants: [],
       slots: ["header", "default", "footer"],
       a11y: ["heading-structure"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/modal",
@@ -82,7 +79,6 @@ export const vueManifest: AdapterManifest = {
       variants: [],
       slots: ["default", "title", "footer"],
       a11y: ["dialog-modal", "escape-to-close", "focus-trap"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/table",
@@ -100,7 +96,6 @@ export const vueManifest: AdapterManifest = {
       variants: [],
       slots: ["default", "empty"],
       a11y: ["table-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/alert",
@@ -118,7 +113,6 @@ export const vueManifest: AdapterManifest = {
       ],
       slots: ["default", "title", "action"],
       a11y: ["alert-semantics", "role-alert"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/tabs",
@@ -136,7 +130,6 @@ export const vueManifest: AdapterManifest = {
       ],
       slots: ["default", "tab-left", "tab-right"],
       a11y: ["tabs-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "vue/select",
@@ -156,7 +149,6 @@ export const vueManifest: AdapterManifest = {
       variants: [],
       slots: ["default", "empty", "selected"],
       a11y: ["combobox-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
   ],
 };

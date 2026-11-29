@@ -31,7 +31,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["children", "leading-icon", "trailing-icon"],
       a11y: ["keyboard-focusable", "focus-visible-ring", "disabled-state"],
-      bundle_size_kb: 62.2,
     },
     {
       component_id: "shadcn/input",
@@ -50,7 +49,6 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 62.1,
     },
     {
       component_id: "shadcn/textarea",
@@ -68,7 +66,6 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 62.3,
     },
     {
       component_id: "shadcn/label",
@@ -81,7 +78,6 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["associates-control"],
-      bundle_size_kb: 62.8,
     },
     {
       component_id: "shadcn/card",
@@ -106,7 +102,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["header", "title", "description", "content", "footer"],
       a11y: ["landmark-optional"],
-      bundle_size_kb: 62.5,
     },
     {
       component_id: "shadcn/table",
@@ -133,7 +128,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["caption", "header", "body", "footer"],
       a11y: ["semantic-table", "caption-recommended"],
-      bundle_size_kb: 62.8,
     },
     {
       component_id: "shadcn/dialog",
@@ -169,7 +163,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "title", "description", "footer", "close"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 62.2,
     },
     {
       component_id: "shadcn/select",
@@ -400,7 +393,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["children", "label"],
       a11y: ["keyboard-navigation", "label-required"],
-      bundle_size_kb: 62.2,
     },
     {
       component_id: "shadcn/slider",
@@ -419,7 +411,6 @@ export const shadcnManifest: AdapterManifest = {
       variants: [],
       slots: ["label", "value"],
       a11y: ["keyboard-navigation", "label-required"],
-      bundle_size_kb: 62.3,
     },
     {
       component_id: "shadcn/accordion",
@@ -447,7 +438,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 62.4,
     },
     {
       component_id: "shadcn/popover",
@@ -468,7 +458,6 @@ export const shadcnManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content"],
       a11y: ["keyboard-focusable", "aria-expanded"],
-      bundle_size_kb: 62.6,
     },
   ],
 };

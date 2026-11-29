@@ -34,7 +34,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children", "leftSection", "rightSection", "loader"],
       a11y: ["keyboard-focusable", "disabled-state"],
-      bundle_size_kb: 285.4,
     },
     {
       component_id: "mantine/text-input",
@@ -60,7 +59,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["leftSection", "rightSection"],
       a11y: ["label-required"],
-      bundle_size_kb: 285.2,
     },
     {
       component_id: "mantine/textarea",
@@ -86,7 +84,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 285.3,
     },
     {
       component_id: "mantine/card",
@@ -106,7 +103,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["landmark-optional"],
-      bundle_size_kb: 285.8,
     },
     {
       component_id: "mantine/table",
@@ -131,7 +127,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["semantic-table"],
-      bundle_size_kb: 285.5,
     },
     {
       component_id: "mantine/modal",
@@ -156,7 +151,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children", "title", "body", "footer"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 286.1,
     },
     {
       component_id: "mantine/alert",
@@ -178,7 +172,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["title", "description", "children", "icon"],
       a11y: ["role-alert-optional", "text-contrast"],
-      bundle_size_kb: 285.9,
     },
     {
       component_id: "mantine/tabs",
@@ -204,7 +197,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children", "tab", "panel"],
       a11y: ["keyboard-navigation", "aria-selected"],
-      bundle_size_kb: 285.7,
     },
     {
       component_id: "mantine/select",
@@ -232,7 +224,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["dropdown", "item", "nothing-found"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 286.0,
     },
     {
       component_id: "mantine/badge",
@@ -251,7 +242,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["text-contrast"],
-      bundle_size_kb: 285.1,
     },
     {
       component_id: "mantine/avatar",
@@ -269,7 +259,6 @@ export const mantineManifest: AdapterManifest = {
       variants: [{ name: "color", values: ["blue", "cyan", "indigo", "violet", "red", "pink", "orange", "yellow", "lime", "green", "teal", "gray"], default: "blue" }],
       slots: ["children"],
       a11y: ["alt-text"],
-      bundle_size_kb: 285.2,
     },
     {
       component_id: "mantine/progress",
@@ -291,7 +280,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["label"],
       a11y: ["role-progressbar"],
-      bundle_size_kb: 285.3,
     },
     {
       component_id: "mantine/checkbox",
@@ -315,7 +303,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 285.1,
     },
     {
       component_id: "mantine/switch",
@@ -338,7 +325,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children", "thumb"],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 285.1,
     },
     {
       component_id: "mantine/tooltip",
@@ -360,7 +346,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["keyboard-focusable", "aria-describedby"],
-      bundle_size_kb: 285.2,
     },
     {
       component_id: "mantine/divider",
@@ -381,7 +366,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["decorative-by-default"],
-      bundle_size_kb: 285.1,
     },
     {
       component_id: "mantine/skeleton",
@@ -399,7 +383,6 @@ export const mantineManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["aria-busy-optional"],
-      bundle_size_kb: 285.1,
     },
     {
       component_id: "mantine/radio",
@@ -420,7 +403,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 285.2,
     },
     {
       component_id: "mantine/chip",
@@ -443,7 +425,6 @@ export const mantineManifest: AdapterManifest = {
       ],
       slots: ["children", "icon", "checkIcon", "removeIcon"],
       a11y: ["text-contrast", "keyboard-focusable"],
-      bundle_size_kb: 285.2,
     },
     {
       component_id: "mantine/number-input",

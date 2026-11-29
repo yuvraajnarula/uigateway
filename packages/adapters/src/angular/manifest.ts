@@ -28,7 +28,6 @@ export const angularManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["keyboard-focusable", "disabled-state", "aria-pressed"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/input",
@@ -47,7 +46,6 @@ export const angularManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["label-required", "error-message"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/card",
@@ -64,7 +62,6 @@ export const angularManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["heading-structure"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/modal",
@@ -81,7 +78,6 @@ export const angularManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["dialog-modal", "escape-to-close", "focus-trap"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/table",
@@ -99,7 +95,6 @@ export const angularManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["table-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/alert",
@@ -117,7 +112,6 @@ export const angularManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["alert-semantics", "role-alert"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/tabs",
@@ -134,7 +128,6 @@ export const angularManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["tabs-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "angular/select",
@@ -153,7 +146,6 @@ export const angularManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["combobox-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
   ],
 };

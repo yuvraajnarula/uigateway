@@ -37,7 +37,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["default", "leading", "trailing"],
       a11y: ["keyboard-focusable", "disabled-state"],
-      bundle_size_kb: 285,
     },
     {
       component_id: "nuxt-ui/input",
@@ -59,7 +58,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["leading", "trailing"],
       a11y: ["label-required"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/textarea",
@@ -79,7 +77,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/card",
@@ -94,7 +91,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["header", "default", "footer"],
       a11y: ["heading-structure"],
-      bundle_size_kb: 285,
     },
     {
       component_id: "nuxt-ui/table",
@@ -111,7 +107,6 @@ export const nuxtUiManifest: AdapterManifest = {
       variants: [],
       slots: ["empty", "loading", "expanded"],
       a11y: ["semantic-table"],
-      bundle_size_kb: 340,
     },
     {
       component_id: "nuxt-ui/modal",
@@ -131,7 +126,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["default", "header", "body", "footer"],
       a11y: ["dialog-modal", "escape-to-close", "focus-trap"],
-      bundle_size_kb: 286,
     },
     {
       component_id: "nuxt-ui/alert",
@@ -151,7 +145,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["title", "description", "actions"],
       a11y: ["alert-semantics"],
-      bundle_size_kb: 285,
     },
     {
       component_id: "nuxt-ui/tabs",
@@ -171,7 +164,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["default", "content"],
       a11y: ["keyboard-navigation", "aria-selected"],
-      bundle_size_kb: 285,
     },
     {
       component_id: "nuxt-ui/select",
@@ -191,7 +183,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["default", "empty"],
       a11y: ["combobox-semantics", "keyboard-navigation"],
-      bundle_size_kb: 285,
     },
     {
       component_id: "nuxt-ui/badge",
@@ -208,7 +199,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["default"],
       a11y: ["text-contrast"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/avatar",
@@ -227,7 +217,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["alt-text"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/checkbox",
@@ -247,7 +236,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/switch",
@@ -267,7 +255,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/progress",
@@ -287,7 +274,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["role-progressbar"],
-      bundle_size_kb: 284,
     },
     {
       component_id: "nuxt-ui/accordion",
@@ -306,7 +292,6 @@ export const nuxtUiManifest: AdapterManifest = {
       ],
       slots: ["default", "content", "body"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 285,
     },
   ],
 };

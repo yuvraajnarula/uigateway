@@ -32,7 +32,6 @@ export const antdManifest: AdapterManifest = {
       ],
       slots: ["icon"],
       a11y: ["keyboard-focusable", "disabled-state", "aria-pressed"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/input",
@@ -52,7 +51,6 @@ export const antdManifest: AdapterManifest = {
       variants: [],
       slots: ["addonBefore", "addonAfter", "prefix", "suffix"],
       a11y: ["label-required", "error-message"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/card",
@@ -71,7 +69,6 @@ export const antdManifest: AdapterManifest = {
       variants: [],
       slots: ["cover", "actions", "children"],
       a11y: ["heading-structure"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/modal",
@@ -91,7 +88,6 @@ export const antdManifest: AdapterManifest = {
       variants: [],
       slots: ["footer"],
       a11y: ["dialog-modal", "escape-to-close", "focus-trap"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/table",
@@ -111,7 +107,6 @@ export const antdManifest: AdapterManifest = {
       variants: [],
       slots: ["title", "footer"],
       a11y: ["table-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/alert",
@@ -132,7 +127,6 @@ export const antdManifest: AdapterManifest = {
       ],
       slots: ["action"],
       a11y: ["alert-semantics", "role-alert"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/tabs",
@@ -151,7 +145,6 @@ export const antdManifest: AdapterManifest = {
       ],
       slots: ["tabBarExtraContent", "more"],
       a11y: ["tabs-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
     {
       component_id: "antd/select",
@@ -172,7 +165,6 @@ export const antdManifest: AdapterManifest = {
       ],
       slots: ["tagRender", "maxCountTagRender"],
       a11y: ["combobox-semantics", "keyboard-navigation"],
-      bundle_size_kb: 10.5,
     },
   ],
 };

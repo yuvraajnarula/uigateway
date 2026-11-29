@@ -36,7 +36,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["children", "startIcon", "endIcon"],
       a11y: ["keyboard-focusable", "disabled-state"],
-      bundle_size_kb: 160.3,
     },
     {
       component_id: "mui/text-field",
@@ -61,7 +60,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: [],
       a11y: ["label-required"],
-      bundle_size_kb: 160.1,
     },
     {
       component_id: "mui/card",
@@ -81,7 +79,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["header", "content", "actions", "media"],
       a11y: ["landmark-optional"],
-      bundle_size_kb: 160.7,
     },
     {
       component_id: "mui/table",
@@ -101,7 +98,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["head", "body", "footer"],
       a11y: ["semantic-table"],
-      bundle_size_kb: 160.4,
     },
     {
       component_id: "mui/dialog",
@@ -119,7 +115,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["title", "content", "actions"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 160.2,
     },
     {
       component_id: "mui/select",
@@ -143,7 +138,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["menu-item"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 160.5,
     },
     {
       component_id: "mui/alert",
@@ -160,7 +154,6 @@ export const muiManifest: AdapterManifest = {
       parts: [{ name: "AlertTitle", slots: ["children"] }],
       slots: ["title", "children", "action"],
       a11y: ["role-alert-optional", "text-contrast"],
-      bundle_size_kb: 160.9,
     },
     {
       component_id: "mui/tabs",
@@ -324,7 +317,6 @@ export const muiManifest: AdapterManifest = {
       ],
       slots: ["children", "label"],
       a11y: ["keyboard-navigation", "label-required"],
-      bundle_size_kb: 161.2,
     },
     {
       component_id: "mui/slider",
@@ -343,7 +335,6 @@ export const muiManifest: AdapterManifest = {
       variants: [{ name: "size", values: ["small", "medium"], default: "medium" }],
       slots: ["label", "value"],
       a11y: ["keyboard-navigation", "label-required"],
-      bundle_size_kb: 160.9,
     },
     {
       component_id: "mui/snackbar",
@@ -360,7 +351,6 @@ export const muiManifest: AdapterManifest = {
       variants: [],
       slots: ["message", "action"],
       a11y: ["aria-live"],
-      bundle_size_kb: 160.4,
     },
     {
       component_id: "mui/drawer",
@@ -387,7 +377,6 @@ export const muiManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["focus-trap", "escape-to-close"],
-      bundle_size_kb: 161.5,
     },
   ],
 };

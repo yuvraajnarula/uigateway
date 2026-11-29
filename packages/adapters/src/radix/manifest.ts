@@ -45,7 +45,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "title", "description", "close"],
       a11y: ["focus-trap", "escape-to-close", "aria-labelledby"],
-      bundle_size_kb: 18,
     },
     {
       component_id: "radix/dropdown-menu",
@@ -72,7 +71,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content", "item"],
       a11y: ["keyboard-navigation", "aria-expanded", "focus-management"],
-      bundle_size_kb: 24,
     },
     {
       component_id: "radix/select",
@@ -107,7 +105,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["trigger", "value", "content", "item"],
       a11y: ["keyboard-navigation", "aria-expanded", "label-required"],
-      bundle_size_kb: 26,
     },
     {
       component_id: "radix/tabs",
@@ -131,7 +128,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["list", "trigger", "content"],
       a11y: ["keyboard-navigation", "aria-selected"],
-      bundle_size_kb: 12,
     },
     {
       component_id: "radix/tooltip",
@@ -156,7 +152,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content"],
       a11y: ["keyboard-focusable", "aria-describedby"],
-      bundle_size_kb: 10,
     },
     {
       component_id: "radix/popover",
@@ -176,7 +171,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["trigger", "content"],
       a11y: ["keyboard-focusable", "aria-expanded", "focus-management"],
-      bundle_size_kb: 14,
     },
     {
       component_id: "radix/avatar",
@@ -193,7 +187,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["image", "fallback"],
       a11y: ["alt-text"],
-      bundle_size_kb: 6,
     },
     {
       component_id: "radix/checkbox",
@@ -215,7 +208,6 @@ export const radixManifest: AdapterManifest = {
       parts: [{ name: "Checkbox.Indicator", slots: ["children"] }],
       slots: ["indicator"],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 7,
     },
     {
       component_id: "radix/switch",
@@ -237,7 +229,6 @@ export const radixManifest: AdapterManifest = {
       parts: [{ name: "Switch.Thumb" }],
       slots: ["thumb"],
       a11y: ["label-required", "keyboard-focusable"],
-      bundle_size_kb: 6,
     },
     {
       component_id: "radix/slider",
@@ -265,7 +256,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["track", "range", "thumb"],
       a11y: ["keyboard-navigation", "label-required"],
-      bundle_size_kb: 10,
     },
     {
       component_id: "radix/accordion",
@@ -290,7 +280,6 @@ export const radixManifest: AdapterManifest = {
       ],
       slots: ["children"],
       a11y: ["keyboard-navigation", "aria-expanded"],
-      bundle_size_kb: 11,
     },
     {
       component_id: "radix/progress",
@@ -308,7 +297,6 @@ export const radixManifest: AdapterManifest = {
       parts: [{ name: "Progress.Indicator" }],
       slots: ["indicator"],
       a11y: ["role-progressbar"],
-      bundle_size_kb: 5,
     },
     {
       component_id: "radix/separator",
@@ -324,7 +312,6 @@ export const radixManifest: AdapterManifest = {
       variants: [],
       slots: [],
       a11y: ["separator-semantics"],
-      bundle_size_kb: 3,
     },
     {
       component_id: "radix/toggle",
@@ -342,7 +329,6 @@ export const radixManifest: AdapterManifest = {
       variants: [],
       slots: ["children"],
       a11y: ["aria-pressed", "keyboard-focusable"],
-      bundle_size_kb: 5,
     },
   ],
 };
