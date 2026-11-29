@@ -159,19 +159,27 @@ handoff, the Design MD, or the KB.
 | `FAILED` | Write nothing. Report the error code and details. |
 | `EXPIRED` | Check `get_handoff`; rebuild with a fresh deadline only if the user still wants it. |
 
-`submit_handoff` can return `ok: false` with `outcome: "REJECTED"`,
-`"FAILED"` or `"EXPIRED"`. `REJECTED` means pre-flight validation failed; no
-result exists. Report the typed error.
+`submit_handoff` sets `ok: true` only when `outcome` is `COMPLETED`. Every other
+outcome returns `ok: false`, a single `blocking` object (`kind`, `code`,
+`message`, `retryable`, `fix`) and usually the result, so read `blocking.code`
+and `blocking.fix` before the rest of the result. `REJECTED` means pre-flight
+validation
+failed and there is no result; report the typed error.
+
+In page mode, `result.page.verification` is the gateway's own check of the page
+it composed. If any of those checks fail the outcome is `PARTIAL`, and
+`verification.issues` names the problem (for example a nav target that matches
+no id). Fix the plan or ask; do not write a page that failed its checks.
 
 ## Error and retry policy
 
 - `INVALID_HANDOFF`, `UNSATISFIABLE_CONSTRAINTS`, `UNSUPPORTED`, `CONFLICT`,
-  `RESULT_REJECTED`: deterministic. Fix the payload or ask the user; never
-  resubmit unchanged.
+  `INTEGRITY_MISMATCH`, `RESULT_REJECTED`: deterministic. Fix the payload or ask
+  the user; never resubmit unchanged. `INTEGRITY_MISMATCH` means re-detect and
+  rebuild — the same bytes will fail the same way.
 - `KB_STALE`: call `describe_kb`, update `kb_version`, rebuild, resubmit once.
 - `LEASE_EXPIRED` / `LEASE_CONFLICT`: call `get_handoff`; wait for the lease,
   do not submit in parallel.
-- `INTEGRITY_MISMATCH`: re-detect, rebuild, resubmit once. If it persists, stop.
 - Validation errors: at most two repair attempts. Then report the exact report
   and ask.
 

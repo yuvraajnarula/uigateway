@@ -9,7 +9,7 @@ A library-agnostic, project-aware gateway that turns a design handoff into
 **verified** UI component mappings. It fails closed: when it cannot answer
 safely it returns a typed refusal that names what is missing.
 
-- **Twelve adapters, one conformance suite.** shadcn/ui, MUI, Chakra UI v2 and v3, Mantine, Nuxt UI, unified Radix, Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design. Every adapter implements the same interface and passes the same suite.
+- **12 adapters, one conformance suite.** shadcn/ui, MUI, Chakra UI v2 and v3, Mantine, Nuxt UI, unified Radix, Vue, Svelte, Angular, SolidJS, Bootstrap and Ant Design. Every adapter implements the same interface and passes the same suite.
 - **Project-aware.** Detects framework, styling systems, installed UI libraries,
   local components and project skill files. Mode is `greenfield` or `existing`,
   detected and overridable.
@@ -177,14 +177,22 @@ npm run cli -- validate examples/handoff.json
 npm run cli -- validate-design examples/design-md.md
 npm run cli -- build-handoff examples/handoff-input.json --out examples/handoff.json
 npm run cli -- submit examples/handoff.json --project evals/fixtures/projects/greenfield-react
+npm run cli -- submit examples/handoff.json --out .tmp/response.json   # echoes "wrote <path>" on stderr
+npm run cli -- preview .tmp/response.json --out .tmp/preview.html
 npm run cli -- submit examples/handoff.json --sqlite .tmp/events.sqlite
 npm run cli -- status <handoff_id> --sqlite .tmp/events.sqlite
 npm run cli -- label evals/fixtures/labels.jsonl
 ```
 
-`submit` prints the full `SubmitResponse` JSON. Exit code 1 means the gateway
-refused the handoff. `build-handoff` reads a `HandoffInput` JSON file and writes
-or prints the complete handoff.
+`submit` prints the full `SubmitResponse` JSON; `--out` writes it to a file and
+confirms the path on stderr, so stdout stays JSON. Exit codes follow the outcome
+(0 `COMPLETED`, 1 `REJECTED`, 3 `NEEDS_INPUT`, …) — see `references/outcomes.md`.
+`build-handoff` reads a `HandoffInput` JSON file and writes or prints the complete
+handoff. `preview` renders a result as standalone, dependency-free HTML.
+`check` prints JSON by default; add `--text` for the one-line-per-finding list.
+`kb-freshness <library> --current <version>` fetches the npm registry and any
+`--docs <url>` pages and prints drift proposals with citations; it never edits
+the KB or opens a PR.
 
 ## HTTP transport
 
@@ -344,9 +352,11 @@ const handoff = buildHandoff({
 });
 
 const response = await gateway.submit(handoff);
-if (response.ok) {
-  console.log(response.result.outcome, response.result.intents.map((intent) => intent.mappings[0]?.component_id));
-}
+// `ok` is true only for COMPLETED; every other outcome still carries a result.
+console.log(
+  response.outcome,
+  response.result?.intents.map((intent) => intent.mappings[0]?.component_id),
+);
 ```
 
 ## Evaluations
@@ -355,7 +365,9 @@ if (response.ok) {
 - `npm run eval:agent` runs the exact agent path (`build_handoff` ->
   `validate_handoff` -> `submit_handoff`) and writes
   `evals/out/agent-report.json`. It fails if any item cannot be built, validated
-  or submitted, or if the positive mapped rate drops below 70%.
+  or submitted, or if the positive mapped rate drops below 70%. It also reports
+  rounds (`tool_calls_total`, `tool_calls_per_item`, `max_tool_calls`) so a
+  contract change that adds retries is visible.
 - `npm run eval:claude` runs the real Claude arms (`ANTHROPIC_API_KEY`).
 - `npm run eval:groq` runs the OpenAI-compatible/Groq arms (`GROQ_API_KEY`).
 - `npm run eval:local` runs the gateway and plain-agent arms against Ollama

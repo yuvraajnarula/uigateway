@@ -23,6 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: npm run docs:examples
       - run: npm run eval
       - run: npm run eval:agent
       - run: npm run demo

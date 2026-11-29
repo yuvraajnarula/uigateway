@@ -16,7 +16,8 @@ Node 22.5+ is required (the event log uses `node:sqlite`).
 ## How to contribute
 
 1. **Fork the repo** and create a feature branch from `main`.
-2. **Make your changes** following the conventions in `AGENTS.md`.
+2. **Make your changes** following the conventions in `AGENTS.md` and the
+   principles in [`docs/engineering-principles.md`](./docs/engineering-principles.md).
 3. **Run the full check:** `npm run check` (typecheck + all tests).
 4. **Run lint** if available.
 5. **Commit** with conventional commit messages (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
@@ -48,6 +49,9 @@ Node 22.5+ is required (the event log uses `node:sqlite`).
 6. Update `README.md`, `NON-GOALS.md`, and agent references if the supported set changes.
 
 ## Code conventions
+
+[`docs/engineering-principles.md`](./docs/engineering-principles.md) is the
+full rule set, including the definition of done. The core rules:
 
 - No comments in code unless asked (see `AGENTS.md`).
 - Fail closed: unknown values are typed refusals, never fallbacks.

@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Contributor guide for this repository. Read this before changing code, and read
-`SKILL.md` before changing the agent-facing contract.
+`SKILL.md` before changing the agent-facing contract. `docs/engineering-principles.md`
+holds the rules behind the section below (`must` blocks a release).
 
 ## What this is
 
@@ -20,6 +21,7 @@ npm install
 npm run typecheck
 npm test
 npm run check          # typecheck + test
+npm run docs:examples  # run the skill/reference examples against the tools
 npm run eval:plain-agent # plain-agent code arm (local/DeepSeek/Anthropic/OpenAI/Groq)
 npm run eval:local     # gateway + plain-agent arms against local Ollama
 npm run eval:repos     # detection/derivation on pinned external repos
@@ -122,9 +124,16 @@ empty `stdout` must not hide a timeout or a crash.
 
 ## Contract rules
 
+The short form lives here; `docs/engineering-principles.md` has the full set and
+its definition of done.
+
 - **Fail closed.** Unknown Design MD sections/keys/values, unsupported
   libraries, stale KBs and integrity mismatches must be typed refusals. Do not
   add a fallback that guesses.
+- **`ok` agrees with `outcome`.** `SubmitResponse.ok` is true only for
+  `COMPLETED`. Every other outcome returns `ok: false` with its result attached
+  (except `REJECTED`, which has no result) and maps to its own CLI exit code
+  (`packages/transports/src/exit-codes.ts`). Do not restore a silent success.
 - **One validation path.** `packages/gateway/src/validate.ts` is shared by the
   CLI, MCP and HTTP. If you change pre-flight checks, update that file and the
   references, not just one transport.
@@ -182,6 +191,13 @@ Quarantined entries fail conformance.
 - Property-based tests live in `packages/verifier/src/verifier.pbt.test.ts`.
 - Do not weaken an eval threshold or delete a failing item to make a change
   pass. Report the failure.
+- `packages/transports/src/doc-examples.test.ts` executes what the docs show:
+  Design MD blocks are validated, JSON blocks are parsed as the handoff, intent,
+  page plan or MCP config they illustrate, `ui-gateway <command>` and
+  `tool({...})` snippets must resolve, and `examples/` must validate. It also
+  fails when a doc pins a `kb_version` other than `buildKnowledgeBase().version`,
+  so a KB bump means updating `examples/handoff.json` and any doc that quotes a
+  version. Keep examples passing rather than adding them to a skip list.
 
 ## Gotchas
 

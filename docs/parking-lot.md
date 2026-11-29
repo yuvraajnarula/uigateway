@@ -14,7 +14,9 @@ Reviewed only at phase boundaries. Nothing here is committed work.
 ## Completed (moved to NON-GOALS.md as done)
 
 - Cross-process SQLite lease concurrency (WAL + atomic ops + 10-process stress test) - IMPLEMENTED
-- Render + axe layer and bundle-size scoring (Phase 8) - IMPLEMENTED
+- Render + axe layer (Phase 8) - IMPLEMENTED
+- Bundle-size scoring - REMOVED: the per-component values were package-level
+  duplicates, not measurements, so ranking no longer claims to use them.
 - Property-based tests for the scaffolder and the AST verifier - IMPLEMENTED (28 tests in verifier.pbt.test.ts)
 - Mantine as fourth adapter - IMPLEMENTED (packages/adapters/src/mantine/)
 - Agent skill references + MCP builder/validator/status tools and resource reads - IMPLEMENTED

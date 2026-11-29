@@ -8,7 +8,7 @@
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities to opensource@yuvraajnarula.com.
+Please report security vulnerabilities to ynarula678@gmail.com.
 
 Do not open a public GitHub issue for security concerns. We will acknowledge
 your report within 48 hours and provide an initial assessment within 7 days.

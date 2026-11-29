@@ -43,7 +43,7 @@ agent writes the files. The gateway never writes, installs or pushes.
 ## 4. Check existing code
 
 ```bash
-npx ui-gateway check src --project . --json
+npx ui-gateway check src --project .   # JSON by default; add --text for a readable list
 npx ui-gateway check src --design DESIGN.md
 ```
 

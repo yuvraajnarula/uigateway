@@ -6,7 +6,6 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 
 - **Non-React frameworks.** Vue, Svelte, Angular and Solid now have library adapters with their own compiler checks and scaffold rules.
 - **Twelve library adapters.** shadcn, MUI, Chakra v2/v3, Mantine, Nuxt UI, unified Radix, Vue, Svelte, Angular, Solid, Bootstrap and Ant Design are supported.
-- **`design_md_updates` feedback loop.** The gateway can now edit the caller's Design MD to resolve conflicts and missing information.
 - **Multi-process orchestration.** SQLite leases coordinate cross-process contention on handoffs across multiple gateway processes.
 - **Hosted service.** Deployment and hosting infrastructure are in scope.
 - **UI / chat surface.** Application layer on top of the gateway is in scope.
@@ -14,7 +13,12 @@ Written in Phase 0 and kept current. Scope grows only by moving something off th
 
 ## Not in v2
 
-- **Applying changes to a user's repository (other than Design MD updates).** The gateway returns scaffolds and dependency changes; it never writes files other than the Design MD feedback path, installs packages or opens pull requests.
+- **Applying changes to a user's repository.** The gateway returns scaffolds,
+  typed refusals and dependency changes. It never writes files, edits the
+  caller's Design MD, installs packages or opens pull requests. The only writers
+  are the CLI commands the user invokes: `--out` flags (which echo the path they
+  wrote), `ui-gateway init` (which reports every file it copied or merged) and
+  `ui-gateway label` (which appends the labels it recorded).
 
 ## Explicit quality limits, not goals
 

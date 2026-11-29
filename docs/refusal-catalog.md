@@ -9,7 +9,7 @@ information, or fix the input. Never replace a refused mapping with a guess.
 | Code | Retryable | What to do |
 | --- | --- | --- |
 | `INVALID_HANDOFF` | no | Fix the schema, hash, semantic issue or Design MD error named in the message, then rebuild. Do not submit again unchanged. |
-| `INTEGRITY_MISMATCH` | yes | Re-read the Design MD and rebuild the handoff so design_md_hash matches the normalized text. |
+| `INTEGRITY_MISMATCH` | no | Re-read the Design MD and rebuild the handoff so design_md_hash matches the normalized text. |
 | `CONFLICT` | no | The handoff_id was already used with different content. Use a new handoff_id; do not overwrite history. |
 | `UNSATISFIABLE_CONSTRAINTS` | no | The Design MD contradicts itself or the project. Remove the conflicting constraint or add the missing provider. |
 | `NO_MATCH` | no | No vetted component survived verification. Read the failures, add a local component, or relax the constraint that filtered the candidates. |
