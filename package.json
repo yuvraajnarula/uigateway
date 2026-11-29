@@ -1,6 +1,6 @@
 {
   "name": "ui-gateway",
-  "version": "0.2.0",
+  "version": "0.1.2",
   "type": "module",
   "description": "UI Gateway: turns a design handoff into verified, library-specific UI component mappings.",
   "license": "MIT",

@@ -75,7 +75,7 @@ export const ComponentEntrySchema = z.object({
   a11y: z.array(z.string()).default([]),
   source_url: z.string().optional(),
   /**
-   * @deprecated Ignored since 0.2.0: per-component values were package-level
+   * @deprecated Ignored since 0.1.2: per-component values were package-level
    * duplicates, not measurements. Accepted for one minor for schema
    * compatibility; removed in 0.3.0. Ranking never reads it.
    */

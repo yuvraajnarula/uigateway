@@ -1,7 +1,7 @@
 import { fetch } from "undici";
 
 /**
- * @deprecated Since 0.2.0. Bundle size is no longer part of ranking or any
+ * @deprecated Since 0.1.2. Bundle size is no longer part of ranking or any
  * reported metric, and per-component estimates were not measurements. This
  * module stays for one minor so existing imports keep compiling; it is removed
  * in 0.3.0. Do not use these helpers to claim a component size.
@@ -81,7 +81,7 @@ export function bytesToKb(bytes: number): number {
 }
 
 /**
- * @deprecated Since 0.2.0. This heuristic divided a package size by a component
+ * @deprecated Since 0.1.2. This heuristic divided a package size by a component
  * count; it was never a measurement. Kept for one minor, removed in 0.3.0.
  */
 export function estimateComponentBundleSize(

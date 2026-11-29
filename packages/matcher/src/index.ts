@@ -48,7 +48,7 @@ export interface MatchOptions {
   /** Verifier failures from a previous attempt, fed back to the selector. */
   feedback?: string[];
   /**
-   * @deprecated Ignored since 0.2.0; bundle sizes were removed from ranking.
+   * @deprecated Ignored since 0.1.2; bundle sizes were removed from ranking.
    * Accepted for one minor so callers do not break; removed in 0.3.0.
    */
   bundleSizeScoring?: boolean;

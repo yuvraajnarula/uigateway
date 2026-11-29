@@ -84,7 +84,7 @@ All notable changes to UI Gateway are documented in this file.
 - README tool list matches `TOOLS` (11 tools) and documents `mcp:config`, `init`
   and the CLI fallback.
 
-## [0.2.0] - 2026-11-29
+## [0.1.2] - 2026-11-29
 
 ### Breaking
 - `SubmitResponse.ok` is true only for `COMPLETED`; every other outcome returns
@@ -207,10 +207,10 @@ All notable changes to UI Gateway are documented in this file.
   management, definition of done) and using "must" only for rules a release can
   be blocked on. Linked from `AGENTS.md` and `CONTRIBUTING.md`.
 
-  **Release note:** 0.2.0 is a breaking release (pre-1.0: the minor bump is the
-  breaking signal). It changes the `SubmitResponse` shape, CLI exit codes, the
-  KB version and the bundle-size surface. The engineering-principles doc ships
-  in the npm package's existing `docs/` directory.
+  **Release note:** 0.1.2 is a pre-1.0 release that changes the
+  `SubmitResponse` shape, CLI exit codes, the KB version and the bundle-size
+  surface. The engineering-principles doc ships in the npm package's existing
+  `docs/` directory.
 
 ## [0.1.0] - 2026-11-28
 
