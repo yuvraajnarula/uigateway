@@ -68,7 +68,11 @@ export interface GatewayOptions {
   kbVersion?: string;
   /** Fixed KB (tests, tools). Default builds a fresh three-layer KB per handoff. */
   kb?: KnowledgeBase;
-  /** Enable bundle-size scoring in ranking (Phase 8). */
+  /**
+   * @deprecated Ignored since 0.2.0; bundle sizes were removed from ranking.
+   * Accepted for one minor so callers do not break; removed in 0.3.0.
+   */
+  bundleSizeScoring?: boolean;
   /** Enable render + axe accessibility check (Phase 8). Optional; requires axe-core and jsdom. */
   renderAxe?: RenderAxeOptions;
 }

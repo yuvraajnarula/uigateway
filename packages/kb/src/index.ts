@@ -1,3 +1,4 @@
+export * from "./bundle-size";
 export * from "./entry";
 export * from "./freshness";
 export * from "./ingest";

@@ -22,6 +22,11 @@ export interface RankInput {
   adapterFrameworks?: Record<string, string[]>;
   exclude?: string[];
   minScore?: number;
+  /**
+   * @deprecated Ignored since 0.2.0; bundle sizes were removed from ranking.
+   * Accepted for one minor so callers do not break; removed in 0.3.0.
+   */
+  bundleSizeScoring?: boolean;
 }
 
 export const MIN_SCORE = 0.35;
