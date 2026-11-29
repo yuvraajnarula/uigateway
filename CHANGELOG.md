@@ -71,6 +71,11 @@ All notable changes to UI Gateway are documented in this file.
   skill and reference tables agree, and the tool error helper uses the code's
   real retryability instead of a hard-coded `false`.
 - Runtime dependencies are pinned exactly (`typescript`, `undici`, `zod`).
+- A near-tie in selection is resolved when exactly one close candidate declares
+  a prop that the wireframe element names (element `customer-email` selects the
+  input whose `type` includes `email`). Candidate scores are unchanged; two prop
+  matches, or a match far behind the top two, still abstain. Golden-set hit rate
+  moves 0.983 → 0.988 with silent-wrong unchanged at 0.012.
 
 ### Changed
 - `SubmitResponse.ok` is true only when `outcome` is `COMPLETED`. `PARTIAL`,

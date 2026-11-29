@@ -14,7 +14,7 @@ Thresholds were written down in `evals/fixtures/thresholds.json` before the firs
 | Abstention rate | items with no predicted id | reported |
 | Verifier recall | injected bad scaffolds rejected by the verifier | tracked, measured by the mutation suites |
 
-`acceptable_set_hit_rate` is reported with a Wilson 95% interval. With 172 items at 97.1% the interval is roughly 0.93–0.99: trust large gaps, not small ones.
+`acceptable_set_hit_rate` is reported with a Wilson 95% interval. With 172 items at 98.8% the interval is roughly 0.96–1.00: trust large gaps, not small ones.
 
 ## Pre-registered thresholds
 
@@ -32,7 +32,7 @@ Thresholds were written down in `evals/fixtures/thresholds.json` before the firs
 
 | Arm | Hit rate (95% CI) | Hallucination | Constraint violations | Silent wrong | Abstained |
 | --- | --- | --- | --- | --- | --- |
-| full skill | 0.983 (0.950–0.994) | 0.00 | 0.00 | 0.012 | 0.064 |
+| full skill | 0.988 (0.959–0.997) | 0.00 | 0.00 | 0.012 | 0.058 |
 | no retrieval | 0.192 (0.140–0.257) | 0.00 | 0.00 | 0.808 | 0.035 |
 | plain generation | 0.000 (0.000–0.022) | 1.00 | 0.00 | 1.00 | 0.00 |
 
@@ -65,11 +65,12 @@ Coverage from the same run:
 
 Interpretation, stated plainly:
 
-- 169 of 172 items hit the acceptable set. 10 of the 11 abstentions are the deliberate decoys (hero, chart, stepper, breadcrumb, toast, carousel); no component was invented for any of them. The other one is a real item where the selector declines instead of guessing.
+- 170 of 172 items hit the acceptable set. All 10 abstentions are the deliberate decoys (hero, chart, stepper, breadcrumb, toast, carousel); no component was invented for any of them, and no real item abstained.
 - Two answered items miss their label (a Chakra label matched `badge` over `form-label`, and a Mantine chip matched `switch`). Both are high-confidence errors (0.949 and 0.948), so silent-wrong is 0.012. They are kept as recorded selector weaknesses, not relabelled to make the run green. The BM25 swap fixed the earlier Mantine text-input miss. The tabs miss it surfaced was a scaffold bug (`<Tab label>` instead of Mantine's `value` API), not a ranking error, and is now fixed.
+- A near-tie is now resolved when exactly one close candidate declares a prop that the wireframe element names (an element called `customer-email` selects the input whose `type` includes `email`). This fixed the vague form-field abstention without moving item scores; two prop matches, or a match far behind the top two, still abstain.
 - The set includes existing-project cases: 15 labels against the shadcn project with a local wrapper, 20 against the MUI project with a local `StatusCard`, 16 against the Chakra project and 16 against the Mantine project.
 - The no-retrieval and plain arms are **deterministic stand-ins**, not measured Claude behaviour. Plain generation is modelled as writing `shadcn/<intent_type>` without the KB; no-retrieval as taking the first declared candidate. They demonstrate that the harness separates the arms and that the verifier catches what they produce.
-- The Phase 6 **count gate is met** (124 dev, 48 test), and the four GA adapters (shadcn, MUI, Chakra v2/v3, Mantine) have labeled positives. Nuxt UI, Radix and the other six adapters are experimental and do not yet have labeled data. It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels. A 15% relabel pass is now available (`blind-labeling-cli.ts --relabel 0.15`, written to `self-agreement.json`), but the committed 21-item consensus is still a two-annotator pilot, not independent human labeling. Many descriptions name the component or use its exact term, so 0.983 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
+- The Phase 6 **count gate is met** (124 dev, 48 test), and the four GA adapters (shadcn, MUI, Chakra v2/v3, Mantine) have labeled positives. Nuxt UI, Radix and the other six adapters are experimental and do not yet have labeled data. It is not the whole Phase 6 gate: the labels are author-labeled against the KB, not blind human labels. A 15% relabel pass is now available (`blind-labeling-cli.ts --relabel 0.15`, written to `self-agreement.json`), but the committed 21-item consensus is still a two-annotator pilot, not independent human labeling. Many descriptions name the component or use its exact term, so 0.988 is an optimistic upper bound until blind labeling; those steps remain open and are not claimed.
 
 ## Real model evaluation (Claude, Ollama, simulated)
 
