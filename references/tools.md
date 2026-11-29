@@ -270,11 +270,15 @@ If the app already has a theme, the merge helper is the recommended entry point:
 Input: `{ code: string, filename?: string, files?: [{ filename, code }], page_plan?: object, compile?: boolean }`.
 
 Read-only check of a page source. Reports `issues` with `code`, `message` and
-`file`, plus checks named `syntax`, `anchors`, `ids`, `imports`, `responsive`, `a11y` and
-`landmarks`. It catches dead (`href="#"`) and broken anchors, missing page-plan
+`file`, plus checks named `syntax`, `anchors`, `ids`, `imports`, `responsive`, `a11y`,
+`landmarks` and `states`. It catches dead (`href="#"`) and broken anchors, missing page-plan
 region ids, duplicate ids, unused imports, missing `img` alt, links/buttons
 without an accessible name, a missing `<main>`, duplicate display utilities
-and conflicting responsive utilities at the same breakpoint. Responsive checks
+and conflicting responsive utilities at the same breakpoint. When `page_plan`
+declares `required_states`, the `states` check fails closed unless the page wires
+each one as plain semantic HTML (a `state === "<state>"` branch, `aria-busy` for
+`loading`, a `role="status"` message for `empty`/`error`) — no invented
+components. Responsive checks
 cover Tailwind `className`, MUI `sx`, Chakra responsive props and scoped CSS
 declarations, including a supplied `page.css`. If related JS/TS files are
 passed, relative imports must resolve to one of them. When `compile` is `true`,

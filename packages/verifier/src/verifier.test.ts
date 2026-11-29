@@ -3,7 +3,7 @@ import { createDefaultAdapters } from "@uigw/adapters";
 import { compileDesignMd } from "@uigw/design-md";
 import { matchIntent } from "@uigw/matcher";
 import { PolicySchema } from "@uigw/protocol";
-import { computeCoverage, parseScaffold, verifyScaffold } from "@uigw/verifier";
+import { computeCoverage, parseScaffold, verifyPage, verifyScaffold } from "@uigw/verifier";
 import { defaultDesign, defaultKb, greenfieldProfile, sampleHandoff } from "../../../test/helpers";
 
 const adapters = createDefaultAdapters();
@@ -106,5 +106,28 @@ describe("verifier", () => {
     const result = verify(code, built.entry, built.mapping, inlineDesign);
     expect(result.passed).toBe(false);
     expect(result.report.checks.find((check) => check.name === "constraints")?.passed).toBe(false);
+  });
+
+  it("fails a page that declares required_states it does not wire", () => {
+    const pagePlan = {
+      regions: [{ id: "main", order: 0, label: "Main", required: true }],
+      nav_targets: [],
+      required_states: ["loading", "empty", "error"],
+    } as unknown as Parameters<typeof verifyPage>[0]["page_plan"];
+    const bare = verifyPage({ code: "<main><p>hi</p></main>", page_plan: pagePlan });
+    expect(bare.passed).toBe(false);
+    expect(bare.checks.find((check) => check.name === "states")?.passed).toBe(false);
+    expect(bare.issues.some((issue) => issue.code === "MISSING_STATE")).toBe(true);
+
+    const wired = verifyPage({
+      code:
+        '<main aria-busy={state === "loading"}>' +
+        '{state === "loading" && <p role="status">Loading…</p>}' +
+        '{state === "empty" && <p role="status">Nothing yet.</p>}' +
+        '{state === "error" && <p role="status">Error.</p>}' +
+        "</main>",
+      page_plan: pagePlan,
+    });
+    expect(wired.checks.find((check) => check.name === "states")?.passed).toBe(true);
   });
 });

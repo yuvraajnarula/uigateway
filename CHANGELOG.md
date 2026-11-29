@@ -17,6 +17,10 @@ All notable changes to UI Gateway are documented in this file.
   defaulted brand tokens and unresolved constraints, so a caller gets a usable
   starting point plus a short question list instead of authoring a full Design
   MD from scratch.
+- `verify_page` adds a `states` check: when `page_plan.required_states` is set,
+  the page must wire each state as plain semantic HTML (`state === "<state>"`,
+  `aria-busy` for loading, `role="status"` for empty/error) or it fails closed.
+  No invented components are introduced.
 
 ## [0.1.1] - 2026-11-28
 

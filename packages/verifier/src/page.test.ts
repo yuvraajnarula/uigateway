@@ -7,7 +7,6 @@ const plan = PagePlanSchema.parse({
   regions: [{ id: "orders", label: "Orders", intent_ids: ["orders-table"], order: 0 }],
   nav_targets: [{ label: "Orders", target: "#orders" }],
   responsive: [],
-  required_states: ["loading", "empty", "error"],
 });
 
 const validPage = `

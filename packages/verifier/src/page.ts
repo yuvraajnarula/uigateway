@@ -33,6 +33,7 @@ export interface VerifyPageIssue {
     | "MISSING_ALT"
     | "UNLABELED_CONTROL"
     | "MISSING_MAIN"
+    | "MISSING_STATE"
     | "RESPONSIVE_CONFLICT"
     | "DUPLICATE_DISPLAY_UTILITY"
     | "COMPILE_ERROR";
@@ -244,6 +245,32 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
 
   const byCode = (codes: VerifyPageIssue["code"][]) =>
     issues.filter((issue) => codes.includes(issue.code));
+
+  // A page that declares required_states must actually wire them, or a caller
+  // treats an incomplete page as complete. States are plain semantic HTML in the
+  // page shell (no invented components): a `state === "<state>"` branch, plus
+  // aria-busy for loading and a role=status message for empty/error.
+  const pageCode = allFiles.map((file) => file.code).join("\n");
+  for (const state of input.page_plan?.required_states ?? []) {
+    if (state === "success" || state === "disabled") continue;
+    const branch = `state === "${state}"`;
+    const needsBusy = state === "loading";
+    const needsStatus = state === "empty" || state === "error";
+    const hasBranch = pageCode.includes(branch);
+    const hasBusy = !needsBusy || /aria-busy/.test(pageCode);
+    const hasStatus = !needsStatus || /role=["']status["']/.test(pageCode);
+    if (!hasBranch || !hasBusy || !hasStatus) {
+      const expected = [branch, needsBusy ? "aria-busy" : "", needsStatus ? 'role="status"' : ""]
+        .filter(Boolean)
+        .join(", ");
+      issues.push({
+        code: "MISSING_STATE",
+        message: `required state "${state}" is not wired (expected ${expected})`,
+        file: input.filename ?? "Page.tsx",
+      });
+    }
+  }
+
   const checks: VerificationCheck[] = [
     {
       name: "syntax",
@@ -292,6 +319,13 @@ export function verifyPage(input: VerifyPageInput): VerifyPageResult {
       name: "landmarks",
       passed: byCode(["MISSING_MAIN"]).length === 0,
       detail: byCode(["MISSING_MAIN"]).map((issue) => issue.message).join("; ") || "landmarks present",
+    },
+    {
+      name: "states",
+      passed: byCode(["MISSING_STATE"]).length === 0,
+      detail:
+        byCode(["MISSING_STATE"]).map((issue) => issue.message).join("; ") ||
+        "required states wired",
     },
   ];
 
