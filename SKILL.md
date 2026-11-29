@@ -71,8 +71,10 @@ handoff, the Design MD, or the KB.
 
 3. **Get the Design MD.** Call `derive_design_md` first. It reads CSS
    variables, Tailwind config, DTCG token files and an existing `DESIGN.md`,
-   and validates the result. Only edit it when the user needs a constraint it
-   could not infer. The strict grammar is in `references/design-md.md`.
+   and validates the result. If it returns `questions`, ask the user only those
+   (defaulted brand tokens, unresolved constraints) instead of authoring a full
+   Design MD. Only edit it when the user needs a constraint it could not infer.
+   The strict grammar is in `references/design-md.md`.
    - If the Design MD already exists as a file in the project, call
      `import_design_md` with its path to read and validate it; the returned
      `design_md` and `hash` are pinned for `build_handoff`.
@@ -138,9 +140,10 @@ handoff, the Design MD, or the KB.
      imported from; if no prefix is supplied the gateway infers one from the
      project's `tsconfig.json` `paths` (first `@/*`, then `~/`, then the first
      non-relative alias).
-   - Call `verify_page` on the page source (pass the intent scaffolds as
-     `files` and the same `page_plan`). Fix broken anchors, missing ids,
-     unused imports and missing accessible names before claiming done. A
+    - Call `verify_page` on the page source (pass the intent scaffolds as
+      `files` and the same `page_plan`). Fix broken anchors, missing ids,
+      unused imports, missing accessible names and any `MISSING_STATE`
+      (declared required states that are not wired) before claiming done. A
      `COMPILE_ERROR` whose message says `tsc timed out in the compile sandbox`
      is a slow sandbox, not a code defect: retry once, then report the exact
      message instead of rewriting the page.
@@ -228,7 +231,10 @@ Files:
 ```
 
 For `PARTIAL` / `NEEDS_INPUT` / `AMBIGUOUS` / `FAILED`, list what was not
-applied and ask the exact questions. Do not dump the full gateway JSON.
+applied and ask the exact questions. Do not dump the full gateway JSON. Read
+`blocking.fix` first — it names the concrete next step. For a shareable report,
+`ui-gateway receipt <result.json>` renders the outcome, the blocking cause and
+fix, the closest rejected candidates and confidence as standalone HTML.
 
 ## References
 
@@ -249,7 +255,7 @@ After writing the files, verify:
 
 - Every navigation item has a target (href/route).
 - Every button/link does something (action or navigation).
-- Empty, loading, and error states exist.
+- Empty, loading, and error states exist and `verify_page`'s `states` check passes.
 - Keyboard and mobile paths work.
 - No hidden-only labels.
 - Typecheck, lint, and browser smoke test pass.

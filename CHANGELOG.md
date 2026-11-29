@@ -21,6 +21,9 @@ All notable changes to UI Gateway are documented in this file.
   the page must wire each state as plain semantic HTML (`state === "<state>"`,
   `aria-busy` for loading, `role="status"` for empty/error) or it fails closed.
   No invented components are introduced.
+- `SKILL.md` stays in sync: step 3 reads `derive_design_md` `questions`, step 7
+  lists the `MISSING_STATE` check, and the reporting section points at
+  `ui-gateway receipt` and `blocking.fix`.
 
 ## [0.1.1] - 2026-11-28
 
