@@ -45,6 +45,7 @@ import {
 } from "@uigw/protocol";
 import { evaluateAcceptance } from "./acceptance";
 import { blockingFor, fixForCode } from "./blocking";
+import { aggregateOutcome, type IntentOutcome, type IntentOutcomeKind } from "./outcome";
 import { composePage, type PageResponsiveMode } from "./composition";
 import { computeConfidence, toConfidenceSignals } from "./confidence";
 
@@ -75,13 +76,6 @@ export interface GatewayOptions {
   bundleSizeScoring?: boolean;
   /** Enable render + axe accessibility check (Phase 8). Optional; requires axe-core and jsdom. */
   renderAxe?: RenderAxeOptions;
-}
-
-type IntentOutcomeKind = "mapped" | "ambiguous" | "needs_input" | "error" | "quarantined";
-
-interface IntentOutcome {
-  intentId: string;
-  kind: IntentOutcomeKind;
 }
 
 /**
@@ -479,7 +473,7 @@ export class Gateway {
     const pageFailed = page !== undefined && !page.verification?.passed;
     const warnings = intentResults.flatMap((intent) => intent.warnings ?? []);
     const completedAt = iso(this.clock.now());
-    const outcome = this.aggregateOutcome(handoff, outcomes, intentResults);
+    const outcome = aggregateOutcome(handoff, outcomes, intentResults);
     const summary = summarize(intentResults);
     const errors = intentResults
       .map((intent) => intent.error)
@@ -790,22 +784,6 @@ export class Gateway {
       verification: null,
       error: error.toPayload(),
     };
-  }
-
-  private aggregateOutcome(handoff: Handoff, outcomes: IntentOutcome[], intents: IntentResult[]): GatewayResult["outcome"] {
-    const total = outcomes.length;
-    const mapped = outcomes.filter((outcome) => outcome.kind === "mapped").length;
-    const needsInput = outcomes.some((outcome) => outcome.kind === "needs_input");
-    const ambiguous = outcomes.some((outcome) => outcome.kind === "ambiguous");
-
-    if (total > 0 && mapped === total) return "COMPLETED";
-    if (mapped > 0) return handoff.strict ? "FAILED" : "PARTIAL";
-    if (needsInput) return "NEEDS_INPUT";
-    if (ambiguous) return "AMBIGUOUS";
-    if (intents.length > 0 && intents.every((intent) => intent.status === "unmapped" && intent.interpretation.missing_information.length > 0)) {
-      return "NEEDS_INPUT";
-    }
-    return "FAILED";
   }
 
   private resolveProfile(

@@ -31,6 +31,9 @@ All notable changes to UI Gateway are documented in this file.
   (`blockingFor`/`fixForCode`) with its own tests, so the "one blocking object"
   rule is testable and swappable independently of the pipeline. Behavior is
   unchanged.
+- The outcome stage is extracted into `outcome.ts` (`aggregateOutcome`,
+  `IntentOutcome`) with unit tests covering strict mode and the
+  all-unmapped-needs-input case. `gateway.ts` keeps only orchestration.
 
 ## [0.1.1] - 2026-11-28
 
