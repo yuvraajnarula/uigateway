@@ -212,6 +212,15 @@ async function submitCommand(args: string[]): Promise<number> {
   return outcomeExitCode(response.outcome);
 }
 
+function removeFlagValues(args: string[], name: string): string[] {
+  const values: string[] = [];
+  for (let index = 0; index < args.length; index += 1) {
+    const next = args[index + 1];
+    if (args[index] === `--${name}` && next && !next.startsWith("--")) values.push(next);
+  }
+  return values;
+}
+
 /**
  * Write an artifact and confirm the path on stderr. stdout stays machine
  * readable, and a caller can always tell whether the file was written.
@@ -403,17 +412,19 @@ async function kbFreshnessCommand(args: string[]): Promise<number> {
     );
     return 1;
   }
-  const docsUrls: string[] = [];
-  args.forEach((arg, index) => {
-    if (arg === "--docs" && args[index + 1] && !args[index + 1]!.startsWith("--")) {
-      docsUrls.push(args[index + 1]!);
-    }
-  });
+  const docsUrls: string[] = removeFlagValues(args, "docs");
+  const extraHosts = removeFlagValues(args, "official");
+  const sourceHost = kb.libraries[library]?.source_url;
+  const officialHosts = [
+    ...(sourceHost ? [new URL(sourceHost).hostname] : []),
+    ...extraHosts,
+  ];
   const report = await checkFreshness(
     {
       library,
       package_name: packageName,
       current_version: current,
+      ...(officialHosts.length > 0 ? { official_hosts: officialHosts } : {}),
       ...(docsUrls.length > 0 ? { docs_urls: docsUrls } : {}),
     },
     {
