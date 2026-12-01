@@ -23,6 +23,7 @@ import {
 import { detectProject } from "@uigw/profile";
 import { labelCommand } from "./label";
 import { startMcpServer } from "./mcp";
+import { startMcpHttpServer } from "./mcp-http";
 import { startHttpServer } from "./http";
 import { createRuntime } from "./runtime";
 import { cliModeInstructions, initProject } from "./init";
@@ -48,7 +49,7 @@ Commands:
   detect [<dir>]
   kb [--library <id>] [--project <dir>]
   label <items.jsonl> [--out <labels.jsonl>]
-  mcp [--project <dir>] [--sqlite <file>]
+  mcp [--project <dir>] [--sqlite <file>] [--http] [--port <number>] [--host <string>] [--token <secret>]
   mcp:config [--project <dir>] [--client generic|claude|cursor|vscode|opencode]
   init [<dir>] [--project <dir>] [--client <id>] [--force] [--dry-run] [--print-skill]
   http [--project <dir>] [--port <number>] [--host <string>]
@@ -140,12 +141,28 @@ async function main(): Promise<number> {
         ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
         ...(flag(rest, "sqlite") ? { sqlitePath: flag(rest, "sqlite")! } : {}),
       });
-      startMcpServer({
+      const options = {
         gateway: runtime.gateway,
         kb: runtime.kb,
         kbVersion: runtime.kb.version,
         ...(flag(rest, "project") ? { projectDir: flag(rest, "project")! } : {}),
-      });
+      };
+      if (hasFlag(rest, "http")) {
+        const port = Number(flag(rest, "port") ?? 3456);
+        if (!Number.isInteger(port) || port < 0 || port > 65535) {
+          process.stderr.write(`mcp --http: invalid --port ${flag(rest, "port")}\n`);
+          return 2;
+        }
+        const token = flag(rest, "token") ?? process.env.UI_GATEWAY_TOKEN;
+        startMcpHttpServer({
+          ...options,
+          port,
+          host: flag(rest, "host") ?? "0.0.0.0",
+          ...(token ? { token } : {}),
+        });
+        return -1;
+      }
+      startMcpServer(options);
       return -1;
     }
     case "http": {
