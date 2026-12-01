@@ -4,6 +4,30 @@ All notable changes to UI Gateway are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `io.github.yuvraajnarula/uigateway` 0.1.3 is published to the official MCP
+  Registry (`active` since 2026-12-01T06:48:40Z), after `npm publish` supplied
+  the `mcpName` ownership marker the registry reads.
+- `ui-gateway mcp --http` serves the MCP server over Streamable HTTP
+  (`POST /mcp`, stateless, JSON responses) from the same method table as stdio,
+  so hosted deployments cannot drift from the local server.
+- Hosting surface for that container: `docker-compose.yml` mounts one app read
+  only, `UI_GATEWAY_TOKEN` puts a constant-time bearer check in front of `/mcp`
+  (`/health` stays open for probes), and `npm run check:hosted` verifies a
+  deployed URL — health, initialize, the 14 tools, `detect_project` and the
+  anonymous refusal — without printing the token.
+- `Dockerfile` and `docs/arcade-deploy.md`: Arcade Deploy only accepts Python
+  `arcade-mcp` servers, so the supported Arcade path is a container registered
+  as a remote MCP server, one mounted project per instance.
+
+### Fixed
+- The MCP `initialize` response reported a stale hard-coded `0.1.1`; it now
+  reads the shipped `package.json` version.
+- The MCPB bundle's launcher starts npm's `npx-cli.js` with the running Node
+  binary instead of spawning `npx` through `cmd.exe`, which failed when the
+  host's `PATH` was minimal, and `server/package.json` pins CommonJS so an
+  ancestor `"type": "module"` cannot break the entry.
+
 ## [0.1.3] - 2026-12-01
 
 ### Added

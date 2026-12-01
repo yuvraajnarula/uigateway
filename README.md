@@ -201,9 +201,10 @@ gateway expects.
 
 ### Discovery
 
-`server.json` publishes the server to the official MCP Registry as
-`io.github.yuvraajnarula/uigateway`, and `mcpName` in `package.json` proves npm
-ownership; `smithery.yaml` declares Smithery's TypeScript runtime with
+`server.json` lists the server in the official MCP Registry as
+`io.github.yuvraajnarula/uigateway` — published and `active` at 0.1.3
+([registry listing](https://registry.modelcontextprotocol.io/?q=io.github.yuvraajnarula%2Fuigateway))
+— and `mcpName` in `package.json` proves npm ownership; `smithery.yaml` declares Smithery's TypeScript runtime with
 `target: "local"`, served by the SDK entry in
 `packages/transports/src/smithery.ts`. The npm listing resolves to
 `npx ui-gateway mcp` (add `--project <app>` to point it at an app).
@@ -269,6 +270,28 @@ Endpoints:
 - `POST /validate-design` — validate a Design MD.
 - `GET /project?path=.` — detect a project profile.
 - `GET /kb?library=shadcn` — describe the knowledge base.
+
+### MCP over HTTP
+
+`ui-gateway mcp --http` serves the MCP server itself (not the REST surface
+above) over Streamable HTTP at `POST /mcp`, stateless, so a container platform
+or a remote-server host can reach it:
+
+```bash
+npx ui-gateway mcp --http --port 3456 --host 0.0.0.0 --project /absolute/path/to/app
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /mcp` | JSON-RPC batch or single request, answered as `application/json`; requires `Authorization: Bearer` when `UI_GATEWAY_TOKEN` is set. |
+| `GET /health` | Readiness; no token needed, no project data. |
+| `GET /mcp` | `405`; no server-initiated SSE stream, which the transport allows. |
+| `DELETE /mcp` | `200` for a stateless shutdown. |
+
+The repo `Dockerfile` packages this transport for hosting, including Arcade's
+remote MCP server registration. See [docs/arcade-deploy.md](docs/arcade-deploy.md)
+for why `arcade deploy` itself cannot host a Node server and what to register
+instead.
 
 ## Publishing
 

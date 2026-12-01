@@ -56,6 +56,18 @@ means the release workflow's publish step will not fail on the manifest.
 
 ## Official MCP Registry
 
+**Published.** `io.github.yuvraajnarula/uigateway` version `0.1.3` is live and
+`active` in the registry as of 2026-12-01T06:48:40Z:
+<https://registry.modelcontextprotocol.io/?q=io.github.yuvraajnarula%2Fuigateway>.
+Query it directly with
+`curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.yuvraajnarula/uigateway"`.
+
+That record was published from a checkout: the `v0.1.3` release run failed at
+its `npm publish` step (its logs need repository auth to read), so 0.1.3 went to
+npm by hand and then to the registry with the commands below after
+`mcp-publisher login github`. The release workflow remains the automated path
+for the next tag.
+
 Ownership verification reads `mcpName` from the **published** npm package of the
 version in `server.json`. A version published before `mcpName` was added cannot
 be verified, so publish npm first, then the registry entry:
@@ -76,6 +88,12 @@ registry is append-only per version.
 `npx ui-gateway mcp --project <app>` is what the record resolves to; agents that
 only read the registry still need the project path, which is why `smithery.yaml`
 exposes it as a required `project` config field.
+
+A hosted alternative, for Arcade and other remote-server hosts, is
+`ui-gateway mcp --http` in the repo `Dockerfile`; see
+[arcade-deploy.md](./arcade-deploy.md). The registry record stays stdio because
+its `packageArguments` describe the npm package, and a remote record needs a
+public URL, which this repo does not publish on every release.
 
 ## Smithery
 
