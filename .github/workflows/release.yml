@@ -16,7 +16,9 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          registry-url: "https://registry.npmjs.org"
+          # No registry-url on purpose: it writes an .npmrc with
+          # `_authToken=${NODE_AUTH_TOKEN}`, and trusted publishing must not run
+          # with a half-configured token. npm's default registry is npmjs.org.
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -51,6 +53,21 @@ jobs:
               process.exit(1);
             }
           ' "$NPM_VERSION"
+
+      - name: Show the npm auth context (no secrets)
+        run: |
+          set -euo pipefail
+          echo "registry: $(npm config get registry)"
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "OIDC: available to this job"
+          else
+            echo "OIDC: NOT available (id-token: write missing?)"
+          fi
+          if [ -f "$HOME/.npmrc" ] && grep -q "authToken" "$HOME/.npmrc"; then
+            echo "npmrc: contains an auth-token line (redacted)"
+          else
+            echo "npmrc: no auth token line"
+          fi
 
       - name: Determine release channel
         id: channel
