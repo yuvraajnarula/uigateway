@@ -119,6 +119,7 @@
     "check:mcp-registry": "node scripts/check-mcp-registry.mjs",
     "check:smithery": "tsx scripts/check-smithery-config.ts",
     "check:mcpb": "node scripts/check-mcpb.mjs",
+    "check:hosted": "node scripts/check-hosted.mjs",
     "publish:mcpb": "node scripts/publish-mcpb.mjs",
     "test:watch": "vitest",
     "cli": "tsx packages/transports/src/cli.ts",

@@ -77,6 +77,10 @@ const manifest = {
 
 mkdirSync(join(out, "server"), { recursive: true });
 writeFileSync(join(out, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+// Pin the launcher's module type. Without this the nearest ancestor
+// package.json decides, and a host that unpacks the bundle inside a project
+// with `"type": "module"` makes Node reject this CommonJS file.
+writeFileSync(join(out, "server", "package.json"), `${JSON.stringify({ type: "commonjs" }, null, 2)}\n`);
 writeFileSync(
   join(out, "server", "index.js"),
   `#!/usr/bin/env node
@@ -84,18 +88,30 @@ writeFileSync(
 // vendoring node_modules. The host passes the chosen directory as
 // UI_GATEWAY_PROJECT via mcp_config.env.
 //
-// CommonJS on purpose: the bundle has no package.json, so a .js entry is
-// parsed as CJS by Node.
+// CommonJS on purpose: server/package.json pins that, so an ancestor
+// package.json with "type": "module" cannot break parsing.
 const { spawn } = require("node:child_process");
+const { existsSync } = require("node:fs");
+const { dirname, join } = require("node:path");
 
 const args = ["-y", "ui-gateway", "mcp"];
 const project = process.env.UI_GATEWAY_PROJECT;
 if (project) args.push("--project", project);
 
-const child = spawn("npx", args, { stdio: "inherit", shell: process.platform === "win32" });
+// Start npm's own npx entry point with the current Node binary instead of
+// spawning "npx". A bare "npx" needs PATH, and shell: true on Windows needs
+// cmd.exe; a host that hands the server a minimal environment has neither.
+const npmNpx = join(dirname(process.execPath), "node_modules", "npm", "bin", "npx-cli.js");
+const child = existsSync(npmNpx)
+  ? spawn(process.execPath, [npmNpx, ...args], { stdio: "inherit" })
+  : spawn("npx", args, { stdio: "inherit", shell: process.platform === "win32" });
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => child.kill(signal));
 }
+child.on("error", (error) => {
+  console.error(\`ui-gateway: could not start npx (\${error.message}); install Node 20+ with npm on PATH\`);
+  process.exit(1);
+});
 child.on("exit", (code, signal) => {
   process.exit(code || (signal ? 1 : 0));
 });
