@@ -55,19 +55,16 @@ jobs:
           ' "$NPM_VERSION"
 
       - name: Show the npm auth context (no secrets)
+        # These are the exact values npm.com must hold for the trusted publisher.
+        # A notice becomes a public check-run annotation, so a mismatch can be
+        # checked without reading the log.
         run: |
           set -euo pipefail
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then OIDC=available; else OIDC=missing; fi
+          if [ -f "$HOME/.npmrc" ] && grep -q "authToken" "$HOME/.npmrc"; then NPMRC=token-line; else NPMRC=none; fi
           echo "registry: $(npm config get registry)"
-          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-            echo "OIDC: available to this job"
-          else
-            echo "OIDC: NOT available (id-token: write missing?)"
-          fi
-          if [ -f "$HOME/.npmrc" ] && grep -q "authToken" "$HOME/.npmrc"; then
-            echo "npmrc: contains an auth-token line (redacted)"
-          else
-            echo "npmrc: no auth token line"
-          fi
+          echo "OIDC: $OIDC, npmrc: $NPMRC"
+          echo "::notice title=npm publish identity::npm=$(npm --version) node=$(node --version) repo=$GITHUB_REPOSITORY workflow_ref=$GITHUB_WORKFLOW_REF oidc=$OIDC npmrc=$NPMRC"
 
       - name: Determine release channel
         id: channel
@@ -104,7 +101,7 @@ jobs:
           # GitHub runs this script with `bash -e`, so the publish goes in an
           # `if`: otherwise a failing publish ends the step before the error can
           # be reported.
-          if npm publish --access public --tag "${{ steps.channel.outputs.dist_tag }}" > .tmp/npm-publish.log 2>&1; then
+          if npm publish --access public --loglevel=verbose --tag "${{ steps.channel.outputs.dist_tag }}" > .tmp/npm-publish.log 2>&1; then
             status=0
           else
             status=$?
@@ -113,7 +110,11 @@ jobs:
           if [ "$status" -ne 0 ]; then
             first=$(grep -m1 -E 'npm (error|ERR!)' .tmp/npm-publish.log || echo 'npm publish failed')
             first=$(printf '%s' "$first" | tr '\n' ' ' | cut -c1-900)
-            echo "::error title=npm publish failed (exit $status)::${first}"
+            # Verbose npm logs the OIDC exchange result at this level only, so a
+            # trust mismatch is otherwise invisible.
+            detail=$(grep -iE 'oidc|trusted|ENEEDAUTH|404|not found|forbidden' .tmp/npm-publish.log \
+              | grep -viE 'authToken|bearer|authorization|token=' | tr '\n' ' ' | cut -c1-600 || true)
+            echo "::error title=npm publish failed (exit $status)::${first} ${detail}"
             {
               echo "### npm publish failed (exit $status)"
               echo
