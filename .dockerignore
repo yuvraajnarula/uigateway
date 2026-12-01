@@ -1,0 +1,14 @@
+node_modules
+dist
+.tmp
+.git
+.github
+site
+templates
+demo
+evals/out
+evals/fixtures
+coverage
+*.mcpb
+*.sqlite
+.env

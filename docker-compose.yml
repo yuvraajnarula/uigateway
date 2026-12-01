@@ -1,0 +1,21 @@
+# Hosted UI Gateway for one app, with a bearer token in front of /mcp.
+#
+#   UI_GATEWAY_APP=/absolute/path/to/your-app \
+#   UI_GATEWAY_TOKEN="$(openssl rand -hex 32)" \
+#   docker compose up -d
+#
+# The app is mounted read only: the gateway reads it and never writes. Put the
+# published port behind HTTPS (reverse proxy, ingress or a tunnel) before you
+# register https://<host>/mcp as a remote MCP server in Arcade.
+services:
+  ui-gateway:
+    build: .
+    image: ui-gateway:mcp-http
+    restart: unless-stopped
+    ports:
+      - "${UI_GATEWAY_PORT:-3456}:3456"
+    environment:
+      UI_GATEWAY_PROJECT: /workspace
+      UI_GATEWAY_TOKEN: ${UI_GATEWAY_TOKEN:?set UI_GATEWAY_TOKEN to a long random value}
+    volumes:
+      - "${UI_GATEWAY_APP:?set UI_GATEWAY_APP to the absolute path of the app to map}:/workspace:ro"
