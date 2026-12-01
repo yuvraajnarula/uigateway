@@ -4,7 +4,87 @@ All notable changes to UI Gateway are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-01
+
+### Added
+- `server.json` publishes the stdio server to the official MCP Registry
+  (`io.github.yuvraajnarula/uigateway`) and `mcpName` in `package.json` proves npm
+  ownership, so registries can index `npx ui-gateway mcp` with no manual config.
+- `smithery.yaml` now uses Smithery's documented TypeScript runtime with
+  `target: "local"`, served by `packages/transports/src/smithery.ts`: a default
+  `createServer({ config })` on `@modelcontextprotocol/sdk` that returns the MCP
+  server object, exports the `project` `configSchema`, and reuses `TOOLS`,
+  `callTool` and `RESOURCES` (JSON Schemas converted to zod shapes) so the SDK
+  surface cannot drift from the stdio server. `package.json` `module` points at
+  the entry and `@modelcontextprotocol/sdk` is a dependency.
+- `packages/transports/src/smithery.test.ts` connects the SDK server to a client
+  over an in-memory transport and asserts tools, input schemas, a real tool call,
+  error marking and resources all match.
+- `docs/mcp-registry.md` documents the submission flow for the official MCP
+  Registry, Smithery, PulseMCP and awesome-mcp-servers, plus the Marketplace
+  release steps for `action.yml`.
+- `npm run check:mcp-registry` downloads the official `mcp-publisher` and runs
+  `validate` against the registry endpoint; the `mcp-registry` CI job fails on a
+  schema or semantic error before a tag does, and the release workflow runs the
+  same check before `npm publish`.
+- `npm run check:smithery` validates `smithery.yaml` in the CI check job: the
+  documented `runtime`/`target` shape and the legacy stdio `startCommand` shape
+  (so a rollback does not break CI), `commandFunction` parseability, and
+  `configSchema`/`exampleConfig` agreement.
+- `docs/mcp-registry.md` records Smithery's current documented format, why the
+  target is `local` (no filesystem in the edge runtime), and the MCPB fallback.
+- `npm run plugin:bundle` now also emits an MCPB 0.3 `manifest.json` and a
+  `server/index.js` launcher (`npx -y ui-gateway mcp --project <user_config>`),
+  so the bundle directory zips into a publishable `.mcpb`.
+- `npm run check:mcpb` builds that bundle, zips it to `.tmp/ui-gateway.mcpb`
+  with `manifest.json` at the archive root, validates the manifest against the
+  official MCPB 0.3 JSON Schema, and re-reads the archive to check
+  `server.entry_point`, relative paths and the version. The `mcpb` CI job runs it.
+- `npm run publish:mcpb` re-runs `check:mcpb` and then uploads the archive with
+  `SMITHERY_API_KEY`, and `docs/smithery-listing.md` records the listing copy,
+  the 14 tools, the resources and the post-publish checklist. It is marked not
+  live: Smithery stopped its API, accounts and API keys on 2026-10-31 and is now
+  a non-proxied directory under Arcade, so publishing is a browser sign-in at
+  <https://smithery.ai/new>. The script refuses an Arcade `arc_...` key, which
+  authenticates api.arcade.dev rather than Smithery.
+- The `sdk-entry` CI job builds on Node 20 and imports the compiled
+  `createServer` entry with the real Node loader (`scripts/check-built-entry.mjs`),
+  so an import-attribute or Node-22-only API regression in the Smithery entry
+  fails CI. `tsx`/`vitest` rewrite `with { type: "json" }`, so typecheck and the
+  unit tests cannot see that syntax.
+- The packed-install job asserts `server.json`, `smithery.yaml`, `action.yml`,
+  `SKILL.md`, `references/tools.md` and `examples/handoff.json` ship in the npm
+  tarball.
+
+### Fixed
+- The Smithery entry now survives Smithery's CommonJS capability bundle. The
+  scan blanks module-scope `import.meta`, so `packageRoot()` and the SQLite
+  `createRequire` anchor threw at import time and the build produced an empty
+  server card, and the profile package `require`d across into the gateway. The
+  pure `buildLayerTree`/`applyLayerOperations` helpers moved to `@uigw/protocol`
+  (re-exported from the gateway), and `paths.ts`, `event-log.ts` and the compile
+  sandbox's tsc resolution now fall back to `__dirname` / the ambient `require`.
+  `smithery.test.ts` bundles the entry with esbuild and asserts the 14 tools and
+  9 resources, so the scan path cannot regress silently.
+- `templates/next-shadcn` is now a complete shadcn app (`components.json`,
+  Tailwind tokens and config, `@/*` alias, `lib/utils.ts`, `app/layout.tsx`,
+  `components/ui/*`). Previously it detected as a Next.js app with no UI library
+  and no local components, so `validate_handoff` returned `profile_needs_input`
+  and a skill-following agent had to stop on the starter it ships itself.
+
 ### Changed
+- The `release` workflow now creates a GitHub Release from the pushed tag and
+  publishes `server.json` to the MCP Registry, so one tag push covers npm, the
+  GitHub Release and the registry entry.
+- `demo/restaurant` accepts `--project` and runs `validateHandoff`, so the demo
+  exercises the same gate as the tools (exit `3` on `profile_needs_input`).
+  `run-demo.ts` also takes `--intents` and `--out`.
+- `demo/restaurant/walkthrough.mjs` is the runnable version of the demo video:
+  nine narrated beats, real commands, frame cut markers and a fail-closed beat
+  that writes only under `.tmp/`. It exits non-zero on a failed beat and the CI
+  check job runs it with `--no-wait`, so the demo cannot rot silently.
+- `docs/demo.gif` (built by `demo/restaurant/gif.py` from the captured frames)
+  shows the demo in the README.
 - `ui-gateway receipt` now renders the single `blocking` cause (kind, code,
   message) and its concrete `fix` steps, and labels the alternatives column
   "Closest rejected candidates" with the reason each was rejected. Every
