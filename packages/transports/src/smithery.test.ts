@@ -5,7 +5,7 @@ import { build } from "esbuild";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { projectDir } from "../../../test/helpers";
 import createServer, { configSchema } from "./smithery";
@@ -107,7 +107,8 @@ describe("Smithery entry", () => {
         outfile,
         logLevel: "silent",
       });
-      const bundled = (await import(pathToFileURL(outfile).href)) as {
+      const { createRequire } = await import("node:module");
+      const bundled = createRequire(import.meta.url)(outfile) as {
         createSandboxServer: () => Promise<Server>;
       };
       const server = await bundled.createSandboxServer();
