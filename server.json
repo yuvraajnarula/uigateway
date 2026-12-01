@@ -3,7 +3,7 @@
   "name": "io.github.yuvraajnarula/uigateway",
   "title": "UI Gateway",
   "description": "Verified UI component mappings for your app's real UI stack; refuses instead of guessing.",
-  "version": "0.1.3",
+  "version": "0.1.3-upstage",
   "websiteUrl": "https://github.com/yuvraajnarula/uigateway#readme",
   "repository": {
     "url": "https://github.com/yuvraajnarula/uigateway",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "ui-gateway",
-      "version": "0.1.3",
+      "version": "0.1.3-upstage",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -80,14 +80,32 @@ curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/downlo
 ```
 
 The `release` workflow does the same non-interactively with
-`mcp-publisher login github-oidc` when the repository has OIDC configured, so a
-tag push updates npm, the GitHub Release and the registry entry together. To
-re-publish the same version after editing metadata, bump `version` first: the
+`mcp-publisher login github-oidc`, so a tag push updates npm, the GitHub Release
+and the registry entry together.
+
+That workflow now publishes npm with [trusted
+publishing](https://docs.npmjs.com/trusted-publishers) instead of `NPM_TOKEN`:
+the publish job has `id-token: write`, and npm exchanges the job's GitHub OIDC
+token for a short-lived credential, attaching provenance automatically. It
+requires npm CLI 11.5.1+ on Node 22.14+ (the job runs Node 24 and fails early
+with the installed version if npm is older) and a trusted publisher entry for
+`ui-gateway` on npmjs.com naming this repository and
+`.github/workflows/release.yml`. Without that entry the publish fails with a
+permission/404 error, so register it before the first tagged release and delete
+the old `NPM_TOKEN` secret afterwards.
+
+To re-publish the same version after editing metadata, bump `version` first: the
 registry is append-only per version.
 
 `npx ui-gateway mcp --project <app>` is what the record resolves to; agents that
 only read the registry still need the project path, which is why `smithery.yaml`
 exposes it as a required `project` config field.
+
+Prerelease versions such as `0.1.3-upstage` are a staging channel: npm publishes
+them under the `upstage` dist-tag (never `latest`), the GitHub Release is marked
+as a prerelease, and the registry step is skipped because the listing is the
+stable one clients resolve. `server.json` still carries the prerelease version
+so `registry-metadata.test.ts` keeps it in step with `package.json`.
 
 A hosted alternative, for Arcade and other remote-server hosts, is
 `ui-gateway mcp --http` in the repo `Dockerfile`; see
@@ -231,7 +249,7 @@ local distribution stays beta.
 `action.yml` is a composite action; the Marketplace listing is a property of the
 release that contains it.
 
-1. Push the tag: `git tag v0.1.3 && git push origin v0.1.3`. The `release`
+1. Push the tag: `git tag v0.1.3-upstage && git push origin v0.1.3-upstage`. The `release`
    workflow verifies the tag matches `package.json`, publishes to npm and then
    creates the GitHub Release for that tag with this changelog section as notes.
 2. Open the created release on GitHub, click **Edit**, tick **Publish this Action

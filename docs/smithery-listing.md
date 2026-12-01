@@ -29,7 +29,7 @@ live page.
 | --- | --- |
 | Qualified name | `yuvraajnarula/ui-gateway` |
 | Display name | UI Gateway |
-| Version | the `package.json` version at publish time (`0.1.3` today) |
+| Version | the `package.json` version at publish time (`0.1.3-upstage` today) |
 | Type | MCPB bundle, `server.type: node`, target local |
 | Tagline | Verified UI component mappings for your app's real UI stack; refuses with typed errors instead of guessing. |
 | Author | yuvraajnarula |

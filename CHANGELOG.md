@@ -4,6 +4,11 @@ All notable changes to UI Gateway are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.3-upstage] - 2026-12-01
+
+A staging build of the 0.1.3 line. Published under the `upstage` dist-tag, so
+`latest` stays 0.1.3; it is not published to the MCP Registry.
+
 ### Added
 - `io.github.yuvraajnarula/uigateway` 0.1.3 is published to the official MCP
   Registry (`active` since 2026-12-01T06:48:40Z), after `npm publish` supplied
@@ -19,6 +24,13 @@ All notable changes to UI Gateway are documented in this file.
 - `Dockerfile` and `docs/arcade-deploy.md`: Arcade Deploy only accepts Python
   `arcade-mcp` servers, so the supported Arcade path is a container registered
   as a remote MCP server, one mounted project per instance.
+
+### Changed
+- The `release` workflow publishes npm with trusted publishing (OIDC) instead
+  of `NPM_TOKEN`: `id-token: write`, no token secret, provenance attached by
+  npm, plus an early check that the runner's npm CLI is 11.5.1 or newer. It
+  needs a trusted publisher entry for `ui-gateway` on npmjs.com naming this
+  repository and `release.yml`.
 
 ### Fixed
 - The MCP `initialize` response reported a stale hard-coded `0.1.1`; it now

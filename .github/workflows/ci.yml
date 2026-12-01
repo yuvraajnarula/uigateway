@@ -20,6 +20,9 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      # Offline, cheap, and reads .github/workflows: fails if a workflow brings
+      # back NPM_TOKEN/NODE_AUTH_TOKEN or drops the release job's id-token.
+      - run: npm run check:workflows
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
@@ -64,6 +67,46 @@ jobs:
       # manifest.json at the archive root, validates it against the official MCPB
       # schema (downloaded on a cold runner) and re-reads the archive.
       - run: npm run check:mcpb
+
+  hosted:
+    name: hosted MCP smoke (container)
+    runs-on: ubuntu-latest
+    env:
+      # Deterministic and not a secret: this token only exists inside the job.
+      UI_GATEWAY_TOKEN: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the hosted image
+        # The same Dockerfile users deploy; the build also proves `npm ci` and
+        # `tsc -p tsconfig.build.json` work from a clean checkout in the image.
+        run: docker build -t ui-gateway:mcp-http .
+      - name: Start it against a fixture app
+        run: |
+          set -euo pipefail
+          docker run -d --name uigw-smoke -p 3456:3456 \
+            -e UI_GATEWAY_TOKEN="$UI_GATEWAY_TOKEN" \
+            -v "$PWD/evals/fixtures/projects/greenfield-react:/workspace:ro" \
+            ui-gateway:mcp-http
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:3456/health >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          echo "container did not become healthy"
+          docker logs uigw-smoke
+          exit 1
+      - name: Health, initialize, tools, detection and the token guard
+        run: node scripts/check-hosted.mjs --url http://localhost:3456 --token "$UI_GATEWAY_TOKEN"
+      - name: Refuse a wrong token
+        run: |
+          set -euo pipefail
+          if UI_GATEWAY_TOKEN="wrong-$UI_GATEWAY_TOKEN" node scripts/check-hosted.mjs --url http://localhost:3456; then
+            echo "a wrong bearer token was accepted"
+            exit 1
+          fi
+          echo "wrong token refused"
+      - name: Container logs
+        if: always()
+        run: docker logs uigw-smoke || true
 
   mcp-registry:
     name: MCP registry manifest

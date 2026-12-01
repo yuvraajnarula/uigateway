@@ -317,8 +317,17 @@ project — it returns scaffolds, mappings, and typed refusals for you to apply.
 Versioning and the changelog are managed by
 [Changesets](https://github.com/changesets/changesets). Maintainers merge the
 automated **Version Packages** pull request, then push a `vX.Y.Z` tag; the
-`release` workflow publishes to npm with provenance and uploads the SBOM. See
-`CONTRIBUTING.md`.
+`release` workflow publishes to npm, uploads the SBOM and publishes the registry
+record. See `CONTRIBUTING.md`.
+
+npm publishing uses [trusted
+publishing](https://docs.npmjs.com/trusted-publishers): the job holds no npm
+token, npm exchanges the workflow's GitHub OIDC token for a short-lived
+credential, and provenance is attached automatically. It requires npm CLI 11.5.1+
+(Node 22.14+; the workflow runs Node 24 and checks the version) and a trusted
+publisher entry for `ui-gateway` on npmjs.com naming this repository and
+`release.yml`. `NPM_TOKEN` is no longer used and should be deleted from the
+repository secrets.
 
 ## Maintainers
 
