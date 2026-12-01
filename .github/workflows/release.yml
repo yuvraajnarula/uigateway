@@ -101,8 +101,14 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p .tmp
-          npm publish --access public --tag "${{ steps.channel.outputs.dist_tag }}" > .tmp/npm-publish.log 2>&1
-          status=$?
+          # GitHub runs this script with `bash -e`, so the publish goes in an
+          # `if`: otherwise a failing publish ends the step before the error can
+          # be reported.
+          if npm publish --access public --tag "${{ steps.channel.outputs.dist_tag }}" > .tmp/npm-publish.log 2>&1; then
+            status=0
+          else
+            status=$?
+          fi
           cat .tmp/npm-publish.log
           if [ "$status" -ne 0 ]; then
             first=$(grep -m1 -E 'npm (error|ERR!)' .tmp/npm-publish.log || echo 'npm publish failed')
