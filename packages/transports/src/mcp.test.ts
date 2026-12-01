@@ -1,10 +1,14 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defaultDesign, projectDir, SAMPLE_INTENTS } from "../../../test/helpers";
 
 const repoRoot = resolve(".");
+const packageVersion = (
+  JSON.parse(readFileSync(resolve("package.json"), "utf8")) as { version: string }
+).version;
 const tsxCli = resolve("node_modules/tsx/dist/cli.mjs");
 const gatewayCli = resolve("packages/transports/src/cli.ts");
 const timeoutServerCli = resolve("test/mcp-timeout-server.ts");
@@ -147,12 +151,14 @@ describe("MCP transport", () => {
       expect(response.error).toBeUndefined();
       const result = response.result as {
         capabilities: { tools?: unknown; resources?: unknown };
-        serverInfo: { name: string };
+        serverInfo: { name: string; version: string };
         instructions: string;
       };
       expect(result.capabilities.tools).toBeTruthy();
       expect(result.capabilities.resources).toBeTruthy();
       expect(result.serverInfo.name).toBe("ui-gateway");
+      // The handshake must report the shipped version, not a stale literal.
+      expect(result.serverInfo.version).toBe(packageVersion);
       expect(result.instructions).toContain("build_handoff");
     },
     STARTUP_TIMEOUT_MS,
