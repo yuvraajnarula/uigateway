@@ -38,14 +38,34 @@ if (!existsSync(binary)) {
   const asset = `mcp-publisher_${OS}_${ARCH}.tar.gz`;
   const url = `${RELEASE}/${asset}`;
   console.log(`downloading ${asset}`);
-  const response = await fetch(url, { redirect: "follow" });
-  if (!response.ok) {
-    console.error(`could not download the publisher: ${response.status} ${response.statusText}`);
+  // The release CDN occasionally answers with a short-lived error such as
+  // "618 jwt:expired" from a runner. It is transient, so retry before failing
+  // a release on a download.
+  let body;
+  let failure = "";
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(url, { redirect: "follow" });
+      if (response.ok) {
+        body = Buffer.from(await response.arrayBuffer());
+        break;
+      }
+      failure = `${response.status} ${response.statusText}`.trim();
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+    }
+    if (attempt < 3) {
+      console.log(`download attempt ${attempt} failed (${failure}); retrying`);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+    }
+  }
+  if (!body) {
+    console.error(`could not download the publisher after 3 attempts: ${failure}`);
     process.exit(2);
   }
   mkdirSync(dir, { recursive: true });
   const tarball = join(dir, asset);
-  writeFileSync(tarball, Buffer.from(await response.arrayBuffer()));
+  writeFileSync(tarball, body);
   // Run tar from inside the directory and pass a relative name: Windows tar
   // reads "D:\..." as a remote host:path archive and fails.
   execFileSync("tar", ["-xzf", asset], { cwd: dir, stdio: "inherit" });
