@@ -69,39 +69,45 @@ const init = await rpc({
   params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "check-hosted", version: "0" } },
 });
 const serverInfo = init.body?.result?.serverInfo;
+let authenticated = true;
 if (init.status === 401) {
+  // Authentication is fatal for the rest: a token that cannot initialize
+  // would turn every later check into a misleading failure.
   check(false, "initialize", "401 — the token is missing or wrong");
+  authenticated = false;
 } else {
   check(serverInfo?.name === "ui-gateway", "initialize", `${serverInfo?.name ?? "?"} ${serverInfo?.version ?? "?"}`);
 }
 
-const list = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-const tools = list.body?.result?.tools ?? [];
-const names = tools.map((tool) => tool.name);
-check(names.length === 14, "tools/list", `${names.length} tools`);
-for (const required of ["detect_project", "build_handoff", "validate_handoff", "submit_handoff"]) {
-  check(names.includes(required), `tool ${required}`);
-}
+if (authenticated) {
+  const list = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+  const tools = list.body?.result?.tools ?? [];
+  const names = tools.map((tool) => tool.name);
+  check(names.length === 14, "tools/list", `${names.length} tools`);
+  for (const required of ["detect_project", "build_handoff", "validate_handoff", "submit_handoff"]) {
+    check(names.includes(required), `tool ${required}`);
+  }
 
-const detect = await rpc({
-  jsonrpc: "2.0",
-  id: 3,
-  method: "tools/call",
-  params: { name: "detect_project", arguments: {} },
-});
-let payload;
-try {
-  payload = JSON.parse(detect.body?.result?.content?.[0]?.text ?? "null");
-} catch {
-  payload = null;
-}
-if (payload?.ok === true) {
-  const framework = payload.profile?.framework?.value ?? "unknown";
-  const mode = payload.profile?.mode ?? "unknown";
-  check(true, "detect_project", `${framework}, ${mode}`);
-} else {
-  const reason = payload?.error?.code ?? payload?.code ?? "no result";
-  check(false, "detect_project", `not ok (${reason}) — check the mounted project`);
+  const detect = await rpc({
+    jsonrpc: "2.0",
+    id: 3,
+    method: "tools/call",
+    params: { name: "detect_project", arguments: {} },
+  });
+  let payload;
+  try {
+    payload = JSON.parse(detect.body?.result?.content?.[0]?.text ?? "null");
+  } catch {
+    payload = null;
+  }
+  if (payload?.ok === true) {
+    const framework = payload.profile?.framework?.value ?? "unknown";
+    const mode = payload.profile?.mode ?? "unknown";
+    check(true, "detect_project", `${framework}, ${mode}`);
+  } else {
+    const reason = payload?.error?.code ?? payload?.code ?? "no result";
+    check(false, "detect_project", `not ok (${reason}) — check the mounted project`);
+  }
 }
 
 if (token) {
@@ -113,6 +119,9 @@ if (token) {
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} check(s) failed for ${base}`);
-  process.exit(1);
+  // Set the code instead of calling process.exit: on Windows, exiting while
+  // fetch keeps sockets open trips a libuv assertion (and masks the status).
+  process.exitCode = 1;
+} else {
+  console.log(`\n${base} serves UI Gateway over MCP. Register ${base}/mcp as a remote MCP server.`);
 }
-console.log(`\n${base} serves UI Gateway over MCP. Register ${base}/mcp as a remote MCP server.`);
