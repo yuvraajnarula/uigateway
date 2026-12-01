@@ -8,7 +8,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
@@ -30,11 +30,51 @@ jobs:
             echo "Tag '$GITHUB_REF_NAME' does not match package.json version '$PKG'."
             exit 1
           fi
+      - name: Validate server.json against the registry
+        # Runs before npm publish: a manifest the registry rejects would leave a
+        # published version that cannot be listed, and the tag is the only
+        # chance to catch it. Also caches the publisher binary the next step uses.
+        run: node scripts/check-mcp-registry.mjs
+
       - name: Publish with provenance
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          # Release notes are the changelog section for this version, so the
+          # GitHub Release, the Marketplace listing and CHANGELOG.md agree.
+          awk -v version="$VERSION" '
+            $0 ~ "^## \\[" version "\\]" { found = 1; next }
+            found && /^## \\[/ { exit }
+            found { print }
+          ' CHANGELOG.md > .tmp/release-notes.md
+          if [ -s .tmp/release-notes.md ]; then
+            gh release create "$GITHUB_REF_NAME" \
+              --title "$GITHUB_REF_NAME" \
+              --notes-file .tmp/release-notes.md \
+              --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
+
+      - name: Publish to the official MCP Registry
+        # Registry metadata (server.json, package.json mcpName) must be
+        # consistent; packages/transports/src/registry-metadata.test.ts enforces
+        # it. A registry outage should not turn a shipped npm release red.
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          # check-mcp-registry.mjs already downloaded this exact binary.
+          ./".tmp/mcp-publisher/mcp-publisher" login github-oidc
+          ./".tmp/mcp-publisher/mcp-publisher" publish
+
       - uses: actions/upload-artifact@v4
         with:
           name: sbom
           path: .tmp/sbom.cdx.json
+          if-no-files-found: ignore

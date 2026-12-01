@@ -22,6 +22,15 @@ safely it returns a typed refusal that names what is missing.
 - **Protocol with ownership.** Leases, a hash-chained append-only event log,
   idempotency, and `RETURNED` as the only exit.
 
+## Demo
+
+![The Casa Verdé demo: hero, menu and reservation sections](site/demo.gif)
+
+A restaurant landing page mapped end-to-end onto a real Next.js + shadcn app:
+`npm run demo:restaurant` returns seven verified mappings with both acceptance
+checks passing, and `node demo/restaurant/walkthrough.mjs` replays the narrated
+run. See [demo/restaurant](./demo/restaurant/README.md).
+
 ## Quality
 
 - **CI:** typecheck, build, tests, coverage thresholds, docs examples, evals and
@@ -82,6 +91,7 @@ npm install
 npm run typecheck
 npm test
 npm run demo            # end-to-end: greenfield shadcn + existing MUI
+npm run demo:restaurant # restaurant landing page end-to-end (see demo/restaurant)
 npm run eval            # pre-registered eval harness (offline stand-in arms)
 npm run eval:agent      # build -> validate -> submit contract over the golden set
 npm run eval:claude     # real Claude three-arm run (requires ANTHROPIC_API_KEY)
@@ -188,6 +198,24 @@ detect_project -> describe_kb -> validate_design_md -> build_handoff
 
 Do not skip `build_handoff`; it generates the wireframe and hash that the
 gateway expects.
+
+### Discovery
+
+`server.json` publishes the server to the official MCP Registry as
+`io.github.yuvraajnarula/uigateway`, and `mcpName` in `package.json` proves npm
+ownership; `smithery.yaml` declares Smithery's TypeScript runtime with
+`target: "local"`, served by the SDK entry in
+`packages/transports/src/smithery.ts`. The npm listing resolves to
+`npx ui-gateway mcp` (add `--project <app>` to point it at an app).
+`npm run check:mcpb` builds and schema-validates an MCPB bundle; publishing it
+is a browser sign-in at <https://smithery.ai/new> (Smithery has been part of
+Arcade since August 2026 and stopped its own API, accounts and API keys on
+31 October 2026, deprecating its CLI and SDKs), while `npm run publish:mcpb`
+still drives the documented release API for a workspace that holds a key.
+[docs/smithery-listing.md](./docs/smithery-listing.md) holds the listing copy,
+the tool card and the post-publish checklist.
+See [docs/mcp-registry.md](./docs/mcp-registry.md) for the submission flow and
+the GitHub Marketplace steps for `action.yml`.
 
 ## CLI
 

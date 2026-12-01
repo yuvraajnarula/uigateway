@@ -106,7 +106,11 @@ export abstract class BaseEventLog implements EventLog {
 
 type SqliteModule = typeof import("node:sqlite");
 type SqliteDatabase = InstanceType<SqliteModule["DatabaseSync"]>;
-const nodeRequire = createRequire(import.meta.url);
+// `import.meta` is blank inside a CommonJS bundle (Smithery's capability scan
+// emits one), where the ambient `require` exists instead. Used only by
+// `--sqlite`, so either anchor is fine.
+const nodeRequire: NodeRequire =
+  typeof require === "function" ? require : createRequire(import.meta.url);
 
 function loadSqlite(): SqliteModule {
   // Loaded lazily: Vite's dev server cannot resolve node:sqlite statically, and

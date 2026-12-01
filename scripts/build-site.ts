@@ -266,6 +266,9 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.09em}tr:last-child td{border-bottom:0}
 .tag{font:600 10px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;border-radius:999px;padding:5px 8px;border:1px solid var(--line)}.tag.ga{color:var(--green);border-color:#1c5b45}.tag.experimental{color:var(--amber);border-color:#5c4a1d}
 .note{font-size:14px;border-left:2px solid var(--line);padding-left:12px}
+.demo img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin:16px 0 12px}
+.demo .links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:0}
+.demo .links a{color:var(--green)}
 footer{margin-top:50px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}
 </style>
 </head>
@@ -275,6 +278,18 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:18px;color:v
   <h1>What works. What is still open.</h1>
   <p class="lead">A single page for the roadmap's open caveats. Every number below is read from the committed eval artifacts; none are hand-entered. Generated ${esc(data.generated_at)}.</p>
 </header>
+
+<section class="demo">
+<h2>Demo</h2>
+<p class="note">Casa Verdé: a restaurant landing page mapped onto a real Next.js + shadcn app. Seven intents, seven verified mappings, both acceptance checks passing.</p>
+<img src="demo.gif" alt="The Casa Verdé demo page: hero, seasonal menu and reservation sections" loading="lazy" width="1000">
+<p class="note">Run <code>npm run demo:restaurant</code>, or replay the narrated walkthrough with <code>node demo/restaurant/walkthrough.mjs</code>.</p>
+<p class="links">
+<a href="https://github.com/yuvraajnarula/uigateway/blob/main/demo/restaurant/README.md">Demo README</a>
+<a href="https://github.com/yuvraajnarula/uigateway/blob/main/demo/restaurant/walkthrough.mjs">walkthrough.mjs</a>
+<a href="https://github.com/yuvraajnarula/uigateway/blob/main/demo/restaurant/VIDEO-SCRIPT.md">Video shot list</a>
+</p>
+</section>
 
 <section>
 <h2>Offline gateway</h2>

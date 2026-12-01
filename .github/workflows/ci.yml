@@ -25,9 +25,56 @@ jobs:
       - run: npm test
       - run: npm run test:coverage
       - run: npm run docs:examples
+      - run: npm run check:smithery
       - run: npm run eval
       - run: npm run eval:agent
       - run: npm run demo
+      # The walkthrough is the recorded demo, so run it: it exits non-zero when a
+      # beat fails, which catches demo rot (renamed intents, a refused mapping).
+      - run: npm run demo:walkthrough -- --no-wait
+
+  sdk-entry:
+    name: built SDK entry (node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Imports dist/packages/transports/src/smithery.js with the real Node
+      # loader. Its `with { type: "json" }` package.json import is rewritten by
+      # tsx/vitest, so only this catches an import-attribute or API regression on
+      # the oldest supported Node (engines: >=20).
+      - run: node scripts/check-built-entry.mjs
+
+  mcpb:
+    name: MCPB bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Builds the plugin bundle, zips it to .tmp/ui-gateway.mcpb with
+      # manifest.json at the archive root, validates it against the official MCPB
+      # schema (downloaded on a cold runner) and re-reads the archive.
+      - run: npm run check:mcpb
+
+  mcp-registry:
+    name: MCP registry manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # mcp-publisher validate sends server.json to the registry's validation
+      # endpoint, so this is network-dependent by design and stays out of
+      # `npm test`. The offline consistency check is registry-metadata.test.ts.
+      - name: Validate server.json
+        run: node scripts/check-mcp-registry.mjs
 
   audit:
     name: dependency audit
@@ -75,6 +122,19 @@ jobs:
       - run: npm run build
       - name: Pack the package
         run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Registry and skill metadata ship in the tarball
+        # Registries and agent clients read these from the package, and
+        # `files` in package.json is easy to break without noticing.
+        run: |
+          set -euo pipefail
+          listing=$(tar -tzf "$RUNNER_TEMP"/ui-gateway-*.tgz)
+          for file in package/server.json package/smithery.yaml package/action.yml package/SKILL.md package/references/tools.md package/examples/handoff.json; do
+            if ! grep -qx "$file" <<< "$listing"; then
+              echo "missing $file in the packed tarball"
+              exit 1
+            fi
+          done
+          echo "packed metadata files present"
       - name: Install the packed tarball in an empty project
         run: |
           set -euo pipefail

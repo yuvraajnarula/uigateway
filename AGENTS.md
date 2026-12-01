@@ -22,11 +22,15 @@ npm run typecheck
 npm test
 npm run check          # typecheck + test
 npm run docs:examples  # run the skill/reference examples against the tools
+npm run check:mcp-registry # validate server.json with mcp-publisher (network)
+npm run check:smithery     # validate smithery.yaml against the documented shape
+npm run check:mcpb         # zip the plugin bundle and validate it against the MCPB schema
 npm run eval:plain-agent # plain-agent code arm (local/DeepSeek/Anthropic/OpenAI/Groq)
 npm run eval:local     # gateway + plain-agent arms against local Ollama
 npm run eval:repos     # detection/derivation on pinned external repos
 npm run eval:repos -- --pins-only  # resolve commits without cloning
 npm run demo           # end-to-end greenfield shadcn + existing MUI
+npm run demo:walkthrough -- --no-wait  # narrated restaurant demo; fails on a broken beat
 npm run eval           # golden set + stand-in arms
 npm run eval:agent     # agent tool contract (build -> validate -> submit)
 npm run eval:claude    # requires ANTHROPIC_API_KEY
@@ -42,7 +46,8 @@ npm run docs:tools        # regenerate README tool table from TOOLS
 npm run docs:refusals     # regenerate docs/refusal-catalog.md
 npm run kb:generate       # refresh .d.ts-derived KB snapshots
 npm run sbom              # write .tmp/sbom.cdx.json
-npm run plugin:bundle     # write a self-contained skill/MCP bundle
+npm run plugin:bundle     # write a self-contained skill bundle + MCPB manifest
+npm run check:mcpb        # write .tmp/ui-gateway.mcpb and validate it (network: schema)
 ```
 
 Use `npm run check` before calling a change done. Tests are offline by default;
@@ -61,7 +66,7 @@ do not add network-dependent tests to `npm test`.
 | `packages/verifier` | TSX AST checks, design lint, coverage, optional `tsc` sandbox. |
 | `packages/gateway` | Wiring, leases, retries, acceptance, result assembly, `validate.ts`. |
 | `packages/orchestrator` | `buildHandoff`, caller-side re-verification. |
-| `packages/transports` | CLI, MCP server, HTTP server, shared tools, MCP resources. |
+| `packages/transports` | CLI, MCP server, HTTP server, Smithery SDK entry, shared tools, MCP resources. |
 | `evals` | Golden set, mutation harness, metrics, baselines, agent eval. |
 | `references` | Self-contained agent references served as MCP resources. |
 | `examples` | Valid Design MD and handoff. |
@@ -189,6 +194,10 @@ so a scaffold cannot be silently reused across a major.
   shared tool payload.
 - `evals/src/agent-eval.test.ts` tests the agent path over the first golden
   items; `npm run eval:agent` runs all 172.
+- `packages/transports/src/smithery.test.ts` bundles the SDK entry with esbuild
+  to CommonJS (as Smithery's capability scan does) and imports the bundle, so
+  module-scope `import.meta` users must keep a `__dirname` / ambient-`require`
+  fallback.
 - `packages/adapters/src/conformance.test.ts` must pass for every default
   adapter; it type-checks every KB entry.
 - Property-based tests live in `packages/verifier/src/verifier.pbt.test.ts`.
@@ -212,6 +221,10 @@ so a scaffold cannot be silently reused across a major.
 - The repo is published to npm as `ui-gateway`. Distribution includes the npm
   package plus `SKILL.md`, `references/`, `examples/`, and a generated MCP config.
   Install with `npm install ui-gateway`, then run `npx ui-gateway mcp:config --project <app>`.
+- Smithery's capability scan bundles the entry to CommonJS, where `import.meta`
+  is blanked. Module-scope code must not assume `import.meta.url` exists (see
+  `packages/transports/src/paths.ts`), and packages must not `require` across
+  package boundaries at runtime.
 - Chakra is one adapter with two surfaces: v2 flat exports and v3 dotted
   namespaces (`Table.Root`). Keep the version filter in `chakra/index.ts`; do not
   expose v3 entries to a v2 project.

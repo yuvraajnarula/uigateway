@@ -2,7 +2,8 @@ import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 
 export interface CompileFile {
@@ -235,10 +236,24 @@ function isBareSpecifier(specifier: string): boolean {
   return true;
 }
 
+/**
+ * Directory this module was loaded from. A CommonJS bundle (Smithery's
+ * capability scan) blanks `import.meta`, so fall back to `__dirname` there.
+ */
+function moduleDirectory(): string | undefined {
+  if (typeof __dirname === "string") return __dirname;
+  const url: unknown = import.meta.url;
+  return typeof url === "string" ? dirname(fileURLToPath(url)) : undefined;
+}
+
+/** `require` in a CommonJS bundle, a createRequire anchor in ESM. */
+function moduleRequire(): NodeRequire {
+  return typeof require === "function" ? require : createRequire(import.meta.url);
+}
+
 function resolveTsc(): string | undefined {
   try {
-    const require = createRequire(import.meta.url);
-    return require.resolve("typescript/bin/tsc");
+    return moduleRequire().resolve("typescript/bin/tsc");
   } catch {
     return undefined;
   }
@@ -247,7 +262,7 @@ function resolveTsc(): string | undefined {
 function resolvePackageSourceDir(): string {
   // Resolve the workspace node_modules so tests run offline without npm.
   // Walk up from this file's location to find the repo root's node_modules.
-  let dir = resolve(import.meta.url, "..", "..", "..");
+  let dir = moduleDirectory() ?? process.cwd();
   for (let i = 0; i < 6; i += 1) {
     const candidate = join(dir, "node_modules");
     try {

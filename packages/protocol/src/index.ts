@@ -5,6 +5,7 @@ export * from "./errors";
 export * from "./event-log";
 export * from "./events";
 export * from "./hashing";
+export * from "./layers";
 export * from "./lease";
 export * from "./schemas";
 export * from "./semantic";

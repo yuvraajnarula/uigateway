@@ -1,3 +1,4 @@
+import { applyLayerOperations } from "@uigw/protocol";
 import type { LayerTree, LayerNode, LayerGroup, ComponentInstance, LayerOperation } from "@uigw/protocol";
 
 /**
@@ -111,8 +112,6 @@ export function createSkillLayerContext(
   }
 
   function applyOperation(op: LayerOperation): LayerTree {
-    // Import dynamically to avoid circular dependency
-    const { applyLayerOperations } = require("../gateway/layers");
     return applyLayerOperations(layerTree, [op]);
   }
 

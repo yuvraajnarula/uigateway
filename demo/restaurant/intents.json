@@ -1,0 +1,74 @@
+{
+  "project": { "dir": "evals/fixtures/projects/greenfield-react" },
+  "scaffold_mode": "page",
+  "page_import_prefix": "@/components/intents",
+  "page_plan": {
+    "primary_task": "Book a table at Casa Verdé and browse the seasonal menu.",
+    "regions": [
+      { "id": "top-nav", "label": "Header and navigation", "intent_ids": ["site-nav"] },
+      { "id": "hero", "label": "Hero", "intent_ids": ["hero"] },
+      { "id": "menu", "label": "Seasonal menu", "intent_ids": ["menu-list"] },
+      { "id": "story", "label": "Story", "intent_ids": ["story-block"] },
+      { "id": "reserve", "label": "Reservation", "intent_ids": ["reserve-form", "reserve-confirmation"] },
+      { "id": "footer", "label": "Footer", "intent_ids": ["footer"] }
+    ],
+    "nav_targets": [
+      { "label": "Menu", "target": "#menu", "intent_id": "menu-list" },
+      { "label": "Our story", "target": "#story", "intent_id": "story-block" },
+      { "label": "Reserve", "target": "#reserve", "intent_id": "reserve-form" }
+    ],
+    "required_states": ["loading", "empty", "error"]
+  },
+  "intents": [
+    {
+      "id": "site-nav",
+      "intent_type": "navigation",
+      "description": "Top navigation linking to the menu, the story and reservations",
+      "target": "#menu",
+      "elements": ["nav-menu"],
+      "attributes": { "interaction": "click", "content_size": "small" }
+    },
+    {
+      "id": "hero",
+      "intent_type": "content",
+      "description": "Hero for a coastal Sicilian restaurant with a headline and a booking call to action",
+      "elements": ["hero-card"],
+      "attributes": { "interaction": "click", "content_size": "large" }
+    },
+    {
+      "id": "menu-list",
+      "intent_type": "data_display",
+      "description": "Seasonal menu list with dish name, description and price",
+      "elements": ["menu-row"],
+      "attributes": { "interaction": "none", "content_size": "large" }
+    },
+    {
+      "id": "story-block",
+      "intent_type": "content",
+      "description": "Short story about the family kitchen and the Sicilian coast",
+      "elements": ["story-card"],
+      "attributes": { "interaction": "none", "content_size": "medium" }
+    },
+    {
+      "id": "reserve-form",
+      "intent_type": "form",
+      "description": "Reservation form with date, time, party size and email fields",
+      "elements": ["submit-button"],
+      "attributes": { "interaction": "click", "content_size": "medium", "blocking": true }
+    },
+    {
+      "id": "reserve-confirmation",
+      "intent_type": "feedback",
+      "description": "Confirmation and error feedback for the reservation form",
+      "elements": ["confirmation-alert"],
+      "attributes": { "interaction": "none", "content_size": "small" }
+    },
+    {
+      "id": "footer",
+      "intent_type": "layout",
+      "description": "Footer with address, opening hours and contact links",
+      "elements": ["footer-separator"],
+      "attributes": { "interaction": "none", "content_size": "small" }
+    }
+  ]
+}

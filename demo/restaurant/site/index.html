@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Casa Verdé — Coastal Sicilian kitchen, Brooklyn</title>
+    <meta
+      name="description"
+      content="Casa Verdé is a coastal Sicilian kitchen in Brooklyn. Wood-fired fish, handmade busiate and a terrace built for long evenings. Book a table."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!--
+      Tokens are the ones pinned in demo/restaurant/DESIGN.md and projected by
+      the gateway (out/design-tokens.css). No gradients: forbid_pattern: gradient.
+    -->
+    <style>
+      :root {
+        --primary: #0f3d2e;
+        --accent: #c6a15b;
+        --background: #fbf7f0;
+        --surface: #ffffff;
+        --foreground: #1b1a17;
+        --muted: #6b6459;
+        --border: #e4dccd;
+        --radius: 12px;
+        --radius-full: 9999px;
+        --space: 16px;
+        --space-xl: 32px;
+        --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+        --sans: "Inter", system-ui, -apple-system, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--sans);
+        font-size: 17px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        line-height: 1.08;
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 48px));
+        margin-inline: auto;
+      }
+
+      .eyebrow {
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* Top navigation (region: top-nav) */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(251, 247, 240, 0.92);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space);
+        padding-block: 14px;
+        flex-wrap: wrap;
+      }
+
+      .wordmark {
+        font-family: var(--display);
+        font-size: 22px;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .wordmark span {
+        font-family: var(--sans);
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 14px;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--foreground);
+        padding-block: 6px;
+        border-bottom: 1px solid transparent;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        border-color: var(--accent);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 26px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--primary);
+        background: var(--primary);
+        color: var(--background);
+        font-family: var(--sans);
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .button:hover {
+        background: #0b2f23;
+      }
+
+      .button--ghost {
+        background: transparent;
+        color: var(--primary);
+      }
+
+      .button--ghost:hover {
+        background: var(--surface);
+      }
+
+      /* Hero (region: hero) */
+      .hero {
+        padding-block: clamp(48px, 7vw, 96px) clamp(32px, 5vw, 64px);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: clamp(32px, 5vw, 72px);
+        align-items: center;
+      }
+
+      .hero h1 {
+        font-size: clamp(44px, 6.2vw, 82px);
+        margin-block: 18px 24px;
+      }
+
+      .hero h1 em {
+        font-style: italic;
+        color: var(--primary);
+      }
+
+      .hero p {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 42ch;
+        margin: 0 0 32px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .hero-figure {
+        margin: 0;
+        position: relative;
+      }
+
+      .hero-figure img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 160px 160px var(--radius) var(--radius);
+        border: 1px solid var(--border);
+      }
+
+      .hero-note {
+        position: absolute;
+        left: -18px;
+        bottom: 26px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        box-shadow: 0 18px 40px rgba(27, 26, 23, 0.08);
+        font-size: 13px;
+        line-height: 1.4;
+        max-width: 210px;
+      }
+
+      .hero-note strong {
+        display: block;
+        font-family: var(--display);
+        font-size: 17px;
+        font-weight: 500;
+      }
+
+      .hero-note span {
+        color: var(--muted);
+      }
+
+      /* Marks */
+      .marks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 32px;
+        padding-block: 22px;
+        border-block: 1px solid var(--border);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* Sections */
+      section {
+        scroll-margin-top: 96px;
+      }
+
+      .section {
+        padding-block: clamp(56px, 8vw, 104px);
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 44px;
+      }
+
+      .section-head h2 {
+        font-size: clamp(32px, 4vw, 52px);
+        max-width: 22ch;
+      }
+
+      .section-head p {
+        color: var(--muted);
+        max-width: 34ch;
+        margin: 0;
+        font-size: 15px;
+      }
+
+      /* Menu (region: menu) */
+      .menu {
+        background: var(--surface);
+        border-block: 1px solid var(--border);
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 0 56px;
+      }
+
+      .dish {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 20px;
+        padding-block: 22px;
+        border-bottom: 1px dashed var(--border);
+      }
+
+      .dish h3 {
+        font-size: 21px;
+      }
+
+      .dish .price {
+        font-family: var(--display);
+        font-size: 19px;
+        color: var(--primary);
+        white-space: nowrap;
+      }
+
+      .dish p {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--muted);
+        font-size: 14.5px;
+        max-width: 44ch;
+      }
+
+      .tag {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 9px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border);
+        font-family: var(--sans);
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        vertical-align: 3px;
+      }
+
+      .menu-foot {
+        margin-top: 40px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px 24px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Story (region: story) */
+      .story-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: clamp(32px, 6vw, 80px);
+        align-items: center;
+      }
+
+      .story-copy p {
+        color: var(--muted);
+        max-width: 46ch;
+      }
+
+      .story-copy blockquote {
+        margin: 32px 0 0;
+        padding-left: 22px;
+        border-left: 2px solid var(--accent);
+        font-family: var(--display);
+        font-size: 24px;
+        font-style: italic;
+        line-height: 1.35;
+      }
+
+      .story-copy cite {
+        display: block;
+        margin-top: 12px;
+        font-family: var(--sans);
+        font-size: 12px;
+        font-style: normal;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .story-figure {
+        margin: 0;
+      }
+
+      .story-figure img {
+        display: block;
+        width: 100%;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+      }
+
+      .story-figure figcaption {
+        margin-top: 12px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      /* Reservation (region: reserve) */
+      .reserve {
+        background: var(--primary);
+        color: var(--background);
+      }
+
+      .reserve .eyebrow,
+      .reserve .section-head p {
+        color: rgba(251, 247, 240, 0.7);
+      }
+
+      .reserve-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: clamp(32px, 6vw, 80px);
+      }
+
+      .reserve h2 {
+        color: var(--background);
+      }
+
+      .hours {
+        margin-top: 36px;
+        border-top: 1px solid rgba(251, 247, 240, 0.2);
+        padding-top: 24px;
+        display: grid;
+        gap: 10px;
+        font-size: 14.5px;
+      }
+
+      .hours div {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        color: rgba(251, 247, 240, 0.82);
+      }
+
+      .card {
+        background: var(--surface);
+        color: var(--foreground);
+        border-radius: var(--radius);
+        padding: clamp(24px, 3vw, 36px);
+        border: 1px solid rgba(27, 26, 23, 0.08);
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-bottom: 18px;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      input,
+      select {
+        font: inherit;
+        font-size: 15px;
+        color: var(--foreground);
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px 13px;
+        width: 100%;
+      }
+
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .card .button {
+        width: 100%;
+        margin-top: 6px;
+      }
+
+      .form-note {
+        margin: 14px 0 0;
+        font-size: 12.5px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .alert {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--background);
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .alert strong {
+        color: var(--foreground);
+      }
+
+      /* Footer (region: footer) */
+      .site-footer {
+        padding-block: 56px 40px;
+        font-size: 14px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 32px;
+      }
+
+      .site-footer h2 {
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+
+      .site-footer p {
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+
+      .site-footer a {
+        color: var(--foreground);
+        text-decoration: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .site-footer a:hover {
+        border-color: var(--accent);
+      }
+
+      .footer-rule {
+        margin: 40px 0 20px;
+        border: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+      }
+
+      .skip-link:focus {
+        left: 16px;
+        top: 16px;
+        z-index: 20;
+        background: var(--surface);
+        padding: 10px 16px;
+        border-radius: 8px;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid,
+        .story-grid,
+        .reserve-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-figure img {
+          aspect-ratio: 16 / 10;
+          border-radius: var(--radius);
+        }
+
+        .hero-note {
+          left: 16px;
+          bottom: 16px;
+        }
+
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .wordmark span {
+          display: none;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .shell {
+          width: calc(100% - 32px);
+        }
+
+        .site-nav .button {
+          padding: 10px 18px;
+          font-size: 14px;
+        }
+
+        .field-row {
+          grid-template-columns: 1fr;
+        }
+
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell site-nav" aria-label="Primary">
+        <a class="wordmark" href="#top">Casa Verdé <span>Brooklyn</span></a>
+        <nav class="nav-links" aria-label="Page navigation">
+          <a href="#menu">Menu</a>
+          <a href="#story">Our story</a>
+          <a href="#reserve">Reservations</a>
+        </nav>
+        <a class="button button--ghost" href="#reserve">Book a table</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero shell" id="hero" aria-labelledby="hero-heading">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Coastal Sicilian kitchen · since 1998</p>
+            <h1 id="hero-heading">Dinner that <em>takes its time.</em></h1>
+            <p>
+              Wood-fired fish, handmade busiate and a terrace that catches the last
+              of the light. Forty-two seats, one sitting, no rush.
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="#reserve">Reserve a table</a>
+              <a class="button button--ghost" href="#menu">Tonight's menu</a>
+            </div>
+          </div>
+          <figure class="hero-figure">
+            <img
+              src="images/terrace.jpg"
+              alt="The Casa Verdé terrace at sunset, tables set with linen and olive branches above the sea"
+            />
+            <figcaption class="hero-note">
+              <strong>Tasting menu</strong>
+              <span>Seven courses, 95 per guest. Wine pairing available.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="marks" aria-label="Recognition">
+          <span>Michelin Bib Gourmand 2025</span>
+          <span>James Beard semifinalist</span>
+          <span>Eater NY · Best Italian</span>
+        </div>
+      </div>
+
+      <section class="section menu" id="menu" aria-labelledby="menu-heading">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Autumn menu</p>
+              <h2 id="menu-heading">What the coast sent us this week</h2>
+            </div>
+            <p>
+              The menu changes with the boats. Prices are per plate; the kitchen
+              accommodates allergies with a day's notice.
+            </p>
+          </div>
+
+          <div class="menu-grid">
+            <article class="dish">
+              <h3>Busiate al pesto trapanese</h3>
+              <span class="price">28</span>
+              <p>Hand-rolled busiate, raw tomato, almonds, basil picked at dawn.</p>
+            </article>
+            <article class="dish">
+              <h3>Branzino al sale</h3>
+              <span class="price">46</span>
+              <p>Whole sea bass baked in Sicilian sea salt, lemon, wild fennel.</p>
+            </article>
+            <article class="dish">
+              <h3>Caponata di melanzane</h3>
+              <span class="price">19</span>
+              <p>Slow-cooked aubergine, celery, capers, pine nuts, aged vinegar.</p>
+            </article>
+            <article class="dish">
+              <h3>Arancini al ragù</h3>
+              <span class="price">16</span>
+              <p>Saffron rice, six-hour ragù, caciocavallo, burnt lemon peel.</p>
+            </article>
+            <article class="dish">
+              <h3>Carciofi alla brace <span class="tag">vegetarian</span></h3>
+              <span class="price">22</span>
+              <p>Grilled artichokes, mint, garlic, cold-pressed olive oil.</p>
+            </article>
+            <article class="dish">
+              <h3>Cannoli di ricotta</h3>
+              <span class="price">14</span>
+              <p>Sheep's milk ricotta, pistachio from Bronte, orange blossom.</p>
+            </article>
+          </div>
+
+          <div class="menu-foot">
+            <span>Seven-course tasting menu, 95 per guest</span>
+            <a class="button button--ghost" href="#reserve">Reserve for tonight</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="story" aria-labelledby="story-heading">
+        <div class="story-grid">
+          <div class="story-copy">
+            <p class="eyebrow">The family</p>
+            <h2 id="story-heading">Three generations, one long table</h2>
+            <p>
+              Nonna Rosa opened Casa Verdé with a two-burner stove and a hand-written
+              menu. Her grandson Salvatore still drives to the market at four in the
+              morning, and the pasta is still rolled by hand at the pass.
+            </p>
+            <p>
+              Nothing here is invented for a photograph: the room, the recipes and the
+              half-empty bottles of Marsala on the shelf are all part of the same
+              thirty-year argument about salt.
+            </p>
+            <blockquote>
+              “If the fish is good, do almost nothing to it.”
+              <cite>Rosa Ferraro, 1998</cite>
+            </blockquote>
+          </div>
+          <figure class="story-figure">
+            <img
+              src="images/busiate.jpg"
+              alt="A plate of handmade busiate with Trapani pesto, cherry tomatoes and toasted almonds"
+              width="1184"
+              height="880"
+            />
+            <figcaption>Busiate al pesto trapanese, rolled at the pass each afternoon.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section reserve" id="reserve" aria-labelledby="reserve-heading">
+        <div class="shell reserve-grid">
+          <div>
+            <p class="eyebrow">Reservations</p>
+            <h2 id="reserve-heading">Save a seat on the terrace</h2>
+            <p class="section-head" style="display: block; margin: 16px 0 0">
+              Parties of up to six can book online. For larger tables, private dining
+              or the chef's counter, write to us directly.
+            </p>
+            <div class="hours">
+              <div><span>Tuesday – Thursday</span><span>17:30 – 22:00</span></div>
+              <div><span>Friday – Saturday</span><span>17:00 – 23:00</span></div>
+              <div><span>Sunday</span><span>13:00 – 21:00</span></div>
+              <div><span>Monday</span><span>Closed</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <form action="#reserve" method="post" aria-describedby="reserve-note">
+              <div class="field-row">
+                <div class="field">
+                  <label for="date">Date</label>
+                  <input id="date" name="date" type="date" required />
+                </div>
+                <div class="field">
+                  <label for="time">Time</label>
+                  <select id="time" name="time" required>
+                    <option value="17:30">17:30</option>
+                    <option value="18:30">18:30</option>
+                    <option value="19:30">19:30</option>
+                    <option value="20:30">20:30</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="party">Party size</label>
+                  <select id="party" name="party" required>
+                    <option>1 guest</option>
+                    <option selected>2 guests</option>
+                    <option>3 guests</option>
+                    <option>4 guests</option>
+                    <option>5 guests</option>
+                    <option>6 guests</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="notes">Anything we should know?</label>
+                <input id="notes" name="notes" type="text" placeholder="Allergies, celebrations, a seat out of the wind" />
+              </div>
+              <button class="button" type="submit">Request this table</button>
+              <p class="form-note" id="reserve-note">
+                You will get a confirmation email within the hour. No deposit for parties under six.
+              </p>
+            </form>
+            <p class="alert" role="status">
+              <strong>Tonight is fully booked.</strong> The next terrace table is Thursday at 19:30.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer shell">
+      <div class="footer-grid">
+        <div>
+          <h2>Casa Verdé</h2>
+          <p>148 Luquer Street, Brooklyn NY 11231</p>
+          <p><a href="tel:+17185550142">+1 (718) 555-0142</a></p>
+          <p><a href="mailto:tables@casaverde.example">tables@casaverde.example</a></p>
+        </div>
+        <div>
+          <p class="eyebrow">Visit</p>
+          <p>Dinner Tuesday to Sunday</p>
+          <p>Terrace open May to October</p>
+          <p>Walk-ins at the bar</p>
+        </div>
+        <div>
+          <p class="eyebrow">More</p>
+          <p><a href="#menu">Menu</a></p>
+          <p><a href="#story">Our story</a></p>
+          <p><a href="#reserve">Private dining</a></p>
+        </div>
+      </div>
+      <hr class="footer-rule" />
+      <div class="footer-bottom">
+        <span>© 2026 Casa Verdé. All rights reserved.</span>
+        <span>Built with UI Gateway · Design MD pinned, mappings verified</span>
+      </div>
+    </footer>
+  </body>
+</html>

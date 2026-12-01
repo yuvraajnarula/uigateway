@@ -1,0 +1,19 @@
+# Smithery config: https://smithery.ai/docs/build/deployments/typescript
+#
+# Current documented format (checked 2026-11-30): `runtime: "typescript"` for
+# the remote edge deploy, plus `target: "local"` to distribute a bundle that
+# runs on the user's machine.
+#
+# Local is the only correct target for UI Gateway: the server reads the target
+# project's files, and Smithery's edge runtime forbids filesystem access and
+# process spawning.
+#
+# The server itself is `packages/transports/src/smithery.ts`, wired through
+# package.json `module`: a default `createServer({ config })` on the official
+# MCP SDK that returns the MCP server object, with the session `configSchema`
+# (the `project` path) exported from the same module. It exposes the same 14
+# tools and reference resources as `ui-gateway mcp` — `smithery.test.ts` asserts
+# the two surfaces match.
+
+runtime: "typescript"
+target: "local"
