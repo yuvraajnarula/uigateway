@@ -14887,53 +14887,7 @@
         "css"
       ],
       "required_props": []
-    },
-    {
-      "component_id": "chakra/table.root",
-      "name": "Table.Root",
-      "matched": false,
-      "exports": [],
-      "props": [],
-      "required_props": []
-    },
-    {
-      "component_id": "chakra/table.cell",
-      "name": "Table.Cell",
-      "matched": false,
-      "exports": [],
-      "props": [],
-      "required_props": []
-    },
-    {
-      "component_id": "chakra/table.row",
-      "name": "Table.Row",
-      "matched": false,
-      "exports": [],
-      "props": [],
-      "required_props": []
-    },
-    {
-      "component_id": "chakra/modal.root",
-      "name": "Modal.Root",
-      "matched": false,
-      "exports": [],
-      "props": [],
-      "required_props": []
-    },
-    {
-      "component_id": "chakra/alert.root",
-      "name": "Alert.Root",
-      "matched": false,
-      "exports": [],
-      "props": [],
-      "required_props": []
     }
   ],
-  "unmatched": [
-    "chakra/table.root",
-    "chakra/table.cell",
-    "chakra/table.row",
-    "chakra/modal.root",
-    "chakra/alert.root"
-  ]
+  "unmatched": []
 }

@@ -1,0 +1,120 @@
+{
+  "library": "radix",
+  "package_name": "radix-ui",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "radix/dialog",
+      "name": "Dialog.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/dropdown-menu",
+      "name": "DropdownMenu.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/select",
+      "name": "Select.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/tabs",
+      "name": "Tabs.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/tooltip",
+      "name": "Tooltip.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/popover",
+      "name": "Popover.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/avatar",
+      "name": "Avatar.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/checkbox",
+      "name": "Checkbox.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/switch",
+      "name": "Switch.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/slider",
+      "name": "Slider.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/accordion",
+      "name": "Accordion.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/progress",
+      "name": "Progress.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/separator",
+      "name": "Separator",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "radix/toggle",
+      "name": "Toggle.Root",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}

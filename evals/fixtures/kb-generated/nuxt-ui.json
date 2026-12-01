@@ -1,0 +1,128 @@
+{
+  "library": "nuxt-ui",
+  "package_name": "@nuxt/ui",
+  "types_loaded": false,
+  "entries": [
+    {
+      "component_id": "nuxt-ui/button",
+      "name": "UButton",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/input",
+      "name": "UInput",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/textarea",
+      "name": "UTextarea",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/card",
+      "name": "UCard",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/table",
+      "name": "UTable",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/modal",
+      "name": "UModal",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/alert",
+      "name": "UAlert",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/tabs",
+      "name": "UTabs",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/select",
+      "name": "USelect",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/badge",
+      "name": "UBadge",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/avatar",
+      "name": "UAvatar",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/checkbox",
+      "name": "UCheckbox",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/switch",
+      "name": "USwitch",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/progress",
+      "name": "UProgress",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    },
+    {
+      "component_id": "nuxt-ui/accordion",
+      "name": "UAccordion",
+      "matched": false,
+      "exports": [],
+      "props": [],
+      "required_props": []
+    }
+  ],
+  "unmatched": []
+}
